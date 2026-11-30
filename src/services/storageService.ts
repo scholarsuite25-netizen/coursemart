@@ -405,17 +405,62 @@ export const storageService = {
         ) {
           item = { ...item, instructorAvatar: seedProduct.instructorAvatar };
         }
+        if (seedProduct && p.id === 'prod-course-dwc-ai-vibe-coding') {
+          const cachedMods = item.courseData?.modules ?? [];
+          const seedMods = seedProduct.courseData?.modules ?? [];
+          const hasValidVibeCurriculum =
+            cachedMods.length === 33 &&
+            cachedMods[0]?.id === 'dwc-vibe-intro' &&
+            cachedMods[0]?.isUngraded === true &&
+            !cachedMods[0]?.quiz &&
+            cachedMods[32]?.id === 'dwc-vibe-capstone' &&
+            cachedMods[32]?.isUngraded === true &&
+            !cachedMods[32]?.quiz &&
+            cachedMods.slice(1, 32).every(
+              (m, idx) =>
+                m.id === seedMods[idx + 1]?.id &&
+                !m.isUngraded &&
+                Boolean(m.sectionTitle) &&
+                (m.lectures?.length ?? 0) >= 1 &&
+                (m.lectures?.[0]?.textContent?.trim().length ?? 0) >= 200 &&
+                Boolean(m.quiz) &&
+                (m.quiz?.questions?.length ?? 0) >= 5 &&
+                (m.quiz?.passingScore ?? 0) >= 80
+            );
+          const hasCurrentMetadata =
+            item.status === 'published' &&
+            item.price === seedProduct.price &&
+            item.thumbnail === seedProduct.thumbnail &&
+            item.instructorAvatar === seedProduct.instructorAvatar &&
+            item.isPremium === seedProduct.isPremium &&
+            item.includedInMembershipTier === seedProduct.includedInMembershipTier &&
+            item.formatLabel === seedProduct.formatLabel &&
+            item.courseData?.courseFormat === 'text';
+          if (!hasValidVibeCurriculum || !hasCurrentMetadata) {
+            return { ...seedProduct };
+          }
+          return item;
+        }
         if (seedProduct && seedProduct.type === 'course') {
           const cachedMods = item.courseData?.modules ?? [];
+          const gradedCachedMods = cachedMods.filter((m) => !m.isUngraded);
           const needsCurriculumUpgrade =
-            cachedMods.length < 7 ||
-            cachedMods.some(
-              (m) =>
-                (m.lectures?.length ?? 0) < 2 ||
+            gradedCachedMods.length < 7 ||
+            cachedMods.some((m) => {
+              if (m.isUngraded) {
+                return (m.lectures?.length ?? 0) < 1;
+              }
+              const hasSingleFullText =
+                (m.lectures?.length ?? 0) === 1 &&
+                m.lectures?.[0]?.lectureType === 'text' &&
+                (m.lectures?.[0]?.textContent?.trim().length ?? 0) >= 200;
+              return (
+                (!hasSingleFullText && (m.lectures?.length ?? 0) < 2) ||
                 !m.quiz ||
                 (m.quiz.questions?.length ?? 0) < 5 ||
                 (m.quiz.passingScore ?? 0) < 80
-            );
+              );
+            });
           if (needsCurriculumUpgrade && seedProduct.courseData) {
             // Preserve any valid cached IDs by position so student progress
             // (completedLectureIds / quizScoresByModule) is not invalidated.

@@ -416,22 +416,53 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
           {product.type === 'course' && product.courseData && (
             <section>
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                <h2 className="font-display text-xl font-bold text-slate-900">
-                  Course Curriculum
-                </h2>
-                <span className="text-xs font-medium text-slate-600 tabular-nums">
-                  {product.courseData.modules.length} modules ·{' '}
-                  {product.courseData.modules.reduce((n, m) => n + m.lectures.length, 0)} lectures ·{' '}
-                  {totalQuizzesCount > 0 ? `${totalQuizzesCount} graded quizzes · ` : ''}
-                  {product.courseData.totalHours}h total length
-                </span>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Course Curriculum
+                  </h2>
+                  <p className="text-xs font-medium text-slate-600 tabular-nums mt-0.5">
+                    {product.courseData.modules.length} modules ·{' '}
+                    {product.courseData.modules.reduce((n, m) => n + m.lectures.length, 0)} lectures ·{' '}
+                    {totalQuizzesCount > 0 ? `${totalQuizzesCount} graded quizzes · ` : ''}
+                    {product.courseData.totalHours}h total length
+                    {product.courseData.courseFormat === 'text' ? ' · Text-based reading & labs' : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const mods = product.courseData?.modules ?? [];
+                    const allOpen = mods.every((m) => Boolean(expandedModules[m.id]));
+                    const next: Record<string, boolean> = {};
+                    for (const m of mods) {
+                      next[m.id] = !allOpen;
+                    }
+                    setExpandedModules(next);
+                  }}
+                  className="text-xs font-bold text-[#5624d0] hover:underline cursor-pointer"
+                >
+                  {product.courseData.modules.every((m) => Boolean(expandedModules[m.id]))
+                    ? 'Collapse all sections'
+                    : 'Expand all sections'}
+                </button>
               </div>
 
               <div className="border border-slate-200 rounded-lg overflow-hidden divide-y divide-slate-200">
-                {product.courseData.modules.map((mod) => {
+                {product.courseData.modules.map((mod, modIdx) => {
                   const isOpen = Boolean(expandedModules[mod.id]);
+                  const prevSection =
+                    modIdx > 0 ? product.courseData?.modules[modIdx - 1]?.sectionTitle : undefined;
+                  const showSectionBanner = Boolean(
+                    mod.sectionTitle && mod.sectionTitle !== prevSection
+                  );
+                  const totalMins = mod.lectures.reduce((s, l) => s + (l.durationMinutes || 0), 0);
                   return (
                     <div key={mod.id} className="bg-white">
+                      {showSectionBanner && (
+                        <div className="px-5 py-2 bg-[#0a192f]/5 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-[#0a192f]">
+                          {mod.sectionTitle}
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={() =>
@@ -445,51 +476,79 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <ChevronDown
-                            className={`w-4 h-4 text-slate-600 transition-transform ${
+                            className={`w-4 h-4 text-slate-600 transition-transform shrink-0 ${
                               isOpen ? 'rotate-180' : ''
                             }`}
                           />
-                          <span className="font-display text-sm font-bold text-slate-900 truncate">
-                            {mod.title}
-                          </span>
+                          <div className="min-w-0">
+                            <span className="font-display text-sm font-bold text-slate-900 block truncate">
+                              {mod.title}
+                            </span>
+                            {mod.learningObjective && (
+                              <span className="text-[11px] text-slate-500 block truncate">
+                                {mod.learningObjective}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <span className="text-xs text-slate-500 tabular-nums shrink-0">
-                          {mod.lectures.length} lectures
-                          {mod.quiz ? ' · 1 quiz' : ''}
+                          {mod.lectures.length} {mod.lectures.length === 1 ? 'lecture' : 'lectures'} · {totalMins} min
+                          {mod.quiz
+                            ? ` · ${mod.quiz.questions.length}-Q quiz`
+                            : mod.isUngraded
+                            ? ' · Ungraded'
+                            : ''}
                         </span>
                       </button>
 
                       {isOpen && (
                         <div className="divide-y divide-slate-100">
-                          {mod.lectures.map((lecture) => (
-                            <div
-                              key={lecture.id}
-                              className="px-5 py-3 flex items-center justify-between gap-4 text-sm"
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                {lecture.isPreview || isOwned ? (
-                                  <PlayCircle className="w-4 h-4 text-[#5624d0] shrink-0" />
-                                ) : (
-                                  <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                                )}
-                                <span className="text-slate-800 truncate">{lecture.title}</span>
+                          {mod.lectures.map((lecture) => {
+                            const isTextLesson =
+                              lecture.lectureType === 'text' ||
+                              lecture.lectureType === 'article' ||
+                              (!lecture.videoUrl && Boolean(lecture.textContent));
+                            return (
+                              <div
+                                key={lecture.id}
+                                className="px-5 py-3 flex items-center justify-between gap-4 text-sm"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  {lecture.isPreview || isOwned ? (
+                                    isTextLesson ? (
+                                      <FileText className="w-4 h-4 text-[#5624d0] shrink-0" />
+                                    ) : (
+                                      <PlayCircle className="w-4 h-4 text-[#5624d0] shrink-0" />
+                                    )
+                                  ) : (
+                                    <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                                  )}
+                                  <span className="text-slate-800 truncate">{lecture.title}</span>
+                                  {isTextLesson && (
+                                    <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 shrink-0">
+                                      Reading
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-4 shrink-0">
+                                  {lecture.isPreview && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPreviewLecture(lecture)}
+                                      className="text-xs font-semibold text-[#5624d0] hover:underline cursor-pointer"
+                                    >
+                                      Preview
+                                    </button>
+                                  )}
+                                  <span className="text-xs text-slate-500 tabular-nums">
+                                    {isTextLesson
+                                      ? `${lecture.durationMinutes} min read`
+                                      : `${lecture.durationMinutes}:00`}
+                                  </span>
+                                </div>
                               </div>
-                              <div className="flex items-center gap-4 shrink-0">
-                                {lecture.isPreview && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewLecture(lecture)}
-                                    className="text-xs font-semibold text-[#5624d0] hover:underline cursor-pointer"
-                                  >
-                                    Preview
-                                  </button>
-                                )}
-                                <span className="text-xs text-slate-500 tabular-nums">
-                                  {lecture.durationMinutes}:00
-                                </span>
-                              </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                           {mod.quiz && (
                             <div className="px-5 py-2.5 bg-slate-50/70 flex items-center justify-between text-xs text-slate-700">
                               <span className="inline-flex items-center gap-2 font-semibold">
@@ -1280,8 +1339,19 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 {product.type === 'course' && product.courseData && (
                   <>
                     <div className="flex items-center gap-2.5">
-                      <PlayCircle className="w-4 h-4 text-slate-500" />
-                      <span>{product.courseData.totalHours} hours on-demand HD video</span>
+                      {product.courseData.courseFormat === 'text' ? (
+                        <>
+                          <BookOpen className="w-4 h-4 text-slate-500" />
+                          <span>
+                            {product.courseData.totalHours} hours self-paced text-based reading &amp; labs
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <PlayCircle className="w-4 h-4 text-slate-500" />
+                          <span>{product.courseData.totalHours} hours on-demand HD video</span>
+                        </>
+                      )}
                     </div>
                     <div className="flex items-center gap-2.5">
                       <Download className="w-4 h-4 text-slate-500" />

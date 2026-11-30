@@ -1,0 +1,19 @@
+# Teaching example: copy to .github/workflows/ci.yml only after reviewing package scripts.
+name: learning-ci
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22' # match actual project's supported LTS
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm run typecheck --if-present
+      - run: npm test
+      - run: npm run build
+# No deployment or secrets. Verify action versions and pin audited SHAs before production.

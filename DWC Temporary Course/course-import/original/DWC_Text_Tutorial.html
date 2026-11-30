@@ -1,0 +1,1406 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DWC | Practical Text Tutorial</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#f4f6f1;color:#1d3029;font:16px/1.65 system-ui,Arial,sans-serif}a{color:#12634b;overflow-wrap:anywhere}header{background:#153c30;color:#fff;padding:38px max(5vw,20px);border-bottom:5px solid #c8a34f}header h1{font-size:clamp(26px,4vw,45px);line-height:1.15;max-width:850px;margin:12px 0}header small{letter-spacing:.13em;color:#f1d08a;font-weight:700}header p{max-width:800px}layout{display:grid;grid-template-columns:285px minmax(0,900px);gap:28px;max-width:1300px;margin:auto;padding:24px}nav{align-self:start;position:sticky;top:18px;max-height:94vh;overflow:auto;background:#fff;border:1px solid #d5dfd6;border-radius:10px;padding:16px}nav a{display:block;padding:6px 4px;font-size:13px;text-decoration:none;color:#244d3d;border-bottom:1px solid #e7ece6}nav a:hover{text-decoration:underline}main{min-width:0}article{background:white;margin:0 0 24px;padding:clamp(16px,4vw,36px);border:1px solid #d5dfd6;border-radius:10px;overflow-wrap:anywhere}article h1{color:#164c39;font-size:27px;line-height:1.25;margin-top:0}article h2{color:#245640;font-size:20px;line-height:1.3;margin:26px 0 9px}article h3{font-size:17px;color:#245640}p{margin:8px 0 14px}li{margin:7px 0}pre{background:#f0f3ef;border:1px solid #d7e1d8;border-radius:6px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}code{font-size:.9em}blockquote{border-left:4px solid #c8a34f;background:#fbf8ef;padding:10px 16px;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d8e1d8;padding:8px;text-align:left;vertical-align:top}th{background:#e3ece4}footer{background:#153c30;color:#fff;padding:24px;text-align:center}footer a{color:#f1d08a}.jump{font-size:13px} .toc-mobile{display:none} @media(max-width:760px){layout{display:block;padding:12px}nav{position:static;max-height:none;margin-bottom:20px}article{padding:18px}table{display:block;overflow-x:auto}header{padding:24px 18px}} @media print{body{background:#fff}layout{display:block;max-width:none;padding:0}nav, .jump{display:none}article{border:0;padding:0;break-before:page}article:first-child{break-before:auto}header{background:white;color:#153c30;border-bottom:2px solid #c8a34f;padding:0 0 12px}header small{color:#153c30}footer{background:white;color:#153c30}pre,blockquote{break-inside:avoid}h2,h3{break-after:avoid}a{color:#153c30}}</style></head><body><header id="top"><small>DIGITAL WEALTH CREATORS • TRAINING MANUAL</small><h1>Learn AI. Build real skills.</h1><p>AI Literacy, Vibe Coding and Web Application Development — a practical, comprehensive text-based course.</p><p>30 core modules + 02B • Beginner to advanced • Continuous webstore capstone</p></header><layout><nav aria-label="Contents"><strong>Course contents</strong><a href="#start">Start here</a><a href="#m01">Module 01: AI literacy and tool setup</a><a href="#m02">Module 02: Prompt engineering</a><a href="#m02b">Module 02B: Prompt engineering loop</a><a href="#m03">Module 03: Product specification and reference websites</a><a href="#m04">Module 04: Google Stitch UI and UX</a><a href="#m05">Module 05: Google AI Studio Build mode</a><a href="#m06">Module 06: AI Studio models, settings and Markdown instructions</a><a href="#m07">Module 07: Build and refine the functional application</a><a href="#m08">Module 08: GitHub and initial Vercel deployment</a><a href="#m09">Module 09: Supabase database design</a><a href="#m10">Module 10: Authentication and authorisation</a><a href="#m11">Module 11: Environment variables and secrets</a><a href="#m12">Module 12: Storage and product fulfilment</a><a href="#m13">Module 13: Free APIs and rate-limit management</a><a href="#m14">Module 14: Resend transactional email</a><a href="#m15">Module 15: Paystack and international payment alternatives</a><a href="#m16">Module 16: Advanced GitHub, Vercel and alternative cloud hosting</a><a href="#m17">Module 17: Custom domains, DNS, Cloudflare and HTTPS</a><a href="#m18">Module 18: SEO, indexing, accessibility and sharing</a><a href="#m19">Module 19: Testing, security and performance</a><a href="#m20">Module 20: Antigravity introduction (advanced)</a><a href="#m21">Module 21: Import AI Studio projects through GitHub</a><a href="#m22">Module 22: Agentic development, rules, skills and workflows</a><a href="#m23">Module 23: Advanced prompting and context management</a><a href="#m24">Module 24: Complex architecture and integrations</a><a href="#m25">Module 25: SDLC, Agile, DevOps and CI/CD</a><a href="#m26">Module 26: Automated testing, debugging and refactoring</a><a href="#m27">Module 27: Independent Next.js and Node.js hosting</a><a href="#m28">Module 28: Multi-tenancy and SaaS development</a><a href="#m29">Module 29: Monitoring, backups, migration, recovery and rollback</a><a href="#m30">Module 30: Commercialisation and international readiness</a><a href="#capstone">Capstone and references</a></nav><main><article id="start"><h1>AI Literacy, Vibe Coding and Web Application Development</h1>
+<p><strong>A Practical &amp; Comprehensive Approach | Text-based learner edition</strong></p>
+<p>Digital Wealth Creators (DWC) · Beginner, Intermediate and Advanced · 30 core modules plus Module 02B.</p>
+<p>This course is a guided, self-paced practical manual. It preserves the original curriculum and adds step-by-step instructions for the DWC Demo Store. It is not a record of live authenticated demonstrations. Menus, quotas, model availability, payment eligibility and service terms may differ by account, region and date. Follow current official documentation; if a control is missing, record a blocker and use the indicated fallback. No purchase, billing activation, production DNS change, public launch or live payment is required or authorised by this course.</p>
+<h2>How to study</h2>
+<ol>
+<li>Read each module's objective and concepts. Open the official service link where needed and perform authentication yourself. Use a dedicated learning account and fictional data.</li>
+<li>Follow the numbered walkthrough. Copy the implementation prompt to ChatGPT, Stitch, AI Studio or Antigravity as appropriate; review the proposed plan before authorising changes. For setup-only tasks, ask for explanation, not code.</li>
+<li>Perform the checks and save actual evidence: screenshots with secrets masked, test logs, commit IDs and redacted error messages. Mark each checkpoint PASS, FAIL, MOCK ONLY or NOT TESTED. Do not invent results.</li>
+<li>Complete the practical assignment and knowledge check before progressing. Use the labs supplied in the ZIP when live services are unavailable. Local testing is optional; offline deployment is not compulsory.</li>
+</ol>
+<h2>The continuous capstone</h2>
+<p>Build an original learning webstore for a fictional digital prompt guide (₦2,000) and printed workbook (₦5,000). A single ₦1,000 shipping fee applies when any physical product is present. These are training assumptions, not DWC sales prices. The digital-only basket totals ₦2,000; physical-only ₦6,000; mixed ₦8,000 for one of each. No real money, addresses, customer accounts or digital fulfilment are processed by the supplied simulator.</p>
+<p><strong>Core workflow:</strong> ChatGPT (requirements and prompt engineering) → Google Stitch (UI/UX) → Google AI Studio (primary build and iteration) → database, authentication, email and test payments → GitHub → compatible hosting and testing. Antigravity is introduced at advanced level for repo-scale work, debugging and DevOps.</p>
+<h2>Account and tool preparation</h2>
+<table>
+<thead>
+<tr>
+  <th>Tool</th>
+  <th>Purpose</th>
+  <th>When required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="https://chatgpt.com/">ChatGPT</a></td>
+  <td>Requirements, prompts, troubleshooting</td>
+  <td>Module 01 onward</td>
+</tr>
+<tr>
+  <td><a href="https://stitch.withgoogle.com/">Google Stitch</a></td>
+  <td>UI/UX design</td>
+  <td>04</td>
+</tr>
+<tr>
+  <td><a href="https://aistudio.google.com/">Google AI Studio</a></td>
+  <td>Primary development</td>
+  <td>05 onward</td>
+</tr>
+<tr>
+  <td><a href="https://github.com/">GitHub</a></td>
+  <td>Version control</td>
+  <td>08 onward</td>
+</tr>
+<tr>
+  <td><a href="https://vercel.com/">Vercel</a></td>
+  <td>Compatible personal learning deployments</td>
+  <td>08, 16</td>
+</tr>
+<tr>
+  <td><a href="https://supabase.com/">Supabase</a></td>
+  <td>Database, auth and storage</td>
+  <td>09–12</td>
+</tr>
+<tr>
+  <td><a href="https://console.firebase.google.com/">Firebase</a></td>
+  <td>Alternative auth/backend</td>
+  <td>10</td>
+</tr>
+<tr>
+  <td><a href="https://resend.com/">Resend</a></td>
+  <td>Transactional email</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td><a href="https://paystack.com/">Paystack</a> / <a href="https://flutterwave.com/">Flutterwave</a></td>
+  <td>Test-mode payment</td>
+  <td>15</td>
+</tr>
+<tr>
+  <td><a href="https://cloudflare.com/">Cloudflare</a></td>
+  <td>DNS, HTTPS, security</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td><a href="https://search.google.com/search-console/">Google Search Console</a> / <a href="https://analytics.google.com/">Google Analytics</a></td>
+  <td>Search and measurement</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td><a href="https://antigravity.google/">Google Antigravity</a></td>
+  <td>Advanced agentic development</td>
+  <td>20 onward</td>
+</tr>
+<tr>
+  <td><a href="https://nodejs.org/">Node.js</a> / <a href="https://git-scm.com/">Git</a></td>
+  <td>Optional desktop labs, local testing and version control</td>
+  <td>02B, 21 onward</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cost rule:</strong> Vercel Hobby is for personal, non-commercial use; do not host a commercial store or paid service on that plan. Verify all other free-tier and commercial terms, quotas, region availability and billing requirements before proceeding. If access is blocked, use the supplied mock lab and record the limitation.</p>
+<h2>Fundamental coding literacy</h2>
+<p>HTML defines structure, CSS appearance, and JavaScript behaviour. A frontend runs in the browser; the backend validates requests and controls access; a database persists structured data. An API is a defined way for software to communicate. JSON is a common data format. A function takes inputs and returns a result. A condition chooses between actions. A programming loop repeats operations; a prompt engineering loop iterates on AI outputs using evidence. They are related concepts but not the same.</p>
+<p>Example: a <code>for...of</code> loop calculates the subtotal in kobo. A bounded <code>while</code> loop can repeat a safe simulated operation, but must stop after a maximum number of attempts.</p>
+<pre><code class="language-js">const items = [{price: 200000, qty: 1}, {price: 500000, qty: 1}];
+let subtotal = 0;
+for (const item of items) subtotal += item.price * item.qty;
+console.log(subtotal); // 700000 kobo = NGN 7,000, before shipping
+let attempts = 0;
+while (attempts &lt; 3) {
+  attempts += 1;
+  console.log(`Practice attempt ${attempts}`);
+}
+</code></pre>
+<p>To practise, paste into a browser developer console on your own blank page or run in a local Node.js file; never paste untrusted code into a logged-in website. Change quantity to 2 and calculate the expected result before running again. Production retry loops require safe idempotency and error handling.</p>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m01"><h1>Module 01: AI literacy and tool setup</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Explain the stack and set up learning accounts</p>
+<h2>Start with the problem</h2>
+<p>DWC Demo Store sells a downloadable prompt guide and a printed workbook. Identify the buyer, desired outcome and three checkout journeys. A website presents content; a web app performs workflows and stores state.</p>
+<h2>Open tools before prompting</h2>
+<p>Open ChatGPT, Stitch, AI Studio, GitHub, Supabase, Vercel, Resend and Paystack. Check account access, plan terms, region and quota. Antigravity is optional until advanced level. Never paste secrets or buy credits for a lab.</p>
+<h2>Understand the architecture</h2>
+<p>ChatGPT specifies; Stitch designs; AI Studio builds. Browser frontend calls a server backend; the database stores orders; storage delivers files. GitHub records changes; Vercel hosts a compatible build.</p>
+<h2>Practise and verify</h2>
+<p>Write a one-page brief and inventory with columns: tool, purpose, access, plan, quota and billing. Use fictional customers and no real money. Compare AI output against primary sources; record assumptions.</p>
+<h2>Checkpoint</h2>
+<p>Explain why a pretty checkout is not proof of payment. Evidence: tool inventory, product brief and three expected customer journeys. Responsible AI means human review, privacy and attribution.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Create a folder named dwc-demo-store and a notebook or text file named tool-inventory.md. Use a desktop browser and a dedicated learning email; enable MFA where supported.</li>
+<li>Open ChatGPT, Stitch, AI Studio, GitHub, Vercel, Supabase, Resend and Paystack using the official links below. Select sign in or sign up as applicable, complete authentication yourself and check the dashboard. Do not enter payment details or secrets in prompts. Keep Antigravity for Module 20.</li>
+<li>Record each service's available plan, model quota, region, billing status and purpose. For Firebase, Cloudflare, Google Search Console, Analytics and Flutterwave, bookmark their sites for the relevant modules; no need to create unnecessary projects today.</li>
+<li>Open practice_store.html in the supplied pack. Add the digital guide and check the displayed total of ₦2,000; reset and add the printed workbook, expecting ₦6,000 with shipping; reset and add both, expecting ₦8,000.</li>
+<li>Write three customer journeys and a one-page definition of the problem. If a website blocks access, record the error and use the practice store instead; do not create duplicate accounts to evade quotas.</li>
+<li>Evidence: access inventory, three observed totals and a brief. Continue only after you can explain frontend, backend, database and hosting.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Open each core tool in its own browser tab; verify access, free-learning eligibility and account security; create a project folder and a tool inventory. Write the DWC Store brief and draw the frontend/backend/database map.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Explain the stack and set up learning accounts. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Open each core tool in its own browser tab; verify access, free-learning eligibility and account security; create a project folder and a tool inventory. Write the DWC Store brief and draw the frontend/backend/database map. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Which tool is the primary application builder in this course?</p>
+<ul>
+<li>Google AI Studio</li>
+<li>Google Stitch</li>
+<li>Resend</li>
+</ul>
+<p>Correct answer: Google AI Studio.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://chatgpt.com/">https://chatgpt.com/</a></li>
+<li><a href="https://stitch.withgoogle.com/">https://stitch.withgoogle.com/</a></li>
+<li><a href="https://aistudio.google.com/">https://aistudio.google.com/</a></li>
+<li><a href="https://github.com/">https://github.com/</a></li>
+<li><a href="https://supabase.com/">https://supabase.com/</a></li>
+<li><a href="https://vercel.com/">https://vercel.com/</a></li>
+<li><a href="https://resend.com/">https://resend.com/</a></li>
+<li><a href="https://paystack.com/">https://paystack.com/</a></li>
+<li><a href="https://antigravity.google/">https://antigravity.google/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m02"><h1>Module 02: Prompt engineering</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Write precise, reusable and testable AI prompts</p>
+<h2>Weak versus strong</h2>
+<p>Weak: Build a modern store. Strong: Define the audience, products, roles, constraints, mobile screens and tests. Ask for clarification before making decisions about price, shipping or fulfilment.</p>
+<h2>Prompt structure</h2>
+<p>Specify role, goal, context, inputs, constraints, output format and acceptance tests. Include exclusions: no real payment, no secrets, no new paid dependency. Ask for a plan before code.</p>
+<h2>Worked example</h2>
+<p>Prompt: Design DWC Demo Store with a NGN 2,000 digital guide and NGN 5,000 printed workbook. Shipping is NGN 1,000 for physical baskets only. Show separate fulfilment after one verified mixed payment.</p>
+<h2>Iterate deliberately</h2>
+<p>Ask ChatGPT to identify missing rules, then revise one requirement at a time. Use reference screenshots only with permission. Save prompt, response, assumptions, corrections and results. Limit repeated broad prompts.</p>
+<h2>Checkpoint</h2>
+<p>A digital-only cart must never ask for a shipping address. Test that observable behaviour rather than requesting a beautiful site. Evidence: prompt versions and a three-journey acceptance matrix.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open ChatGPT and begin a new chat labelled DWC Demo Store. Enter the weak prompt “Build a modern webstore.” Read the answer without treating it as a specification.</li>
+<li>Now enter: “Act as a product analyst. Design a learning webstore selling a ₦2,000 digital guide and ₦5,000 printed workbook. One ₦1,000 shipping fee applies only when any physical item exists. No real payments. Identify user roles, screens, data, edge cases and acceptance tests. Ask about unresolved rules; do not write code yet.”</li>
+<li>Compare the two responses for missing requirements. Ask the model to list assumptions and propose testable criteria. Reject invented pricing or unsupported services.</li>
+<li>Save the agreed requirements to PRODUCT_SPEC.md, and write a test for digital-only, physical-only, mixed and empty cart. Ask for a single revision, not an entire rewrite.</li>
+<li>Record the exact prompt, output, review and next prompt. When the response looks plausible but a requirement is omitted, quote that requirement and ask for a revised acceptance criterion.</li>
+<li>Evidence: two prompts, a comparison table and approved requirements. Proceed to the dedicated loop before designing screens.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Submit a vague prompt to ChatGPT, then the structured store prompt. Compare the missing shipping rules and ask for clarification. Save both responses, revise one rule and create acceptance tests for all three baskets.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Write precise, reusable and testable AI prompts. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Submit a vague prompt to ChatGPT, then the structured store prompt. Compare the missing shipping rules and ask for clarification. Save both responses, revise one rule and create acceptance tests for all three baskets. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Which prompt requirement is objectively testable?</p>
+<ul>
+<li>Digital-only orders never require an address</li>
+<li>Make the app more modern</li>
+<li>Use an impressive interface</li>
+</ul>
+<p>Correct answer: Digital-only orders never require an address.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://chatgpt.com/">https://chatgpt.com/</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies">https://ai.google.dev/gemini-api/docs/prompting-strategies</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m02b"><h1>Module 02B: The prompt engineering loop — practical laboratory</h1>
+<p><strong>Level:</strong> Beginner (with optional coding practice)</p>
+<p><strong>Learning objective:</strong> Produce a precise prompt, evaluate a real result against acceptance criteria, diagnose a defect, request a scoped correction and validate the result without introducing regressions.</p>
+<h2>The method</h2>
+<p>Define → Prompt → Generate → Inspect → Test → Diagnose → Refine → Retest → Accept or escalate. Every iteration should address an evidenced gap, not simply say “make it better”. Stop after a bounded number of attempts or when all agreed tests pass. Record unresolved blockers rather than declaring success. A programming loop repeats code; the prompt engineering loop is a controlled human/AI review cycle.</p>
+<h2>Walkthrough A: use the simulator without installing anything</h2>
+<ol>
+<li>Extract the training ZIP and open <code>practice_store.html</code> in your browser. Click Reset. The empty basket must prevent checkout.</li>
+<li>Select the digital guide. Confirm ₦2,000, no delivery address, and a simulated download message only after clicking simulated payment. Record the result.</li>
+<li>Reset and select printed workbook. Clear the fictional address and click simulated payment. The exercise must block checkout. Enter a fictional address and try again; expect simulated confirmation and ₦6,000 total.</li>
+<li>Select both products; confirm ₦8,000 and both fulfilment messages. Record actual observations. This is a browser-only simulation, not real payment or download security.</li>
+<li>Imagine a faulty AI-generated checkout displayed ₦3,000 for digital-only. Write a correction prompt using the format below, then compare your prompt with the example. The fault is deliberately hypothetical in this walkthrough; the next lab contains a real failing fixture.</li>
+</ol>
+<h2>Walkthrough B: run a real failing test and correct it</h2>
+<p>The supplied <code>labs/prompt_loop</code> folder contains a deliberately broken JavaScript implementation, nine Node tests, a reference correction and previous logs. Install a supported Node.js LTS runtime only if you choose this optional local coding exercise. Extract the ZIP, open a terminal in <code>labs/prompt_loop</code> and make a backup copy of <code>checkout.mjs</code> before editing. Run:</p>
+<pre><code class="language-bash">node --version
+node --test checkout.test.mjs
+</code></pre>
+<p>Expected baseline: 7 pass, 2 fail. The digital-only test and the client-price-ignored test fail because <code>const shipping=100000;</code> unconditionally adds ₦1,000. Read the failing assertion and compare expected and actual values. Tests use kobo, not naira.</p>
+<h3>Copy-ready diagnostic prompt</h3>
+<blockquote>
+<p>Act as a senior JavaScript developer and test reviewer. Read the attached checkout.mjs, checkout.test.mjs and redacted failing test output. Expected digital-only total is 200000 kobo with no shipping. Physical-only and mixed orders must retain the 100000 kobo shipping fee. Diagnose the root cause before editing. Propose the smallest change to the shipping calculation; preserve validation, currency, API contract and payment verification. Do not add dependencies, weaken tests, modify unrelated files or deploy. Show the exact diff, why it works, commands to rerun tests, and remaining limitations. Wait for approval before applying the change.</p>
+</blockquote>
+<ol start="6">
+<li>Submit your own files and actual error output to ChatGPT or AI Studio (if accessible). Inspect the suggested diff. Do not assume the AI executed tests. Confirm it changes only the necessary calculation. A reference correction is:</li>
+</ol>
+<pre><code class="language-js">const shipping = physical ? 100000 : 0;
+</code></pre>
+<ol start="7">
+<li>Apply the approved correction in your working copy; if the AI is unavailable, use the included <code>checkout.fixed.mjs</code> as reference. Rerun <code>node --test checkout.test.mjs</code>. The expected result is 9 passing tests. Keep the original broken fixture for later learners.</li>
+<li>Ask for an independent review: “Review this diff against the original business rules. Identify new regressions or missing test cases. Do not edit code.” Verify findings independently; add an appropriate extra test only if it covers a missing behaviour.</li>
+<li>Record the prompt and observed output, diff, actual test results and decision. If results fail, give the next prompt the exact failing evidence and repeat within a maximum of three attempts; then stop and escalate.</li>
+</ol>
+<h2>Copy-ready prompt template</h2>
+<pre><code class="language-text">ROLE: [relevant specialist]
+CONTEXT: [project, current version, relevant files]
+GOAL: [one observable outcome]
+EVIDENCE: [actual error, expected vs observed result]
+CONSTRAINTS: [preserve existing functionality, no secrets or billing]
+DELIVERABLE: [plan, minimal diff, tests, limitations]
+ACCEPTANCE: [specific passing conditions]
+STOP: [ask before destructive changes or deployment]
+</code></pre>
+<h2>Iteration log example</h2>
+<table>
+<thead>
+<tr>
+  <th>Iteration</th>
+  <th>Evidence</th>
+  <th>Action</th>
+  <th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Baseline</td>
+  <td>2 tests fail in broken fixture</td>
+  <td>Diagnose unconditional shipping</td>
+  <td>FAIL</td>
+</tr>
+<tr>
+  <td>Corrective prompt</td>
+  <td>Digital-only shipping must be zero</td>
+  <td>Propose scoped conditional shipping</td>
+  <td>Review required</td>
+</tr>
+<tr>
+  <td>Retest</td>
+  <td>Reference implementation: 9 tests pass</td>
+  <td>Review actual results and diff</td>
+  <td>PASS for supplied fixture only</td>
+</tr>
+</tbody>
+</table>
+<p>The recorded 7/9 and 9/9 results describe the supplied local fixture, not an external AI session or real payment system. You must run and record your own results. No actual API call or provider authentication is necessary to complete the local exercise.</p>
+<h2>Practical assignment and knowledge check</h2>
+<p>Create a separate prompt-loop log and repeat the method for a different defect (e.g. invalid quantity). Explain why the visual preview alone cannot establish server correctness. What should you do when an AI reports success but the tests fail? <strong>Answer:</strong> trust the reproducible test evidence, provide the discrepancy and request a scoped correction; do not classify the feature as complete.</p>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m03"><h1>Module 03: Product specification and reference websites</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Convert market needs and reference patterns into requirements</p>
+<h2>Discover before designing</h2>
+<p>Identify the audience, business problem, competitors and success criteria. Separate must-have features from later ideas. Interview potential users; do not copy competitor branding or protected assets.</p>
+<h2>Reference website review</h2>
+<p>Choose two legitimate reference sites. Compare navigation, card hierarchy, search, checkout friction and mobile accessibility. Capture only necessary approved screenshots. Describe patterns in words rather than cloning a site.</p>
+<h2>Define the product</h2>
+<p>Pages: catalogue, product detail, cart, checkout, order status, account and admin. Roles: guest, customer and admin. Specify loading, empty, error and forbidden states plus refund and support paths.</p>
+<h2>Create the specification</h2>
+<p>Record PRODUCT_SPEC.md with scope, functional rules, data, non-functional requirements and acceptance criteria. Ask AI to map screens to requirements; review ambiguities and remove invented features.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: requirements traceability matrix linking requirement ID, screen, test and result. A reference design is inspiration, not permission to reproduce content or a working backend.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open two authorised reference stores and inspect catalogue, product details, cart, checkout and mobile layouts; avoid copying protected branding, images or text.</li>
+<li>Create a requirements table with columns user story, business rule, screen, acceptance test and priority. Separate must-have features from optional AI recommendations, reviews and vendor dashboards.</li>
+<li>Ask ChatGPT to turn your observations into an original information architecture and data model. Attach permitted screenshots or URLs; if it cannot access a URL, supply your own notes and say what they represent.</li>
+<li>Create PRODUCT_SPEC.md, TEST_PLAN.md and a sitemap. Approve customer and administrator roles; vendor access is optional until the SaaS lesson.</li>
+<li>Inspect the specification for missing checkout errors, accessibility, currency and private downloads. If the AI invents features, remove them and record the decision.</li>
+<li>Evidence: original brief, sitemap and requirements traceability matrix. Use these in Stitch.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Review two permitted reference sites and record navigation, layout, mobile and accessibility patterns. Fill the requirements template with screen IDs and acceptance tests, and ask AI to identify ambiguities before generating designs.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Convert market needs and reference patterns into requirements. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Review two permitted reference sites and record navigation, layout, mobile and accessibility patterns. Fill the requirements template with screen IDs and acceptance tests, and ask AI to identify ambiguities before generating designs. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is a legitimate use of a reference website?</p>
+<ul>
+<li>Extract general design patterns and create an original implementation</li>
+<li>Copy its proprietary images and code</li>
+<li>Assume its hidden backend works the same way</li>
+</ul>
+<p>Correct answer: Extract general design patterns and create an original implementation.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">https://www.w3.org/WAI/standards-guidelines/wcag/</a></li>
+<li><a href="https://developer.mozilla.org/">https://developer.mozilla.org/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m04"><h1>Module 04: Google Stitch UI and UX</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Design and review mobile-first screens</p>
+<h2>Start with an approved brief</h2>
+<p>Open Stitch and create a design using the structured prompt. Request a consistent palette, typography, spacing and reusable components. Use the supplied fictional products, not real customer data.</p>
+<h2>Review five screens</h2>
+<p>Catalogue: distinguish digital and physical. Detail: price and fulfilment. Cart: quantities. Checkout: conditional address and shipping. Confirmation: delivery summary and digital access after payment.</p>
+<h2>Revise using evidence</h2>
+<p>Check keyboard focus, labels, contrast, small screen layout and responsive desktop. Ask for one precise revision, such as a visible digital download label. Include empty and error states.</p>
+<h2>Transfer approved design</h2>
+<p>Save design artifacts or supported export. Use the current Stitch export or AI Studio handoff if available; otherwise attach screenshots and the spec in AI Studio. Design output is not verified business logic.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: five approved screens and three checkout walkthroughs. Inspect the supplied offline practice store to compare intended behaviours. Never claim the design itself processes payments.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Visit <a href="https://stitch.withgoogle.com/">https://stitch.withgoogle.com/</a> and sign in with your learning Google account. Start a design project using the available creation control. Paste the approved brief and request mobile-first original screens.</li>
+<li>Generate catalogue, product detail, cart, checkout, confirmation, account and admin views. Request green and gold accents, legible typography, visible focus, clear product type badges and meaningful empty/error states.</li>
+<li>Use the design preview or available editing controls to compare desktop and mobile. Ask for one change at a time: “In checkout, display address fields only if the basket contains a physical product; preserve all other screens.”</li>
+<li>Save the approved design screenshots and any supported export. Use the available handoff to AI Studio if offered; otherwise transfer authorised screenshots and the written spec manually.</li>
+<li>If the generated screens are inconsistent, specify the shared header, spacing and component rules; if export is missing, retain evidence and use the manual handoff.</li>
+<li>Evidence: seven reviewed screens and a design handoff. A working payment system is not established by a design mockup.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Open Stitch; provide the approved design brief. Request catalogue, product detail, cart, checkout and confirmation. Review desktop/mobile states, then export or save approved design evidence. Compare with the bundled practice store.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Design and review mobile-first screens. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Open Stitch; provide the approved design brief. Request catalogue, product detail, cart, checkout and confirmation. Review desktop/mobile states, then export or save approved design evidence. Compare with the bundled practice store. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What does a Stitch prototype establish?</p>
+<ul>
+<li>Intended interface and interaction design</li>
+<li>Verified payment settlement</li>
+<li>Enforced database access rules</li>
+</ul>
+<p>Correct answer: Intended interface and interaction design.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://stitch.withgoogle.com/">https://stitch.withgoogle.com/</a></li>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">https://www.w3.org/WAI/standards-guidelines/wcag/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m05"><h1>Module 05: Google AI Studio Build mode</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Navigate the primary development environment</p>
+<h2>Start the project</h2>
+<p>Open AI Studio, enter Build mode for web apps and confirm the available runtime. Supply the approved Stitch design and product spec. Ask for a plan, file structure and sample data first.</p>
+<h2>Inspect the workspace</h2>
+<p>Use the preview to exercise the app, inspect the generated files and identify client, server and dependency manifest. Read logs and errors before prompting. UI labels can change; follow the current documentation.</p>
+<h2>Build the first version</h2>
+<p>Request a mobile-friendly catalogue and cart with fictional data. Implement checkout logic but use a simulated confirmation, not payment. Confirm the runtime and package scripts before adding dependencies.</p>
+<h2>Control revisions</h2>
+<p>Ask for a small scoped change, affected files, rationale and acceptance tests. Re-run preview and inspect mobile layout. Preserve a checkpoint before major changes; avoid prompts that rewrite working code.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: working preview, source export, architecture sketch and test log. The app can be built without Antigravity. Do not assume AI Studio output is automatically a Next.js project.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Visit <a href="https://aistudio.google.com/">https://aistudio.google.com/</a> and sign in. Review terms and available quota. Open the Build experience and create an app; do not connect a billed cloud project.</li>
+<li>Provide PRODUCT_SPEC.md, TEST_PLAN.md and approved Stitch artifacts through supported attachments or pasted text. Ask for a phased implementation: catalogue and cart first, no external services yet.</li>
+<li>Inspect the generated preview and code/file view. Find package.json, framework, start/build scripts and client/server entry points. Do not assume the export is Next.js.</li>
+<li>Add the guide, workbook and mixed cart. Inspect totals and empty-cart behaviour. Use browser responsive mode or the preview's device selector to test narrow screens.</li>
+<li>If preview fails, copy the actual build error without secrets. Ask for diagnosis, smallest patch and rerun. Save a working version/export before continuing.</li>
+<li>Evidence: actual preview, framework inventory and four checkout cases. Continue to settings and persistent context.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Open AI Studio Build mode. Attach the product brief and exported design, ask for a file plan and build a sample-data preview. Inspect generated source and runtime, then test four baskets. Export a checkpoint.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Navigate the primary development environment. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Open AI Studio Build mode. Attach the product brief and exported design, ask for a file plan and build a sample-data preview. Inspect generated source and runtime, then test four baskets. Export a checkpoint. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What should be verified before selecting a hosting provider?</p>
+<ul>
+<li>The actual generated framework and runtime</li>
+<li>The colour palette only</li>
+<li>That every app is necessarily Next.js</li>
+</ul>
+<p>Correct answer: The actual generated framework and runtime.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://aistudio.google.com/">https://aistudio.google.com/</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">https://ai.google.dev/gemini-api/docs/aistudio-build-mode</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m06"><h1>Module 06: AI Studio models, settings and Markdown instructions</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Control models, context and project instructions</p>
+<h2>Choose the appropriate model</h2>
+<p>Review currently available model capabilities, latency and quota; do not assume the most expensive model is required. Use a smaller suitable model for routine changes and stronger reasoning only where allowed.</p>
+<h2>Review settings safely</h2>
+<p>Inspect available Build and model settings. When exposed, temperature affects variability and output limits constrain response size. Avoid fixed values across every model; test a short task and document results.</p>
+<h2>Create instruction files</h2>
+<p>README.md explains setup. PRODUCT_SPEC.md defines business rules. AGENTS.md gives coding constraints. TEST_PLAN.md lists acceptance tests. CHANGELOG.md records revisions. Include architecture and security notes.</p>
+<h2>Use the files in a prompt</h2>
+<p>Ask AI Studio to read these files, summarise constraints, identify conflicting rules and propose a scoped implementation. File names alone do not guarantee tool compliance; verify generated changes and run tests.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: five Markdown files, model choice rationale, quota log and a prompt referencing the files. Never include API keys or confidential client data in project instructions.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>In the current AI Studio Build workspace, inspect available model and configuration controls; record the selected model, quota and whether a setting is for Build or a Gemini API prompt session.</li>
+<li>Choose an available model appropriate for the task and budget. Use more capable reasoning only when needed. Do not assume temperature, thinking settings or API model controls are exposed in Build.</li>
+<li>Add PRODUCT_SPEC.md, AGENTS.md, TEST_PLAN.md and CHANGELOG.md to the project using supported file tools or in exported code. Reference them explicitly in every major task; a Markdown file alone does not guarantee an agent reads it.</li>
+<li>Ask the agent to summarise the rules from the files before editing. Check the summary against the source and correct omissions.</li>
+<li>If settings are unavailable, log the limitation; use explicit prompt constraints instead. If the model changes, repeat the baseline tests.</li>
+<li>Evidence: configuration record, Markdown files and correctly restated constraints.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>In AI Studio check available models/settings, quota and capability. Copy the project instruction templates into the project. Ask for a constraints summary and one minimal change, then inspect source and rerun the tests.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Control models, context and project instructions. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: In AI Studio check available models/settings, quota and capability. Copy the project instruction templates into the project. Ask for a constraints summary and one minimal change, then inspect source and rerun the tests. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Why explicitly reference project instruction files?</p>
+<ul>
+<li>Their presence alone does not guarantee the AI follows them</li>
+<li>They replace all tests</li>
+<li>They are a safe place for API keys</li>
+</ul>
+<p>Correct answer: Their presence alone does not guarantee the AI follows them.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">https://ai.google.dev/gemini-api/docs/aistudio-build-mode</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/pricing">https://ai.google.dev/gemini-api/docs/pricing</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/rate-limits">https://ai.google.dev/gemini-api/docs/rate-limits</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m07"><h1>Module 07: Build and refine the functional application</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Implement catalogue, cart and three checkout journeys</p>
+<h2>Separate UI and business logic</h2>
+<p>Use product type, price in minor units and quantity. Derive shipping only if a physical item exists. Keep cart state separate from payment and fulfilment. Start with sample data and simulated results.</p>
+<h2>Worked calculation</h2>
+<p>Digital guide NGN 2,000; printed workbook NGN 5,000; shipping NGN 1,000. Digital only = 2,000; physical only = 6,000; mixed = 8,000. No address for digital-only orders.</p>
+<h2>Implement states</h2>
+<p>Handle empty cart, invalid quantity, missing address for physical goods, loading and failure. On the real backend, recompute totals from trusted product data; client calculations are only previews.</p>
+<h2>Iterate and test</h2>
+<p>In AI Studio request the minimal cart change, inspect diff and test all three paths in preview. Check phone layout, keyboard use and readable errors. Keep known-good baseline and log failed cases.</p>
+<h2>Checkpoint</h2>
+<p>Run the supplied practice_store.html for a local simulation, then repeat in your AI Studio app. Evidence: four screenshots and pass/fail records. No real payment or personal data.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open the existing Build project. Ask for an implementation plan split into catalogue, cart, conditional checkout, simulated order and confirmation. Approve one stage at a time.</li>
+<li>Use integer amounts in kobo on the server, validate product IDs and quantities, and derive shipping from product type. Never trust a client-supplied total.</li>
+<li>Add validation for empty cart and missing physical address. Use a mock order service with clearly labelled simulated status; do not claim live settlement.</li>
+<li>Test digital-only ₦2,000, physical-only ₦6,000, mixed ₦8,000 and missing address rejection. Recheck after every patch.</li>
+<li>If a correction breaks a previously working journey, revert the scoped change and provide the failing test to the agent. Export a known-good baseline.</li>
+<li>Evidence: four passing cases and a changelog, not merely a screenshot of a beautiful store.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Open practice_store.html and calculate all baskets. In AI Studio reproduce the catalogue and conditional shipping behaviour. Run the sample Node totals tests (optional) or manually record results, including empty basket and missing address.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Implement catalogue, cart and three checkout journeys. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Open practice_store.html and calculate all baskets. In AI Studio reproduce the catalogue and conditional shipping behaviour. Run the sample Node totals tests (optional) or manually record results, including empty basket and missing address. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is the mixed cart total for one of each product?</p>
+<ul>
+<li>NGN 8,000</li>
+<li>NGN 7,000</li>
+<li>NGN 6,000</li>
+</ul>
+<p>Correct answer: NGN 8,000.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">https://ai.google.dev/gemini-api/docs/aistudio-build-mode</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript">https://developer.mozilla.org/en-US/docs/Web/JavaScript</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m08"><h1>Module 08: GitHub and initial Vercel deployment</h1>
+<p><strong>Level:</strong> Beginner</p>
+<p><strong>Learning objective:</strong> Preserve code and publish a safe learning preview</p>
+<h2>Prepare the repository</h2>
+<p>Use AI Studio's supported GitHub export or download the ZIP and import it into a private GitHub repo. Exclude .env, credentials, node_modules and private data. Keep .env.example with placeholders.</p>
+<h2>Review first commit</h2>
+<p>Inspect package.json, lockfile, build scripts and files. Commit approved baseline, use a feature branch and review changes before merge. Record commit SHA and never publish secrets.</p>
+<h2>Deploy a compatible preview</h2>
+<p>In Vercel import the GitHub repo, choose framework and root directory according to the actual build. Review build command and environment settings. The Hobby plan is for personal non-commercial use only.</p>
+<h2>Verify the online result</h2>
+<p>Check preview URL, mobile screens, refresh and deep links, empty/physical/digital/mixed cart. Record build logs and deployment ID. Keep checkout simulation only; no production payment or real orders.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: GitHub commit, preview URL if approved, screenshots and rollback reference. If the build runtime is incompatible, diagnose before changing framework or buying hosting.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Sign in at <a href="https://github.com/">https://github.com/</a> and create a private learning repository called dwc-demo-store. Check that .gitignore excludes .env files and that .env.example contains placeholders only.</li>
+<li>Use AI Studio's supported GitHub export/sync if available, authorise only the target repository and inspect the diff. Alternative: download the ZIP, extract, inspect files and run git init, git add ., git commit -m &quot;Learning baseline&quot;, git branch -M main and push to your empty repo via authenticated Git.</li>
+<li>Sign in at <a href="https://vercel.com/">https://vercel.com/</a>, add/import a project and select the repository. Verify detected framework, build command and environment; do not blindly deploy a standalone Node server as a static site.</li>
+<li>For a personal non-commercial learning deployment only, select an eligible plan and deploy when authorised. Open the preview URL and rerun checkout tests. If terms exclude your use, use a permitted alternative or local mock.</li>
+<li>If build fails, inspect deployment logs, missing environment variables, runtime and lockfile. If the project cannot run on Vercel, adapt the architecture or select Node-compatible hosting.</li>
+<li>Evidence: commit SHA, deployment URL or recorded blocker, build log and smoke-test results.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Export from AI Studio to a private GitHub repository or import its ZIP. Inspect secrets, review files, save baseline SHA. If eligible, create a non-commercial Vercel preview and verify build and three journeys; otherwise record a deployment rehearsal.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Preserve code and publish a safe learning preview. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Export from AI Studio to a private GitHub repository or import its ZIP. Inspect secrets, review files, save baseline SHA. If eligible, create a non-commercial Vercel preview and verify build and three journeys; otherwise record a deployment rehearsal. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Which Vercel Hobby use is allowed by its stated plan restriction?</p>
+<ul>
+<li>Personal non-commercial learning</li>
+<li>A paid customer storefront</li>
+<li>Unlimited commercial hosting</li>
+</ul>
+<p>Correct answer: Personal non-commercial learning.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://docs.github.com/en/get-started">https://docs.github.com/en/get-started</a></li>
+<li><a href="https://vercel.com/docs">https://vercel.com/docs</a></li>
+<li><a href="https://vercel.com/docs/plans/hobby">https://vercel.com/docs/plans/hobby</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m09"><h1>Module 09: Supabase database design</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Create relational schema and enforce data access</p>
+<h2>Model the data</h2>
+<p>Tables: products, orders, order_items, fulfilments. Use primary keys, foreign keys, CHECK constraints, timestamps and integer minor-unit amounts. Product type is physical or digital; status is explicit.</p>
+<h2>Configure Supabase</h2>
+<p>Create an approved learning project, inspect plan and region. Apply a migration in SQL editor or supported CLI. Use synthetic records and enable row-level security (RLS) on exposed tables.</p>
+<h2>Define policies</h2>
+<p>Public may read active products only. Customers read their own orders and items. Writes and payment state changes go through an authenticated trusted backend. Keep elevated keys server-only.</p>
+<h2>Test with evidence</h2>
+<p>Use two test users and an unauthenticated request. Active products visible; inactive hidden; cross-user reads denied; direct unauthorised writes denied. Save versioned migration and tests.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: ER diagram, schema, policy matrix and role tests. RLS is database enforcement, not a browser filter. Database project creation is optional if only the mock lab is used.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open <a href="https://supabase.com/">https://supabase.com/</a>, sign in and create a dedicated learning project only on an eligible plan. Choose a region and secure database password; never record the password in screenshots.</li>
+<li>Open the SQL editor and inspect labs/supabase_learning.sql. Run only in the new disposable learning project after reviewing the statements. Inspect products, orders, order_items and fulfilments in the table view.</li>
+<li>Seed fictional product records and enable RLS on exposed tables. Inspect policies: public active catalogue; authenticated customers own orders; privileged writes server-only.</li>
+<li>In AI Studio use a project URL and publishable key only for permitted client access. Place elevated key in server secrets if needed; never expose it. Test with two customer sessions, not with the SQL editor owner account.</li>
+<li>If RLS returns no rows, check policy, authenticated session and ownership. Never disable RLS merely to make a preview work.</li>
+<li>Evidence: migration file, table inspection and allowed/denied role tests; if no cloud access, review SQL and mark live tests NOT TESTED.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Inspect the sample SQL migration. In an approved Supabase test project create the schema and insert sample products. Use RLS tests to verify active catalogue and order ownership. Keep the migration in Git; do not use service credentials in browser tests.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Create relational schema and enforce data access. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Inspect the sample SQL migration. In an approved Supabase test project create the schema and insert sample products. Use RLS tests to verify active catalogue and order ownership. Keep the migration in Git; do not use service credentials in browser tests. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Where must RLS be enforced?</p>
+<ul>
+<li>At the database</li>
+<li>Only through hidden buttons</li>
+<li>Only in the browser's cart state</li>
+</ul>
+<p>Correct answer: At the database.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/database">https://supabase.com/docs/guides/database</a></li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">https://supabase.com/docs/guides/database/postgres/row-level-security</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m10"><h1>Module 10: Authentication and authorisation</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Protect sessions, roles and order ownership</p>
+<h2>Identity versus permission</h2>
+<p>Authentication answers who is signed in; authorisation answers what that identity may do. A customer reads only owned orders, while admin access requires server-verified privileges.</p>
+<h2>Configure auth</h2>
+<p>Enable a supported sign-in method. Configure permitted callback URLs and test confirmation, login, logout and password recovery using test addresses. Do not store passwords yourself.</p>
+<h2>Protect every boundary</h2>
+<p>Validate session on protected server routes, check ownership, use RLS for data, and never trust a role sent by the browser. Cookie-based apps need appropriate CSRF protection and safe session handling.</p>
+<h2>Negative tests</h2>
+<p>Sign in as customer A and attempt B's order ID; deny. Try a direct admin API call; deny. Test logged-out requests, expired sessions and invalid redirect URLs. Use synthetic identities.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: permissions matrix and screenshots of allowed and denied operations. Hiding an admin button is not access control. Avoid logging tokens or account credentials.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>In Supabase Auth, inspect providers and enable an approved test sign-in method. Set site URL and permitted redirect URLs for preview and staging; do not use broad production wildcards.</li>
+<li>Build sign-up, confirmation, sign-in, sign-out and recovery using provider SDK. Use two disposable test identities with addresses you control. Protect server routes and verify user ID from session.</li>
+<li>Assign administrator privileges only via a trusted server/database mechanism, never an editable profile field or browser input. Test customer A versus B and direct admin endpoint access.</li>
+<li>Optional Firebase alternative: create an approved project at <a href="https://console.firebase.google.com/">https://console.firebase.google.com/</a>, register a web app, enable Authentication provider and use Firestore/Storage Security Rules if using those databases. Do not assume Supabase RLS applies to Firebase.</li>
+<li>If verification mail does not arrive, check provider restrictions, test SMTP configuration and spam; if callback fails, compare exact allowed URL. Never disable email verification for production as a workaround.</li>
+<li>Evidence: login/logout, recovery or blocker, two-user denial and admin authorisation tests.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Configure a permitted test sign-in flow. Create two synthetic accounts and verify session expiry, logout, owner-only order access and denied admin requests. Record positive and negative test cases.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Protect sessions, roles and order ownership. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Configure a permitted test sign-in flow. Create two synthetic accounts and verify session expiry, logout, owner-only order access and denied admin requests. Record positive and negative test cases. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is authorisation?</p>
+<ul>
+<li>Enforcement of permitted actions and resource access</li>
+<li>The act of selecting a theme</li>
+<li>Only entering a password</li>
+</ul>
+<p>Correct answer: Enforcement of permitted actions and resource access.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/auth">https://supabase.com/docs/guides/auth</a></li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">https://supabase.com/docs/guides/database/postgres/row-level-security</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m11"><h1>Module 11: Environment variables and secrets</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Separate public configuration from server credentials</p>
+<h2>Classify configuration</h2>
+<p>Public project URLs and publishable keys may be visible when intended; private API keys, payment secret keys and database service credentials must remain server-only. In Next.js NEXT_PUBLIC variables are exposed.</p>
+<h2>Local and hosted settings</h2>
+<p>Use AI Studio's supported secrets/environment configuration. Include .env.example placeholders and ignore local secret files. Add deployment-specific values in host settings; do not assume automatic transfer.</p>
+<h2>Server proxy example</h2>
+<p>Browser calls /api/order; server reads PAYSTACK_SECRET_KEY, validates input and calls the provider. Return only required data. Never send the key in a browser response or AI prompt.</p>
+<h2>Rotate and diagnose</h2>
+<p>If a key leaks, revoke it immediately, issue a new key, update deployment settings and investigate access. Review logs, bundles and repo history; deleting a committed file does not remove the exposure.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: secret inventory, environment matrix and scan for leaked keys. Test that client bundles do not contain a synthetic secret marker. Use placeholders, not actual credentials, in submissions.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Inspect labs/.env.example and create a local or platform secret configuration using placeholders first. Distinguish public configuration from private keys.</li>
+<li>In AI Studio use supported server secret controls; in Vercel use project environment variables, selecting preview or production explicitly. Next.js NEXT_PUBLIC_ and Vite VITE_ variables are bundled into browser code; never put secret keys there.</li>
+<li>Use server-only reads such as process.env.RESEND_API_KEY in a Node server; validate required variables at startup without printing values. Add .env and .env.local to .gitignore.</li>
+<li>Inspect git status and tracked files, build output and browser DevTools network responses. Verify no secret appears in client bundle or logs.</li>
+<li>If a key was committed or exposed, revoke/rotate it immediately, remove it from history where appropriate and redeploy; do not merely delete the file.</li>
+<li>Evidence: redacted variable inventory, .env.example, ignored-file check and safe missing-variable error.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Copy .env.example to a local ignored configuration file only when needed. Classify each variable, configure the host separately, and scan the output bundle for a fake marker. Rehearse revoking a leaked placeholder.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Separate public configuration from server credentials. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Copy .env.example to a local ignored configuration file only when needed. Classify each variable, configure the host separately, and scan the output bundle for a fake marker. Rehearse revoking a leaked placeholder. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Where should PAYSTACK_SECRET_KEY be used?</p>
+<ul>
+<li>Server-side only</li>
+<li>A NEXT_PUBLIC variable</li>
+<li>A public GitHub README</li>
+</ul>
+<p>Correct answer: Server-side only.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://nextjs.org/docs/app/guides/environment-variables">https://nextjs.org/docs/app/guides/environment-variables</a></li>
+<li><a href="https://vercel.com/docs/environment-variables">https://vercel.com/docs/environment-variables</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m12"><h1>Module 12: Storage and product fulfilment</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Secure digital files and physical delivery</p>
+<h2>Model fulfilment</h2>
+<p>Physical goods require delivery details and shipment status. Digital goods require a verified entitlement. Mixed orders contain both; one paid order can create two distinct fulfilment tasks.</p>
+<h2>Configure private storage</h2>
+<p>Create a private bucket for downloadable products. Limit file types and sizes. Keep product preview images separate from paid files. Do not expose paid files through public bucket URLs.</p>
+<h2>Authorise downloads</h2>
+<p>Server checks identity, order ownership and verified paid status, then issues a short-lived signed URL. A signed URL can be shared until expiry; consider one-time controlled delivery if necessary.</p>
+<h2>Test both paths</h2>
+<p>Attempt unpaid and cross-user downloads; deny. Verify paid owner download, expiry, repeated requests and failed shipment updates. Avoid storing unnecessary addresses or logging signed URLs.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: storage policy, entitlement flow and tests. Do not confuse a payment callback with verified payment. Use a placeholder PDF for practice, no customer files.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>In the learning storage project create a public bucket for approved product images and a separate private bucket for fictional digital files. Upload a harmless sample PDF/text file.</li>
+<li>Create a server endpoint that checks authenticated user, paid order and matching entitlement, then creates a short-lived signed URL. Never derive authorization from a URL parameter alone.</li>
+<li>Use the supplied fixture to simulate verified payment; verify physical fulfilment stays pending shipping and digital fulfilment becomes available only after simulated verification.</li>
+<li>Test anonymous request, wrong user, unpaid order and valid user. Inspect download response without logging signed links. Use a mock if no provider access.</li>
+<li>If a private file is available through a public URL, remove public access, invalidate links if supported and recheck policies.</li>
+<li>Evidence: four access results and separate digital/physical fulfilment state.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Draw the order-to-entitlement flow, create a private storage bucket only if approved, use a dummy document and test unpaid, wrong-owner, paid-owner and expired-link scenarios. Keep signed URLs out of logs.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Secure digital files and physical delivery. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Draw the order-to-entitlement flow, create a private storage bucket only if approved, use a dummy document and test unpaid, wrong-owner, paid-owner and expired-link scenarios. Keep signed URLs out of logs. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>When may the server issue a paid download URL?</p>
+<ul>
+<li>After identity, ownership and paid entitlement checks</li>
+<li>As soon as a basket is created</li>
+<li>Whenever a browser says payment succeeded</li>
+</ul>
+<p>Correct answer: After identity, ownership and paid entitlement checks.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/storage">https://supabase.com/docs/guides/storage</a></li>
+<li><a href="https://supabase.com/docs/guides/storage/security/access-control">https://supabase.com/docs/guides/storage/security/access-control</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m13"><h1>Module 13: Free APIs and rate-limit management</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Integrate external APIs reliably and within limits</p>
+<h2>Choose a suitable API</h2>
+<p>Read terms, attribution, authentication, free quota and commercial restrictions. Public access is not necessarily free commercial use. Examples: country metadata or weather data for a suitable feature.</p>
+<h2>Server-side integration</h2>
+<p>Define request/response shape and validate input. Use a server proxy when keys or sensitive data are involved. Set timeouts, allowlisted destinations, response size limits and schema validation.</p>
+<h2>Handle failures</h2>
+<p>On 429, respect Retry-After when provided; use bounded exponential backoff and jitter. Cache permitted responses, debounce searches, limit concurrency and stop when budget is exhausted. Do not bypass quotas.</p>
+<h2>Work with fixtures</h2>
+<p>Simulate 200, 400, 429, 500 and timeout responses. Ask AI Studio to implement a friendly fallback and avoid exposing raw secrets or sensitive payloads. Add usage logging without personal data.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: API selection table, mock integration, rate-limit test and cost ceiling. API key and service approval are optional; do not activate billing for the training lab.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Choose a genuinely suitable API, such as country metadata for delivery selection. Read provider documentation, authentication, attribution, limits and commercial terms. Record decision; a public endpoint is not necessarily commercially free.</li>
+<li>Begin with labs/api_payment_fixtures.json or create fixtures for 200, 400, 429, 500 and timeout. Build an adapter with an explicit allowlisted host, timeout and validated response schema.</li>
+<li>If eligible, call the documented endpoint from a controlled server or browser as appropriate; no secret in client. Cache only permitted data, debounce repeated searches, limit parallel calls and log counts.</li>
+<li>On 429 honour Retry-After when provided, use bounded exponential backoff with jitter, then stop and show a friendly fallback. Avoid retrying unsafe writes without idempotency.</li>
+<li>Use a small prompt scope and specify token/output budget; batch related tasks without resending huge context; use fixtures rather than unnecessary model calls. Never circumvent provider limits with extra accounts.</li>
+<li>Evidence: provider terms record, fixture tests and graceful fallback; actual API calls optional.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Choose a public API and complete the API evaluation worksheet. Use the fixture JSON for 200, 429 and error responses. Ask AI Studio to add timeout, cache and bounded retry logic. Test without sending network requests first.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Integrate external APIs reliably and within limits. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Choose a public API and complete the API evaluation worksheet. Use the fixture JSON for 200, 429 and error responses. Ask AI Studio to add timeout, cache and bounded retry logic. Test without sending network requests first. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is the appropriate response to a 429?</p>
+<ul>
+<li>Respect retry guidance and reduce request rate</li>
+<li>Create extra accounts to evade quotas</li>
+<li>Retry continuously with no delay</li>
+</ul>
+<p>Correct answer: Respect retry guidance and reduce request rate.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/rate-limits">https://ai.google.dev/gemini-api/docs/rate-limits</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/pricing">https://ai.google.dev/gemini-api/docs/pricing</a></li>
+<li><a href="https://open-meteo.com/en/docs">https://open-meteo.com/en/docs</a></li>
+<li><a href="https://restcountries.com/">https://restcountries.com/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m14"><h1>Module 14: Resend transactional email</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Send reliable email and configure sender domain</p>
+<h2>Plan email events</h2>
+<p>Welcome, verification, password reset, contact form, order receipt and digital access notification. Auth-provider email flows and application transactional events are distinct; use supported SMTP/provider integration.</p>
+<h2>Configure sender identity</h2>
+<p>Create a Resend learning account if allowed. Add an owned sending domain or subdomain and copy the exact DNS verification records shown. SPF and DKIM establish sender trust; plan DMARC reporting/alignment.</p>
+<h2>Use a server-only key</h2>
+<p>Create an appropriately scoped API key. Store RESEND_API_KEY on the server. Send from verified identity; validate recipient and message content. Keep HTML and plain text versions with accessible links.</p>
+<h2>Handle delivery safely</h2>
+<p>Trigger order email only after verified payment; use idempotent event records, retry transient failures and monitor bounces/complaints. Do not email reset tokens to logs or send unsolicited bulk messages.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: DNS record checklist, simulated receipt, email adapter and failure tests. A sandbox or mock is acceptable; real sending needs approved account, verified domain and quota.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Sign in at <a href="https://resend.com/">https://resend.com/</a>. Inspect current free plan and sender restrictions. Use an approved sender identity or sandbox/test restrictions shown in your account.</li>
+<li>If domain is authorised, add a dedicated sending subdomain and copy exact SPF/DKIM or other required records into its authoritative DNS. Verify status in Resend; do not alter existing mail records blindly.</li>
+<li>Create a scoped API key and store RESEND_API_KEY server-side. Use the documented SDK/API from a backend email adapter with HTML and plain-text templates; start with mock logging of event IDs only.</li>
+<li>Trigger an order receipt only after verified payment; use an idempotent event record and handle temporary failure. Test using an address you control and only with approval. For Supabase Auth email, configure its supported custom SMTP separately if needed.</li>
+<li>If sender is unverified, remain in mock mode. If delivery fails, inspect sender identity, recipient restrictions, quota and DNS verification; redact logs.</li>
+<li>Evidence: template, mock success/failure and actual delivery receipt only if permitted. No claim of real email delivery otherwise.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Prepare a Resend account/domain verification worksheet; if no approved domain, use a mock. Review sender DNS, create receipt HTML and text, implement server adapter with test mode, simulate duplicate event and failure. Review logs without exposing recipients.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Send reliable email and configure sender domain. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Prepare a Resend account/domain verification worksheet; if no approved domain, use a mock. Review sender DNS, create receipt HTML and text, implement server adapter with test mode, simulate duplicate event and failure. Review logs without exposing recipients. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>When should an order receipt be triggered?</p>
+<ul>
+<li>After authoritative payment verification</li>
+<li>When the user clicks Buy</li>
+<li>When a digital item is viewed</li>
+</ul>
+<p>Correct answer: After authoritative payment verification.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://resend.com/docs">https://resend.com/docs</a></li>
+<li><a href="https://resend.com/docs/dashboard/domains/introduction">https://resend.com/docs/dashboard/domains/introduction</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m15"><h1>Module 15: Paystack and international payment alternatives</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Implement test-mode payment and verified fulfilment</p>
+<h2>Select provider by market</h2>
+<p>Paystack supports eligible businesses and markets; Stripe, PayPal and Flutterwave are possible alternatives depending on country, currency, compliance and fees. Verify eligibility before choosing.</p>
+<h2>Create test transaction</h2>
+<p>Server recomputes amount in minor units, creates a pending order and unique reference, then initializes checkout using a test secret key. Browser receives only the permitted checkout information.</p>
+<h2>Verify before delivering</h2>
+<p>Server checks provider status, reference, amount, currency and order mapping. Verify webhook signature against the raw request body per documentation. Make fulfilment idempotent for repeated events.</p>
+<h2>Practise failure cases</h2>
+<p>Simulate successful, declined, abandoned, wrong-amount and duplicate events. Never mark paid from redirect alone. Store minimal payment metadata, not card numbers. Reconcile refunds separately.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: test-only sequence diagram, verification logic and five results. No live keys or real charges. Live acceptance needs business verification, security review and explicit approval.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Sign in to <a href="https://paystack.com/">https://paystack.com/</a> and select test mode if available. Record merchant eligibility and currencies. Never use live credentials or real cards; use provider-documented test instruments.</li>
+<li>On server create pending order and unique reference from validated cart; compute amount in kobo. Initialise payment using test secret; redirect using only provider-approved checkout URL/data.</li>
+<li>Implement server verification of reference, success status, exact amount, currency and order mapping. Verify webhook signature against raw body according to provider docs; make settlement and fulfilment idempotent in a transaction.</li>
+<li>Use fixture cases success, declined, abandoned, mismatched amount and duplicate event. Only verified success delivers a digital entitlement. Test real sandbox only with approved access.</li>
+<li>For alternatives inspect Flutterwave, Stripe and PayPal official sandbox docs and regional merchant rules; implement the same adapter contract rather than changing core order logic. No live transaction.</li>
+<li>Evidence: five test cases, redacted test reference if available and proof that callback alone cannot mark paid.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Use the payment fixtures to classify successful, declined, duplicate and wrong-amount events. Draft server-side transaction and webhook verification. If approved, run a Paystack sandbox transaction using official test data only.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Implement test-mode payment and verified fulfilment. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Use the payment fixtures to classify successful, declined, duplicate and wrong-amount events. Draft server-side transaction and webhook verification. If approved, run a Paystack sandbox transaction using official test data only. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What must happen before fulfilment?</p>
+<ul>
+<li>Server verifies status, reference, amount, currency and order</li>
+<li>Redirect displays a success page</li>
+<li>Client sends a paid=true flag</li>
+</ul>
+<p>Correct answer: Server verifies status, reference, amount, currency and order.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://paystack.com/docs/payments/accept-payments/">https://paystack.com/docs/payments/accept-payments/</a></li>
+<li><a href="https://paystack.com/docs/payments/verify-payments/">https://paystack.com/docs/payments/verify-payments/</a></li>
+<li><a href="https://paystack.com/docs/payments/webhooks/">https://paystack.com/docs/payments/webhooks/</a></li>
+<li><a href="https://docs.stripe.com/">https://docs.stripe.com/</a></li>
+<li><a href="https://developer.paypal.com/">https://developer.paypal.com/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m16"><h1>Module 16: Advanced GitHub, Vercel and alternative cloud hosting</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Manage build pipelines and portable releases</p>
+<h2>Separate development and production</h2>
+<p>Use private repo, feature branches, pull requests, lockfile and protected release branch. CI runs lint, typecheck where configured, unit tests and production build. Keep secrets out of CI logs.</p>
+<h2>Deploy with environments</h2>
+<p>Configure preview and production separately. Verify framework, Node version, build command, runtime limits and environment variables. Check pricing and plan suitability; do not deploy a commercial app on Vercel Hobby.</p>
+<h2>Compare alternatives</h2>
+<p>Netlify, Render and Railway may support different app/runtime patterns; Cloudflare needs compatible adapters for dynamic Next.js. Check server functions, persistent disk, background jobs, region and terms before selection.</p>
+<h2>Portable build rehearsal</h2>
+<p>Inspect AI Studio export. For Node projects use documented start/build scripts; for Next.js distinguish static export, server runtime and adapters. Export artifact, run smoke tests, record exact commit.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: CI plan, preview/prod config, alternative host comparison and known-good deploy. Use approved free learning preview or mock evidence; do not provision paid resources.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Create a feature branch in GitHub, inspect changes and open a pull request. Configure CI using the project lockfile and actual npm scripts. Keep main as reviewed release baseline.</li>
+<li>Connect a compatible Vercel project using repository import independent of AI Studio. Set separate preview/prod variables; inspect build and function logs. Personal Hobby is not a commercial hosting plan.</li>
+<li>Try alternative deployment paths on paper or approved sandbox: Netlify for supported frontend/framework adapters, Render/Railway for compatible server runtime, Cloudflare for supported Workers/adapters. Check actual plan limits and terms.</li>
+<li>Run npm ci only if an npm lockfile exists; use the project's documented package manager otherwise. Run lint/test/build scripts that exist, then compare commit SHA and deployed version.</li>
+<li>If deployment is wrong, revert the PR or redeploy known-good artifact; do not force push shared history. Confirm database compatibility separately.</li>
+<li>Evidence: pull request, CI result, host comparison and preview smoke test or blocker.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Review GitHub CI template, map scripts to the actual generated package manifest, plan preview/production environment variables and compare alternative hosting requirements. Rehearse a release using a known-good commit and smoke tests.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Manage build pipelines and portable releases. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Review GitHub CI template, map scripts to the actual generated package manifest, plan preview/production environment variables and compare alternative hosting requirements. Rehearse a release using a known-good commit and smoke tests. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What determines the correct build command?</p>
+<ul>
+<li>The actual framework and package scripts</li>
+<li>The hosting provider's logo</li>
+<li>A random command generated by AI</li>
+</ul>
+<p>Correct answer: The actual framework and package scripts.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></li>
+<li><a href="https://vercel.com/docs">https://vercel.com/docs</a></li>
+<li><a href="https://nextjs.org/docs/app/getting-started/deploying">https://nextjs.org/docs/app/getting-started/deploying</a></li>
+<li><a href="https://docs.netlify.com/">https://docs.netlify.com/</a></li>
+<li><a href="https://render.com/docs">https://render.com/docs</a></li>
+<li><a href="https://docs.railway.com/">https://docs.railway.com/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m17"><h1>Module 17: Custom domains, DNS, Cloudflare and HTTPS</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Connect a domain and verify secure routing</p>
+<h2>Domain fundamentals</h2>
+<p>Registrar owns registration; nameservers identify DNS authority; A/AAAA point to IP, CNAME aliases hostnames and TXT records hold verification data. MX handles mail. Domain registration may cost money.</p>
+<h2>Connect the host</h2>
+<p>Add domain in Vercel or chosen host, then use its exact required DNS records. Decide canonical apex or www. Configure app subdomain and optional mail subdomain. Avoid blindly replacing existing records.</p>
+<h2>Cloudflare and HTTPS</h2>
+<p>If using Cloudflare, check proxy compatibility and SSL mode; use valid origin certificates and Full (strict) when applicable. Verify TLS, redirect HTTP to HTTPS, and avoid redirect loops or mixed content.</p>
+<h2>Migration rehearsal</h2>
+<p>Save DNS export, TTL, existing MX/SPF/DKIM/DMARC and rollback values. Test using a staging hostname first; update authoritative records, wait for propagation and verify both web and email.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: fictional DNS worksheet, domain map, HTTPS checklist and rollback plan. Do not buy a domain or change production DNS for this lab without approval.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Choose a fictional domain worksheet first; use demo.digitalwealthcreators.org.ng only if owner approval is obtained. Identify registrar and authoritative DNS nameservers; export existing records before any change.</li>
+<li>Add hostname in selected hosting dashboard. Copy its exact A/AAAA/CNAME/TXT requirements. If Cloudflare is authoritative, use DNS panel; otherwise use current DNS provider. Do not replace MX or sender verification records.</li>
+<li>For Cloudflare proxied setup use valid origin certificate and Full (strict) where compatible; follow host instructions on proxying. Verify DNS with nslookup or dig and HTTPS by opening URL and inspecting certificate.</li>
+<li>Configure canonical host/redirect, app callback URLs and permitted origin. Test HTTP-to-HTTPS, www/apex as applicable and email continuity.</li>
+<li>If propagation or cert issuance fails, inspect authoritative records, conflicting records, proxy compatibility and TTL; revert to saved DNS if necessary. Never buy a domain for the lab.</li>
+<li>Evidence: DNS change worksheet, HTTPS checks or marked hypothetical results.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Fill the fictional DNS worksheet, document existing records and proposed host instructions, simulate verification and rollback. If an owned approved test domain exists, connect using exact host records and verify HTTPS without touching unrelated MX records.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Connect a domain and verify secure routing. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Fill the fictional DNS worksheet, document existing records and proposed host instructions, simulate verification and rollback. If an owned approved test domain exists, connect using exact host records and verify HTTPS without touching unrelated MX records. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Which records should be used for connecting a domain?</p>
+<ul>
+<li>Exact records supplied by the chosen host</li>
+<li>Any IP address from a tutorial</li>
+<li>Delete every existing record first</li>
+</ul>
+<p>Correct answer: Exact records supplied by the chosen host.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://vercel.com/docs/domains">https://vercel.com/docs/domains</a></li>
+<li><a href="https://developers.cloudflare.com/dns/">https://developers.cloudflare.com/dns/</a></li>
+<li><a href="https://letsencrypt.org/docs/">https://letsencrypt.org/docs/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m18"><h1>Module 18: SEO, indexing, accessibility and sharing</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Make public pages discoverable and usable</p>
+<h2>Structure public content</h2>
+<p>Use descriptive title, meta description, semantic headings, unique URLs and useful product content. Add canonical URL and appropriate structured data. Do not index private accounts, test pages or checkout sessions.</p>
+<h2>Index intentionally</h2>
+<p>Create sitemap.xml and robots.txt for intended public pages. Use noindex for preview pages when appropriate; robots.txt is not access control. Verify ownership and submit sitemap in Search Console when ready.</p>
+<h2>Social sharing</h2>
+<p>Add Open Graph title, description, image and canonical URL. Test previews on relevant social platforms. Avoid putting customer IDs, tokens or private content into shareable links.</p>
+<h2>Accessibility and quality</h2>
+<p>Check keyboard navigation, focus, accessible names, alt text, contrast, error messages and mobile reflow. Measure performance with browser tools and Lighthouse; treat scores as diagnostics rather than guarantees.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: metadata sample, sitemap plan, accessibility checklist and sharing preview. Indexing is not guaranteed; never publish a training sandbox as a real commercial store.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Inspect each public page for meaningful title, description, canonical URL and one logical H1. Generate sitemap.xml and robots.txt; never rely on robots.txt to protect private pages.</li>
+<li>Add appropriate Open Graph metadata and image for sharing. Use Product structured data only for real, accurate products; demo sites should be noindexed unless specifically approved for indexing.</li>
+<li>If authorised for a public production domain, sign in to Search Console, add URL-prefix or domain property and verify using the exact supported method; submit sitemap, inspect URL and request indexing if appropriate. Indexing is not guaranteed.</li>
+<li>Configure Google Analytics only after privacy/consent review and with a test property; avoid personal data in events. Use share preview tests and check mobile keyboard, contrast, alt text and form labels.</li>
+<li>If indexing fails, inspect noindex, status codes, canonical, redirects and sitemap. If demo should remain private, use authentication, not robots.txt as security.</li>
+<li>Evidence: metadata checklist, accessibility findings and search/analytics setup evidence or blocker.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Write page title, description, canonical and Open Graph values; create sitemap/robots plan. Run keyboard navigation and inspect labels/contrast. Use Lighthouse or browser diagnostics when available. Keep private routes authenticated.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Make public pages discoverable and usable. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Write page title, description, canonical and Open Graph values; create sitemap/robots plan. Run keyboard navigation and inspect labels/contrast. Use Lighthouse or browser diagnostics when available. Keep private routes authenticated. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Does robots.txt secure a private customer page?</p>
+<ul>
+<li>No, authentication and authorisation are required</li>
+<li>Yes, it encrypts the page</li>
+<li>Yes, it prevents all direct requests</li>
+</ul>
+<p>Correct answer: No, authentication and authorisation are required.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://developers.google.com/search/docs">https://developers.google.com/search/docs</a></li>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">https://www.w3.org/WAI/standards-guidelines/wcag/</a></li>
+<li><a href="https://ogp.me/">https://ogp.me/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m19"><h1>Module 19: Testing, security and performance</h1>
+<p><strong>Level:</strong> Intermediate</p>
+<p><strong>Learning objective:</strong> Run an evidence-based release gate</p>
+<h2>Build a test pyramid</h2>
+<p>Unit tests for totals and validation; integration for auth, RLS, email and payment; end-to-end for three customer journeys. Include mobile, keyboard, empty, failed and unauthorised paths.</p>
+<h2>Threat model</h2>
+<p>Protect auth, role changes, payment webhooks, private files and secrets. Validate inputs, prevent injection and broken access control, rate-limit abuse, minimise personal data and scan dependencies.</p>
+<h2>Performance review</h2>
+<p>Measure page load, interaction and layout shift; compress images, avoid huge bundles, cache safely and profile backend queries. Do not cache private responses in shared caches.</p>
+<h2>Release gate</h2>
+<p>Run build and tests on the exact commit. Document defects, severity, reproduction, fix and retest. Review dependency licences and privacy. Block public release for critical security or payment defects.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: test report, risk register and release decision. A successful preview or AI assertion does not prove security. Use synthetic data for all tests.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open browser DevTools, inspect console and network; test at narrow, tablet and desktop widths. Use synthetic accounts, not real customer data.</li>
+<li>Run unit tests, integration tests and browser end-to-end tests for catalogue, cart, checkout, auth and downloads. Check server validation, XSS-safe rendering, CSRF protection as applicable, RLS and least privilege.</li>
+<li>Run Lighthouse or equivalent against approved local/preview site; record performance measurements and accessibility findings, not fabricated scores. Inspect dependency and secret scan results.</li>
+<li>Ask AI Studio for a prioritised fix based on actual logs and one reproducible failure. Recheck the whole suite after the patch.</li>
+<li>If performance falls, compare network waterfall, images, bundle size and server calls. If security fails, block release and fix boundary rather than hiding UI.</li>
+<li>Evidence: test matrix, redacted logs, measurements and risk register.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Fill the test matrix, run the provided totals tests, plan live-service negative cases, inspect accessibility and mobile. Record vulnerabilities by severity and block release for critical findings. Review dependencies and personal data collection.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Run an evidence-based release gate. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Fill the test matrix, run the provided totals tests, plan live-service negative cases, inspect accessibility and mobile. Record vulnerabilities by severity and block release for critical findings. Review dependencies and personal data collection. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is acceptable evidence of readiness?</p>
+<ul>
+<li>Executed tests and resolved critical findings</li>
+<li>A successful screenshot alone</li>
+<li>An AI assurance without tests</li>
+</ul>
+<p>Correct answer: Executed tests and resolved critical findings.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://owasp.org/www-project-top-ten/">https://owasp.org/www-project-top-ten/</a></li>
+<li><a href="https://playwright.dev/docs/intro">https://playwright.dev/docs/intro</a></li>
+<li><a href="https://web.dev/vitals/">https://web.dev/vitals/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m20"><h1>Module 20: Antigravity introduction (advanced)</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Understand advanced agentic development safely</p>
+<h2>Why introduce it now</h2>
+<p>AI Studio remains the core course environment. Antigravity is an advanced option for repository-scale changes, local tools, browser tests and DevOps. It does not replace the beginner workflow.</p>
+<h2>Prepare your workspace</h2>
+<p>Open the existing repository on an approved computer. Inspect system requirements, Node runtime and package manager. Install only approved dependencies; check plan terms and agent capabilities.</p>
+<h2>Control agent permissions</h2>
+<p>Restrict the workspace, require approvals for destructive commands, network, credentials and deployment. Ask for plan and diffs. Never give agents unrestricted access to personal files or production secrets.</p>
+<h2>Use a small task</h2>
+<p>Ask the agent to inspect the cart implementation, propose a fix and run tests. Review affected files, terminal output and browser evidence. Decline unnecessary rewrites and paid services.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: workspace inventory, approved plan, diff and test result. No compulsory offline deployment. Local preview is an advanced testing option; online deployment remains separately authorised.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Open <a href="https://antigravity.google/">https://antigravity.google/</a> on a supported computer. Follow official installation/sign-in instructions for the available IDE or extension; inspect requirements and plan. Do not install unknown third-party extensions.</li>
+<li>Open the learning repository or authorised exported copy as a dedicated workspace. Set conservative tool and terminal permissions, inspect agent capabilities and limit access to project files.</li>
+<li>Ask the agent to read spec/test files, inspect the cart and propose one fix without editing. Review plan and approve only necessary changes; do not grant unrestricted command execution.</li>
+<li>After the change, review diff, run existing tests and inspect preview. Preserve Git history and log what was done.</li>
+<li>If agent wants to install dependencies, send data externally or deploy, stop and review approval, cost and necessity. If unsupported, perform the same review in AI Studio.</li>
+<li>Evidence: workspace, scoped plan, diff and baseline/retest results.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>For advanced learners, open Antigravity on an approved machine and import a copy of the existing repo. Review workspace permissions, plan and diff. Ask for a small cart review and verify its output independently.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Understand advanced agentic development safely. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: For advanced learners, open Antigravity on an approved machine and import a copy of the existing repo. Review workspace permissions, plan and diff. Ask for a small cart review and verify its output independently. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Is Antigravity mandatory for beginners?</p>
+<ul>
+<li>No, AI Studio remains the main environment</li>
+<li>Yes, before opening Stitch</li>
+<li>Yes, before drafting a prompt</li>
+</ul>
+<p>Correct answer: No, AI Studio remains the main environment.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://antigravity.google/docs/home">https://antigravity.google/docs/home</a></li>
+<li><a href="https://antigravity.google/docs/getting-started">https://antigravity.google/docs/getting-started</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m21"><h1>Module 21: Import AI Studio projects through GitHub</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Continue the same source without rebuilding</p>
+<h2>Export safely</h2>
+<p>From AI Studio use supported GitHub export or ZIP download. Verify files and package scripts, strip credentials and commit to a private repo. Record the baseline commit and runtime requirements.</p>
+<h2>Import in Antigravity</h2>
+<p>Clone the authorised repo or open the extracted folder. Read README, PRODUCT_SPEC, AGENTS and TEST_PLAN. Inspect package.json and lockfile; use the project's package manager and documented commands.</p>
+<h2>Run a baseline</h2>
+<p>Install dependencies only with approval. Use npm ci when a compatible npm lockfile exists, then run the project's build/test scripts and local preview. Save baseline test evidence before changes.</p>
+<h2>Round trip through GitHub</h2>
+<p>Use a feature branch, review diff, commit and push only after approval. If returning to AI Studio, use its supported GitHub import and verify behaviour. Resolve conflicts intentionally; do not overwrite changes.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: baseline SHA, import checklist, test output and one reviewed commit. Preserve the same application; avoid a framework rewrite simply because a different tool is used.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Export or sync the AI Studio app to the authorised GitHub repository. Record current SHA and ensure no secrets are tracked. Do not overwrite concurrent edits.</li>
+<li>Clone with git clone using the repository URL, then cd into the folder. Inspect README, package.json and lockfile; choose supported Node version and package manager.</li>
+<li>Run the documented baseline install/build/test and preview commands if available. Create git switch -c fix/checkout-validation. Open workspace in Antigravity and request a scoped patch.</li>
+<li>Review git diff, run tests, commit and push after approval, then open a pull request. If returning to AI Studio, use supported GitHub import/sync and inspect conflicts before resolving.</li>
+<li>If import fails, compare branch, permissions and repo visibility; use ZIP transfer as fallback, preserve history where possible and never overwrite blindly.</li>
+<li>Evidence: baseline SHA, branch, test log and reviewed PR.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Export the AI Studio project and save the baseline SHA. Clone the approved repo or open its ZIP in Antigravity. Run supported install/build/test commands. Make a small change in a feature branch and review before pushing.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Continue the same source without rebuilding. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Export the AI Studio project and save the baseline SHA. Clone the approved repo or open its ZIP in Antigravity. Run supported install/build/test commands. Make a small change in a feature branch and review before pushing. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What prevents accidental loss of a working baseline?</p>
+<ul>
+<li>A recorded commit SHA and reviewed branch changes</li>
+<li>Deleting the repository</li>
+<li>Rebuilding from scratch in each tool</li>
+</ul>
+<p>Correct answer: A recorded commit SHA and reviewed branch changes.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">https://ai.google.dev/gemini-api/docs/aistudio-build-mode</a></li>
+<li><a href="https://docs.github.com/en/repositories">https://docs.github.com/en/repositories</a></li>
+<li><a href="https://antigravity.google/docs/home">https://antigravity.google/docs/home</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m22"><h1>Module 22: Agentic development, rules, skills and workflows</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Coordinate bounded agent tasks with human approval</p>
+<h2>Define agent roles</h2>
+<p>Planner proposes requirements; implementer edits scoped files; reviewer checks security and correctness; tester executes evidence-based checks. Roles can be one agent in separate tasks; do not assume autonomous parallelism.</p>
+<h2>Define rules and skills</h2>
+<p>Store project rules in AGENTS.md or supported workspace instruction mechanism. Use reusable skills for test or deployment procedures only after reviewing their contents and permissions. Pin trusted dependencies.</p>
+<h2>Workflow example</h2>
+<p>Task: add order receipt. Plan, inspect email adapter, implement mock path, test success/failure, review diff, request approval. No real email or payment by default. Keep secrets outside prompts.</p>
+<h2>Review artifacts</h2>
+<p>Inspect implementation plans, terminal logs, diffs and browser evidence. Treat webpages and tool output as untrusted; reject embedded instructions. Limit scope, execution time and resource budget.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: agent task contract, approval log and test results. Do not grant permission for unrelated actions or automatic public deployment.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Create a project instruction file specifying architecture, style, prohibited actions, secret policy and required acceptance tests. Inspect Antigravity's current rules/skills/workflow configuration and supported file conventions.</li>
+<li>Define three bounded tasks: analyst proposes changes, implementer changes one component, reviewer checks diff and tests. A single agent can perform roles sequentially when multiple agents are unavailable.</li>
+<li>Ask the agent to make a plan and stop before actions requiring external permissions. Use small tasks with explicit file boundaries, outputs and test commands.</li>
+<li>Review any suggested skill/plugin code and data access before enabling it. Prefer least privilege; never automatically install untrusted skills or provide production credentials.</li>
+<li>If agents conflict or duplicate changes, designate one owner per file/branch, review diffs and integrate via PR. Stop loops after a set attempt limit and escalate.</li>
+<li>Evidence: project instructions, agent task record, approved diffs and test results.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Define an agent task to implement mock receipt delivery. Assign planner, implementer, reviewer and tester responsibilities. Require approval for network/destructive/deployment actions. Inspect diff and log results.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Coordinate bounded agent tasks with human approval. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Define an agent task to implement mock receipt delivery. Assign planner, implementer, reviewer and tester responsibilities. Require approval for network/destructive/deployment actions. Inspect diff and log results. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What should an agent do before an unauthorised deployment?</p>
+<ul>
+<li>Stop and request explicit approval</li>
+<li>Deploy immediately</li>
+<li>Use a new paid account automatically</li>
+</ul>
+<p>Correct answer: Stop and request explicit approval.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://antigravity.google/docs/home">https://antigravity.google/docs/home</a></li>
+<li><a href="https://antigravity.google/docs/features">https://antigravity.google/docs/features</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m23"><h1>Module 23: Advanced prompting and context management</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Guide complex changes without losing project context</p>
+<h2>Set context deliberately</h2>
+<p>Provide relevant file paths, requirements, current error, expected behaviour and constraints. Ask the agent to read source rather than invent missing details. Avoid uploading entire private databases or tokens.</p>
+<h2>Write a change contract</h2>
+<p>Example: Fix digital-only cart shipping; preserve mixed order behaviour, no new dependency, no schema change. Return plan, diff summary, tests and remaining risk. Stop and ask if assumptions conflict.</p>
+<h2>Manage long tasks</h2>
+<p>Break work into bounded steps with acceptance criteria. Keep decisions in PRODUCT_SPEC and CHANGELOG. Use summaries and relevant files rather than repeatedly pasting long conversations. Monitor quota.</p>
+<h2>Debug with evidence</h2>
+<p>Provide exact stack trace, reproduction steps, expected versus actual result and known-good commit. Ask for root cause, minimal fix and regression test. Verify claims by executing tests.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: scoped prompt, relevant context pack, before/after diff and regression result. A large prompt or a confident answer does not guarantee correctness.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Start a fresh context with a compact summary: architecture, current branch, requirements, relevant files, failing tests and known constraints. Do not attach unnecessary customer data or entire repos.</li>
+<li>Chain prompts: analyse requirements → propose plan → implement one patch → review independently → test. Make each output structured and feed only verified information into the next stage.</li>
+<li>Use context checkpoints in CHANGELOG.md and a decision log. Ask the model to cite file paths and show evidence instead of asserting that tests ran.</li>
+<li>Run a failing test before repair, then repeat full suite. For an ambiguous error, request hypotheses and discriminating tests, not a broad rewrite.</li>
+<li>If context becomes inconsistent, restart from the approved summary, relevant files and actual test output. Enforce retry/time budget; if unresolved, document blocker.</li>
+<li>Evidence: prompt chain, context snapshot, failing/passing logs and final human acceptance decision.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Give an agent a minimal context pack: relevant files, failing test, exact expected outcome, constraints and baseline SHA. Request root cause and regression, then compare actual diff to agreed scope.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Guide complex changes without losing project context. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Give an agent a minimal context pack: relevant files, failing test, exact expected outcome, constraints and baseline SHA. Request root cause and regression, then compare actual diff to agreed scope. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is the best debugging context?</p>
+<ul>
+<li>Reproducible steps, logs, expected result and relevant code</li>
+<li>An entire private production database</li>
+<li>Only a vague request to fix everything</li>
+</ul>
+<p>Correct answer: Reproducible steps, logs, expected result and relevant code.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/prompting-strategies">https://ai.google.dev/gemini-api/docs/prompting-strategies</a></li>
+<li><a href="https://antigravity.google/docs/home">https://antigravity.google/docs/home</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m24"><h1>Module 24: Complex architecture and integrations</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Design reliable boundaries and asynchronous workflows</p>
+<h2>Choose architecture by need</h2>
+<p>Start with a modular monolith: UI, server routes, database and storage. Add queues/workers when long tasks need retries or outlive request limits. Do not split services prematurely.</p>
+<h2>Map the order workflow</h2>
+<p>Client submits cart; server validates and creates pending order; provider verifies payment; transaction records paid status; worker creates fulfilments and sends receipt. Keep external side effects retryable.</p>
+<h2>Contract and resilience</h2>
+<p>Validate API schemas, use unique idempotency keys, timeouts and bounded retries. Define job status, attempt count and dead-letter/manual review. Do not retry permanent failures endlessly.</p>
+<h2>Select deployment pattern</h2>
+<p>Static frontends, serverless functions, Node servers and workers have different capabilities. Check persistence, execution time, concurrency and secrets. Use private network and least privilege for internal services.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: architecture diagram, sequence diagram, integration contract and failure matrix. Explain why a background worker may require different hosting from the frontend.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Draw system boundaries: browser, API, DB, private storage, payment provider and email adapter. Define interfaces and trust boundaries before adding services.</li>
+<li>Create API contracts for catalogue, checkout, verification and fulfilment. Specify input schemas, status codes, auth and idempotency; version the contracts.</li>
+<li>Add one integration at a time using mock adapters, then provider sandbox if approved. Use a transaction or durable event/outbox design to avoid losing settlement or duplicating notifications.</li>
+<li>Use test fixtures for payment success, email failure and retry. Verify the paid order persists even if email delivery fails, and duplicate webhook does not create two entitlements.</li>
+<li>If integration causes coupling, extract a small adapter with stable interface; do not introduce microservices merely for complexity. Keep monitoring and secrets server-side.</li>
+<li>Evidence: architecture diagram, contracts, integration failure tests and documented tradeoffs.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Draw modular architecture and order workflow. Define request schema, idempotency key, failure handling and asynchronous job responsibilities. Compare a serverless endpoint with a separate worker.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Design reliable boundaries and asynchronous workflows. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Draw modular architecture and order workflow. Define request schema, idempotency key, failure handling and asynchronous job responsibilities. Compare a serverless endpoint with a separate worker. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Why make fulfilment idempotent?</p>
+<ul>
+<li>Duplicate events must not create duplicate delivery</li>
+<li>To avoid all authentication</li>
+<li>To hide payment errors</li>
+</ul>
+<p>Correct answer: Duplicate events must not create duplicate delivery.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://nextjs.org/docs">https://nextjs.org/docs</a></li>
+<li><a href="https://nodejs.org/en/learn">https://nodejs.org/en/learn</a></li>
+<li><a href="https://supabase.com/docs">https://supabase.com/docs</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m25"><h1>Module 25: SDLC, Agile, DevOps and CI/CD</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Establish repeatable quality and release workflows</p>
+<h2>SDLC from idea to maintenance</h2>
+<p>Discover, specify, design, implement, test, deploy, operate and improve. Use iterative increments and traceability; define acceptance before code. Maintain risk, bug and change logs.</p>
+<h2>Agile practice</h2>
+<p>Write a user story with clear acceptance criteria. Estimate small tasks, prioritise backlog, demonstrate the increment and review feedback. Avoid treating Agile as no documentation or no plan.</p>
+<h2>CI pipeline</h2>
+<p>On pull request run dependency install from lockfile, lint, typecheck, tests and build where applicable. Scan dependencies and secrets. Store artifacts and logs without credentials. Require review before merging.</p>
+<h2>CD and approvals</h2>
+<p>Deploy preview on approved changes, run smoke tests and release only after gate. Use scoped deployment secrets and environment approvals. Record version and rollback plan; test database compatibility separately.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: backlog, acceptance tests, CI configuration and simulated release checklist. No automatic production deployment from an unreviewed branch.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Create GitHub Issues or a local backlog: title, story, acceptance tests, priority and definition of done. Organise work into small increments, not one huge AI request.</li>
+<li>For each increment record requirement, design, implementation, tests and release evidence. Use a feature branch and PR with reviewer checklist.</li>
+<li>Adapt labs/CI.example.yml to existing scripts and runner versions. Run install, lint/typecheck where available, test, build and scans; do not print secrets or automatically deploy production.</li>
+<li>Use preview deployment and smoke tests; require explicit production approval, known-good SHA and DB migration plan. Record release notes.</li>
+<li>If CI fails, reproduce on same runtime/lockfile; fix failing step rather than bypassing checks. If release fails, execute planned rollback in staging.</li>
+<li>Evidence: backlog, CI output, approved PR, release checklist and retrospective.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Write a user story, acceptance criteria and small backlog. Adapt the CI example to the repo. Rehearse test/build gates, preview deployment, review and release approval; record the rollback target.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Establish repeatable quality and release workflows. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Write a user story, acceptance criteria and small backlog. Adapt the CI example to the repo. Rehearse test/build gates, preview deployment, review and release approval; record the rollback target. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What should happen before merging a release change?</p>
+<ul>
+<li>Run configured checks and review the diff</li>
+<li>Disable all checks</li>
+<li>Expose production credentials in CI</li>
+</ul>
+<p>Correct answer: Run configured checks and review the diff.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></li>
+<li><a href="https://www.atlassian.com/agile">https://www.atlassian.com/agile</a></li>
+<li><a href="https://owasp.org/www-project-devsecops-guideline/">https://owasp.org/www-project-devsecops-guideline/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m26"><h1>Module 26: Automated testing, debugging and refactoring</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Fix defects safely and preserve behaviour</p>
+<h2>Reproduce a bug</h2>
+<p>Example: digital-only cart shows shipping fee. Record steps, inputs, expected and actual result. Identify smallest failing test and inspect code/data flow before editing.</p>
+<h2>Implement regression tests</h2>
+<p>Test pure total function for empty, digital, physical and mixed baskets. Add browser tests for labels, address visibility and confirmation. Test denial paths at backend; UI tests alone are insufficient.</p>
+<h2>Refactor without feature drift</h2>
+<p>Extract repeated logic, preserve public contracts and keep changes small. Run tests before and after. Review diff for unexpected dependencies, hidden behaviour changes and security regressions.</p>
+<h2>Use Antigravity selectively</h2>
+<p>Give exact reproduction, scope and test command. Review proposed plan and browser evidence, then run independent tests. Avoid broad self-modifying or unattended deployment tasks.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: failing-then-passing regression, reviewed diff and performance observation. If tests cannot run, report the blocker rather than mark passed.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Run the baseline tests before editing; inspect actual failure, stack trace and relevant file. Reproduce the bug with a minimal test.</li>
+<li>Ask for the smallest fix preserving behaviour. Use branch and diff to inspect changes; avoid large AI-generated refactors unless planned.</li>
+<li>Run unit, integration and browser tests as appropriate. Add negative tests for missing address, invalid product quantity and mismatched payment reference.</li>
+<li>Refactor only when tests pass; extract repeated logic and remove unused code after confirming references. Run build and full suite again.</li>
+<li>If tests pass but bug persists, check test coverage, mock realism and environment differences. If regression appears, revert the scoped patch and investigate.</li>
+<li>Evidence: reproducible defect, before/after logs, diff and regression results.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Deliberately reproduce digital-only shipping defect in a separate branch or describe the failing case using the sample tests. Fix the minimal logic, rerun tests and document before/after. Use browser tests for conditional address.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Fix defects safely and preserve behaviour. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Deliberately reproduce digital-only shipping defect in a separate branch or describe the failing case using the sample tests. Fix the minimal logic, rerun tests and document before/after. Use browser tests for conditional address. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What makes a regression test useful?</p>
+<ul>
+<li>It catches a previously failing behaviour</li>
+<li>It only tests unrelated code</li>
+<li>It automatically proves every security property</li>
+</ul>
+<p>Correct answer: It catches a previously failing behaviour.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://playwright.dev/docs/intro">https://playwright.dev/docs/intro</a></li>
+<li><a href="https://nodejs.org/en/learn/test-runner/introduction">https://nodejs.org/en/learn/test-runner/introduction</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m27"><h1>Module 27: Independent Next.js and Node.js hosting</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Choose and configure compatible hosting safely</p>
+<h2>Match runtime to host</h2>
+<p>Next.js static export serves files but cannot run dynamic server features; Node server or Docker supports dynamic routes when correctly configured. Generic static hosting is not enough for every Node/Next app.</p>
+<h2>Compare providers</h2>
+<p>Vercel, Netlify, Render, Railway and Cloudflare have different adapters and limits. Hostinger, DigitalOcean, Hetzner and Contabo offer VPS options; cPanel requires actual Node app support. Verify plan, region, runtime and terms.</p>
+<h2>Deploy on a VPS (advanced)</h2>
+<p>On approved host install supported Node or Docker, build using lockfile and run documented start command. Bind app privately behind Nginx or Traefik; use TLS, firewall, non-root process, secrets and health checks.</p>
+<h2>Operate and scale</h2>
+<p>Use systemd or PM2 for Node process supervision, or Docker Compose with restart policy. Coolify and Dokploy can automate container deployments; secure admin access. Separate apps by user/container, ports and subdomains; backup persistent data.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: hosting comparison, illustrative Compose/reverse-proxy plan and smoke checklist. No VPS rental required. Verify runtime features, build, migrations, TLS, backups and rollback before switching DNS.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Inspect the exported project: static site, Next.js server or standalone Node service? Read package.json and runtime requirements. Compare provider documentation for shared hosting Node support, VPS or managed runtime.</li>
+<li>For Next.js server use project install/build/start scripts; static export cannot provide dynamic server features. For Node app use documented entrypoint/start command, bind to a private port behind a reverse proxy.</li>
+<li>Review labs/hosting_examples.md for illustrative Docker, systemd/PM2 and Nginx/Traefik options. On an approved server use non-root app user, firewall, TLS, secrets and restart policy; never open database/admin ports publicly.</li>
+<li>Optional cPanel: verify actual Node application feature, runtime, entry point and reverse proxy support with host. If absent, use supported managed or VPS option. Do not rent a server just for training.</li>
+<li>Run health endpoint, build, checkout, TLS, logs and restart checks on approved staging; if none, produce a deployment rehearsal and mark NOT TESTED. Maintain rollback artifact and data backup.</li>
+<li>Evidence: hosting decision, runtime commands, environment map, smoke checklist and actual results if deployed.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Complete hosting matrix for Vercel, Netlify, Render, Railway, Cloudflare, Node-capable cPanel and VPS. Review the sample Next.js Dockerfile and Nginx plan. Map ports, DNS, TLS, persistence, process supervision and backups. No server purchase needed.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Choose and configure compatible hosting safely. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Complete hosting matrix for Vercel, Netlify, Render, Railway, Cloudflare, Node-capable cPanel and VPS. Review the sample Next.js Dockerfile and Nginx plan. Map ports, DNS, TLS, persistence, process supervision and backups. No server purchase needed. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Which deployment supports dynamic Next.js server features when configured correctly?</p>
+<ul>
+<li>A compatible Node.js server or Docker runtime</li>
+<li>Static HTML hosting alone</li>
+<li>A domain registrar without a runtime</li>
+</ul>
+<p>Correct answer: A compatible Node.js server or Docker runtime.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://nextjs.org/docs/app/getting-started/deploying">https://nextjs.org/docs/app/getting-started/deploying</a></li>
+<li><a href="https://nextjs.org/docs/app/guides/self-hosting">https://nextjs.org/docs/app/guides/self-hosting</a></li>
+<li><a href="https://docs.docker.com/guides/nextjs/">https://docs.docker.com/guides/nextjs/</a></li>
+<li><a href="https://developers.cloudflare.com/workers/">https://developers.cloudflare.com/workers/</a></li>
+<li><a href="https://coolify.io/docs">https://coolify.io/docs</a></li>
+<li><a href="https://docs.dokploy.com/">https://docs.dokploy.com/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m28"><h1>Module 28: Multi-tenancy and SaaS development</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Isolate tenant data and enforce entitlements</p>
+<h2>Model tenants and memberships</h2>
+<p>A tenant is an organisation or account scope. Use tenants, memberships, projects and entitlements; add tenant_id to scoped records. A user may belong to more than one tenant with different roles.</p>
+<h2>Enforce boundaries</h2>
+<p>Validate membership on server and RLS policy. Never trust a tenant ID from the URL without checking membership. Scope storage paths and background jobs; quotas and admin operations must use verified tenant context.</p>
+<h2>Subscription concepts</h2>
+<p>Define plans, limits, usage ledger, billing state and entitlement rules. Verify payment events server-side, process idempotently, and handle grace, cancellation and refund policies. No live billing in course.</p>
+<h2>Test isolation</h2>
+<p>Create two fictitious tenants, users and jobs. Cross-tenant read/write/download denied. Test quota concurrency, role downgrade, cancellation and membership removal. Prevent leakage via caches and logs.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: tenant ERD, policy matrix, test cases and unit economics model. Do not claim production isolation without independent testing.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Extend the data model with tenants, memberships, tenant-scoped products/orders and entitlements. Include tenant_id in relevant constraints and indexes. Keep existing single-store app working.</li>
+<li>Implement server tenant selection from verified membership; RLS must enforce tenant access even if client passes a different tenant ID. Scope cache keys, private storage and background jobs.</li>
+<li>Define plans, quotas, billing state, cancellation and grace behaviour without activating live billing. Update entitlement only after verified provider event; use atomic quota counters.</li>
+<li>Create tenant A and B and two users. Test cross-tenant read/write/download denied, membership removal, role downgrade and quota race cases.</li>
+<li>If isolation fails, block release; repair policy and server logic, and review cache/job/log leakage. Do not rely on a subdomain alone for isolation.</li>
+<li>Evidence: tenant diagram, policy matrix, negative tests and cost assumptions.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Draw tenant schema and role matrix. Design policies for tenant membership, project scope, file paths and background jobs. Simulate quota and two-tenant attacks using fictional IDs. Draft subscription rules without live billing.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Isolate tenant data and enforce entitlements. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Draw tenant schema and role matrix. Design policies for tenant membership, project scope, file paths and background jobs. Simulate quota and two-tenant attacks using fictional IDs. Draft subscription rules without live billing. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What must a server verify when receiving tenant_id?</p>
+<ul>
+<li>Authenticated membership and permission</li>
+<li>Only that the ID is formatted correctly</li>
+<li>The customer's chosen colour scheme</li>
+</ul>
+<p>Correct answer: Authenticated membership and permission.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">https://supabase.com/docs/guides/database/postgres/row-level-security</a></li>
+<li><a href="https://owasp.org/www-project-top-ten/">https://owasp.org/www-project-top-ten/</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m29"><h1>Module 29: Monitoring, backups, migration, recovery and rollback</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Operate reliable releases and recover from incidents</p>
+<h2>Monitor and alert</h2>
+<p>Track uptime, errors, latency, job failures, payment reconciliation and cost. Use structured logs with request IDs, redact sensitive data and define alert thresholds and owner. Do not expose logs publicly.</p>
+<h2>Back up and rehearse restore</h2>
+<p>Backup database, storage, configuration and deployment references. Encrypt and restrict access; define retention, recovery point and recovery time objectives. Test restore in a separate environment.</p>
+<h2>Migration and rollback</h2>
+<p>Take verified backups, test compatible schema migrations, deploy to staging and record known-good commit. Use backward-compatible expand/contract migrations. Rolling back code alone may not reverse data changes.</p>
+<h2>Incident response</h2>
+<p>Detect, triage, contain, communicate, recover and review. Revoke compromised credentials, stop risky operations, preserve relevant evidence and notify as required. Reconcile payment and fulfilment after recovery.</p>
+<h2>Checkpoint</h2>
+<p>Evidence: incident runbook, recovery drill, backup inventory and rollback decision. Simulate a failed release without touching real data or DNS.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Record known-good commit, deployed version, migration version and environment inventory without secrets. Define uptime, error rate, latency and payment mismatch alerts.</li>
+<li>Create a backup plan for database, storage and configuration with encryption, retention, restricted access, recovery point and recovery time objectives. Test restore into separate learning environment.</li>
+<li>Rehearse an incident: failed checkout release. Capture logs, identify impact, pause risky actions, revert code to known-good version and re-run smoke tests. Reconcile pending orders and duplicate events.</li>
+<li>For schema migrations use compatible expand/contract changes and verified backups; code rollback does not automatically undo schema/data changes. Write a specific migration recovery decision.</li>
+<li>If restore is unavailable, do not report recovery as proven; record dependencies and blocker. Never restore over production without explicit approval and verified backup.</li>
+<li>Evidence: incident timeline, backup/restore evidence or marked rehearsal, rollback record and post-incident actions.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Draft a runbook with backup inventory, RPO/RTO, restore test, alert owner and known-good commit. Simulate a broken release and decide whether code rollback is compatible with database changes. Write incident communications.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Operate reliable releases and recover from incidents. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Draft a runbook with backup inventory, RPO/RTO, restore test, alert owner and known-good commit. Simulate a broken release and decide whether code rollback is compatible with database changes. Write incident communications. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>Does a code rollback automatically undo database changes?</p>
+<ul>
+<li>No, schema/data compatibility must be assessed separately</li>
+<li>Yes, always</li>
+<li>Only if the app uses a custom domain</li>
+</ul>
+<p>Correct answer: No, schema/data compatibility must be assessed separately.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></li>
+<li><a href="https://supabase.com/docs/guides/platform/backups">https://supabase.com/docs/guides/platform/backups</a></li>
+<li><a href="https://nextjs.org/docs/app/guides/self-hosting">https://nextjs.org/docs/app/guides/self-hosting</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="m30"><h1>Module 30: Commercialisation and international readiness</h1>
+<p><strong>Level:</strong> Advanced</p>
+<p><strong>Learning objective:</strong> Complete capstone and assess launch readiness</p>
+<h2>Product and economics</h2>
+<p>Define target market, pricing, cost per transaction, support burden, refunds and margin. Include domain, hosting, storage, AI usage, email, payment and backup costs. Free learning tiers do not guarantee free commerce.</p>
+<h2>Internationalise responsibly</h2>
+<p>Use locale-aware currency formatting, time zones, translations and accessible design. Determine merchant eligibility, tax, consumer rights and privacy obligations by market; obtain qualified advice for launch.</p>
+<h2>Capstone release checklist</h2>
+<p>Demo all three checkout types, user isolation, private downloads, verified test payments, email mock, deployment preview, SEO, accessibility, security and rollback. Record commit and evidence for each requirement.</p>
+<h2>Launch only after acceptance</h2>
+<p>Choose a compliant hosting plan, domain, monitoring and support workflow. Require approval for live payments and public exposure. Resolve high-risk findings, review licences and publish accurate product claims.</p>
+<h2>Checkpoint</h2>
+<p>Submit capstone portfolio, demo video, test report, cost model and release decision. A non-commercial simulation is acceptable; certification is based on evidence, not buying paid services or claiming untested features.</p>
+<h2>Step-by-step practical walkthrough</h2>
+<ol>
+<li>Prepare a capstone portfolio: approved product spec, original design, actual preview or local simulation, repo commit, test matrix and integration evidence. Separate completed, mock and untested features.</li>
+<li>Create an economics worksheet with selling price, payment fees, email/storage/AI usage, hosting/domain, support, tax and refunds. Use current provider quotes only when verified; avoid promises of permanently free commerce.</li>
+<li>Review locale formatting, currency, timezone, translations, accessibility, privacy, consumer rights, merchant eligibility, intellectual property and support. Seek qualified local advice before commercial launch.</li>
+<li>Demonstrate three checkout types, auth isolation, private downloads, test payment, email failure recovery, mobile UI and rollback. Show evidence for each; do not use live payments without approval.</li>
+<li>Choose a compliant commercial hosting plan only after review. Prepare help page, refund policy, monitoring and incident owner; resolve serious findings before launch.</li>
+<li>Evidence: capstone acceptance report, costs, release decision and list of outstanding blockers. Certification or launch claims must match actual evidence.</li>
+</ol>
+<h2>Practical assignment</h2>
+<p>Complete capstone portfolio: working prototype or mock, tests, architecture, prompt log, accessibility and cost model. Document market eligibility, privacy requirements and launch decision. Record a demo using approved software; no real customer transactions.</p>
+<h2>Copy-ready implementation prompt</h2>
+<p>Act as a senior web application instructor. Work on the existing DWC Demo Store. Goal: Complete capstone and assess launch readiness. Follow PRODUCT_SPEC.md, AGENTS.md and TEST_PLAN.md. Task: Complete capstone portfolio: working prototype or mock, tests, architecture, prompt log, accessibility and cost model. Document market eligibility, privacy requirements and launch decision. Record a demo using approved software; no real customer transactions. Do not activate billing, real payments or real customer accounts. Provide a scoped plan, implementation steps, files affected, tests with expected results and unresolved limitations. Ask before making destructive changes, sending emails or deploying. Inspect the actual framework and runtime; preserve working functionality.</p>
+<h2>Knowledge check</h2>
+<p>What is required before a commercial launch?</p>
+<ul>
+<li>Accepted tests, compliant hosting, security and explicit payment approval</li>
+<li>A free plan and a logo alone</li>
+<li>A successful simulated payment only</li>
+</ul>
+<p>Correct answer: Accepted tests, compliant hosting, security and explicit payment approval.</p>
+<h2>Reference links (verify current controls and terms)</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">https://www.w3.org/WAI/standards-guidelines/wcag/</a></li>
+<li><a href="https://vercel.com/docs/plans">https://vercel.com/docs/plans</a></li>
+<li><a href="https://paystack.com/docs/">https://paystack.com/docs/</a></li>
+<li><a href="https://commission.europa.eu/law/law-topic/data-protection_en">https://commission.europa.eu/law/law-topic/data-protection_en</a></li>
+</ul>
+<p class="jump"><a href="#top">Back to contents</a></p></article><article id="capstone"><h1>Capstone assessment and references</h1>
+<h2>Submission checklist</h2>
+<p>Submit a product brief and design evidence, source or mock project, Git commit where available, architecture diagram, role matrix, test results, prompt iteration log, hosting/DNS worksheet, cost and risk assessment, and a launch decision. An unavailable provider is not a passing integration test; clearly label MOCK ONLY or NOT TESTED. To be publication-ready, resolve production blockers and security issues in a separately authorised release.</p>
+<p>Suggested assessment (100 points): requirements and UI 15; prompting and evidence 15; checkout and functional tests 20; data/auth/security 15; integration and deployment evidence 15; DevOps and recovery 10; commercial readiness and documentation 10. A serious security or unverified payment issue blocks a live launch regardless of total score. This is a proposed learning rubric, not an accredited certification.</p>
+<h2>Companion files in the ZIP</h2>
+<p>Open <code>practice_store.html</code> for a checkout simulation. Read <code>labs/README.md</code>, <code>PRODUCT_SPEC.md</code>, <code>AGENTS.md</code>, <code>TEST_PLAN.md</code>, <code>hosting_examples.md</code>, <code>integrations.md</code>, and the other templates in <code>labs/</code>. The <code>prompt_loop</code> folder includes the broken fixture and reference solution. The SQL, CI and hosting examples are teaching templates, not deployed infrastructure. <code>PROMPT_LIBRARY.md</code> contains the original 30 implementation prompts. <code>ASSESSMENT_BANK.csv</code> contains the original knowledge checks. Use <code>LEARNER_PROGRESS.csv</code> to record module status and evidence. The standalone HTML contains the written lessons; download and extract the ZIP to access companion files.</p>
+<h2>Selected official documentation</h2>
+<ul>
+<li><a href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode">AI Studio Build mode</a> and <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini pricing</a></li>
+<li><a href="https://antigravity.google/docs/get-started">Google Antigravity getting started</a></li>
+<li><a href="https://docs.github.com/">GitHub documentation</a></li>
+<li><a href="https://vercel.com/docs/plans/hobby">Vercel Hobby terms</a> and <a href="https://vercel.com/docs/environment-variables">environment variables</a></li>
+<li><a href="https://supabase.com/docs/guides/auth">Supabase Auth</a>, <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">RLS</a>, <a href="https://supabase.com/docs/guides/getting-started/api-keys">API keys</a>, and <a href="https://supabase.com/docs/guides/storage/security/access-control">storage access control</a></li>
+<li><a href="https://firebase.google.com/docs/auth">Firebase authentication</a> and <a href="https://firebase.google.com/docs/rules">security rules</a></li>
+<li><a href="https://resend.com/docs">Resend docs</a>, <a href="https://paystack.com/docs/payments/verify-payments/">Paystack verification</a> and <a href="https://paystack.com/docs/payments/webhooks/">webhooks</a></li>
+<li><a href="https://developers.cloudflare.com/dns/">Cloudflare DNS</a>, <a href="https://developers.google.com/search/docs">Search Central</a>, <a href="https://support.google.com/analytics/">Analytics help</a></li>
+<li><a href="https://nextjs.org/docs/app/getting-started/deploying">Next.js deployment</a>, <a href="https://nextjs.org/docs/app/guides/self-hosting">self-hosting</a>, <a href="https://nodejs.org/en/learn">Node.js</a>, <a href="https://docs.docker.com/guides/nextjs/">Docker Next.js guide</a></li>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">WCAG accessibility guidelines</a></li>
+</ul>
+<p>Selected platform facts checked 30 November 2026: AI Studio Build supports iterative full-stack development; its current documented GitHub sync/import/export capabilities should be verified in the learner's account. Vercel Hobby restricts usage to personal non-commercial projects. Supabase publishable keys do not bypass RLS. Antigravity installation paths depend on the selected surface. All other external workflows remain guided instructions and require learner-side verification.</p>
+<p><strong>Digital Wealth Creators (DWC)</strong> | support@digitalwealthcreators.org.ng | <a href="https://digitalwealthcreators.org.ng">https://digitalwealthcreators.org.ng</a> | +234 803 471 0699</p>
+<p class="jump"><a href="#top">Back to contents</a></p></article></main></layout><footer>Digital Wealth Creators · <a href="mailto:support@digitalwealthcreators.org.ng">support@digitalwealthcreators.org.ng</a> · <a href="https://digitalwealthcreators.org.ng">digitalwealthcreators.org.ng</a> · +234 803 471 0699</footer></body></html>

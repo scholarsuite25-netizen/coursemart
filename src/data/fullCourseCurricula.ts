@@ -1,4 +1,5 @@
 import type { CourseModule, CourseQuizQuestion, Product } from '../types/marketplace';
+import { VIBE_CODING_COURSE_MODULES, VIBE_CODING_PRODUCT_ID } from './vibeCodingCourse';
 
 interface SectionBlueprint {
   title: string;
@@ -695,16 +696,39 @@ export function ensureFullCourseCurriculum(product: Product): Product {
     };
   }
 
+  if (product.id === VIBE_CODING_PRODUCT_ID) {
+    return {
+      ...product,
+      status: 'published',
+      isPublished: true,
+      courseData: {
+        ...(product.courseData ?? { totalHours: 7.8, modules: [] }),
+        totalHours: product.courseData?.totalHours ?? 7.8,
+        courseFormat: 'text',
+        modules: VIBE_CODING_COURSE_MODULES,
+      },
+    };
+  }
+
   const existingModules = product.courseData?.modules ?? [];
+  const gradedModules = existingModules.filter((m) => !m.isUngraded);
   const needsUpgrade =
-    existingModules.length < 7 ||
-    existingModules.some(
-      (m) =>
-        m.lectures.length < 2 ||
+    gradedModules.length < 7 ||
+    existingModules.some((m) => {
+      if (m.isUngraded) {
+        return m.lectures.length < 1;
+      }
+      const hasSingleFullText =
+        m.lectures.length === 1 &&
+        m.lectures[0]?.lectureType === 'text' &&
+        (m.lectures[0]?.textContent?.trim().length ?? 0) >= 200;
+      return (
+        (!hasSingleFullText && m.lectures.length < 2) ||
         !m.quiz ||
         m.quiz.questions.length < 5 ||
         (m.quiz.passingScore ?? 0) < 80
-    );
+      );
+    });
 
   if (!needsUpgrade) {
     return product.status === 'published' ? product : { ...product, status: 'published' };

@@ -55,6 +55,7 @@ import { LectureVideoCanvasPlayer } from './LectureVideoCanvasPlayer';
 import { ContentProtectionWrapper } from './ContentProtectionWrapper';
 import { DynamicWatermarkOverlay } from './DynamicWatermarkOverlay';
 import { triggerFileDownload, triggerDirectLinkDownload } from '../../utils/fileDownloader';
+import { MarkdownContent } from './MarkdownContent';
 
 interface CoursePlayerPageProps {
   productId: string;
@@ -815,9 +816,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       )}
 
                       {(activeLecture.textContent || activeLecture.summary) && (
-                        <div className="space-y-2 text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                          {activeLecture.textContent || activeLecture.summary}
-                        </div>
+                        <MarkdownContent content={activeLecture.textContent || activeLecture.summary || ''} />
                       )}
                     </div>
                   ) : isInfographicLesson ? (
@@ -871,9 +870,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       )}
 
                       {(activeLecture.textContent || activeLecture.summary) && (
-                        <div className="space-y-2 text-slate-200 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                          {activeLecture.textContent || activeLecture.summary}
-                        </div>
+                        <MarkdownContent content={activeLecture.textContent || activeLecture.summary || ''} />
                       )}
                     </div>
                   ) : isTextLesson ? (
@@ -940,9 +937,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       {/* Lesson Article Body */}
                       <div className="space-y-4 text-slate-200 text-sm sm:text-base leading-relaxed">
                         {activeLecture.textContent ? (
-                          <div className="whitespace-pre-line font-sans leading-relaxed text-slate-200">
-                            {activeLecture.textContent}
-                          </div>
+                          <MarkdownContent content={activeLecture.textContent} />
                         ) : (
                           <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                             {activeLecture.summary}
@@ -1212,9 +1207,9 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                             </div>
                           )}
                           {(activeLecture.textContent || activeLecture.summary) && (
-                            <div className="whitespace-pre-line text-xs sm:text-sm text-slate-200 leading-relaxed font-sans">
-                              {activeLecture.textContent || activeLecture.summary}
-                            </div>
+                            <MarkdownContent
+                              content={activeLecture.textContent || activeLecture.summary || ''}
+                            />
                           )}
                         </div>
                       )}
@@ -1275,6 +1270,29 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                     ))}
                   </ul>
                 </div>
+                {product.id === 'prod-course-dwc-ai-vibe-coding' && (
+                  <div className="mt-4 p-4 border border-[#d4af37]/50 rounded-xl bg-[#0a192f] text-white flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#f5c451]">
+                        Protected Course Companion Pack
+                      </p>
+                      <p className="text-sm font-bold">
+                        23 Learner Lab &amp; Resource Files (practice_store.html, Prompt Library, SQL &amp; Labs)
+                      </p>
+                      <p className="text-xs text-slate-300 font-mono">
+                        ai-literacy-vibe-coding-resources.zip · Up to {Math.min(product.downloadLimit ?? 3, 3)} downloads
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadResource('ai-literacy-vibe-coding-resources.zip')}
+                      className="px-4 py-2.5 text-xs font-bold text-[#0a192f] bg-[#d4af37] rounded-lg hover:bg-[#e5bf45] inline-flex items-center gap-2 cursor-pointer shrink-0"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Download Course Lab Resources (.zip)</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1300,6 +1318,29 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                 <h3 className="font-display text-base font-bold text-slate-900">
                   Lecture Downloads
                 </h3>
+                {product.id === 'prod-course-dwc-ai-vibe-coding' && (
+                  <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-[#d4af37]/50 rounded-lg bg-[#0a192f] text-white">
+                    <div className="flex items-center gap-3">
+                      <FileText className="w-5 h-5 text-[#f5c451] shrink-0" />
+                      <div>
+                        <p className="text-sm font-mono font-bold">
+                          ai-literacy-vibe-coding-resources.zip
+                        </p>
+                        <p className="text-xs text-slate-300">
+                          23 learner resource files (practice_store.html, PROMPT_LIBRARY.md, labs &amp; SQL templates)
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadResource('ai-literacy-vibe-coding-resources.zip')}
+                      className="px-4 py-2 text-xs font-bold text-[#0a192f] bg-[#d4af37] rounded-md hover:bg-[#e5bf45] inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download Course Lab Resources (.zip)</span>
+                    </button>
+                  </div>
+                )}
                 {activeLecture.resourceFileName ? (
                   <div className="flex items-center justify-between p-4 border border-slate-200 rounded-lg bg-slate-50">
                     <div className="flex items-center gap-3">

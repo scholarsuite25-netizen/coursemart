@@ -469,16 +469,29 @@ export function validateCourseCurriculum(modules: CourseModule[]): {
   errors: string[];
 } {
   const errors: string[] = [];
-  if (!Array.isArray(modules) || modules.length < MIN_COURSE_SECTIONS) {
+  const gradedModules = Array.isArray(modules) ? modules.filter((m) => !m.isUngraded) : [];
+  if (!Array.isArray(modules) || gradedModules.length < MIN_COURSE_SECTIONS) {
     errors.push(
-      `Course must have at least ${MIN_COURSE_SECTIONS} full sections (currently ${modules?.length ?? 0}).`
+      `Course must have at least ${MIN_COURSE_SECTIONS} full sections (currently ${gradedModules.length}).`
     );
     return { valid: false, errors };
   }
 
   modules.forEach((mod, idx) => {
     const label = mod.title?.trim() || `Section ${idx + 1}`;
-    if (!mod.lectures || mod.lectures.length < 2) {
+    if (mod.isUngraded) {
+      if (!mod.lectures || mod.lectures.length < 1) {
+        errors.push(`${label} must contain at least 1 lesson.`);
+      }
+      return;
+    }
+
+    const isSingleFullTextLecture =
+      mod.lectures?.length === 1 &&
+      mod.lectures[0]?.lectureType === 'text' &&
+      (mod.lectures[0]?.textContent?.trim().length ?? 0) >= 200;
+
+    if (!mod.lectures || (!isSingleFullTextLecture && mod.lectures.length < 2)) {
       errors.push(`${label} must contain at least 2 full lessons to cover the subject area.`);
     }
     const questions = mod.quiz?.questions ?? [];
@@ -548,6 +561,8 @@ export function isModuleCompleted(
     mod.lectures.every((l) => completedLectureIds.includes(l.id));
   if (!allLecturesDone) return false;
 
+  if (mod.isUngraded) return true;
+
   if (mod.quiz && mod.quiz.questions.length > 0) {
     const required = Math.max(mod.quiz.passingScore ?? CERTIFICATE_PASS_MARK, CERTIFICATE_PASS_MARK);
     const score = quizScoresByModule?.[mod.id];
@@ -564,6 +579,7 @@ export function isModuleUnlocked(
 ): boolean {
   if (moduleIndex <= 0) return true;
   for (let i = 0; i < moduleIndex; i++) {
+    if (modules[i]?.isUngraded) continue;
     if (!isModuleCompleted(modules[i], completedLectureIds, quizScoresByModule)) {
       return false;
     }
@@ -598,7 +614,7 @@ export function isModuleQuizUnlocked(
   quizScoresByModule?: Record<string, QuizScoreRecord>
 ): boolean {
   const mod = modules[moduleIndex];
-  if (!mod) return false;
+  if (!mod || mod.isUngraded || !mod.quiz) return false;
   if (!isModuleUnlocked(modules, moduleIndex, completedLectureIds, quizScoresByModule)) {
     return false;
   }
@@ -638,7 +654,7 @@ export function canIssueCourseCertificate(
 
   const unpassedQuizModules = modules
     .filter((mod) => {
-      if (!mod.quiz || mod.quiz.questions.length === 0) return false;
+      if (mod.isUngraded || !mod.quiz || mod.quiz.questions.length === 0) return false;
       const required = Math.max(mod.quiz.passingScore ?? CERTIFICATE_PASS_MARK, CERTIFICATE_PASS_MARK);
       const score = quizScoresByModule?.[mod.id];
       return !(score && score.passed && score.scorePercent >= required);

@@ -1211,14 +1211,51 @@ export function createApiApp() {
   });
 
   // Supabase KV State Sync + Local File Store Fallback (allowlisted keys, session-scoped)
+  function mergeSeedProductsForStoreRead(storedProducts: unknown, deletedIdsRaw?: unknown): unknown {
+    if (!Array.isArray(storedProducts)) return storedProducts;
+    const deletedSet = new Set(
+      Array.isArray(deletedIdsRaw)
+        ? deletedIdsRaw.filter((id): id is string => typeof id === 'string')
+        : []
+    );
+    const list = storedProducts.filter(
+      (p): p is Record<string, unknown> & { id: string } =>
+        Boolean(p && typeof p === 'object' && typeof (p as { id?: unknown }).id === 'string')
+    );
+    const existingIds = new Set(list.map((p) => p.id));
+    const missing = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id) && !deletedSet.has(p.id));
+    const combined = [...missing, ...list];
+    return combined
+      .filter((p) => !deletedSet.has(p.id))
+      .map((p) => {
+        if (p.id === 'prod-course-dwc-ai-vibe-coding') {
+          const seedVibe = SEED_PRODUCTS.find((sp) => sp.id === 'prod-course-dwc-ai-vibe-coding');
+          if (!seedVibe) return p;
+          const mods = (p as { courseData?: { modules?: unknown[] } }).courseData?.modules;
+          const hasValidVibe =
+            Array.isArray(mods) &&
+            mods.length === 33 &&
+            (p as { status?: unknown }).status === 'published' &&
+            (p as { price?: unknown }).price === seedVibe.price;
+          if (!hasValidVibe) {
+            return seedVibe;
+          }
+        }
+        return p;
+      });
+  }
+
   app.get('/api/store', async (req, res) => {
     const ctx = buildReadCtx(req);
     try {
+      const deletedIdsRaw = await readStoreKeyValue('deleted_content_ids');
       const entries = await Promise.all(
         SYNC_KEYS.map(async (key) => {
           const stored = await readStoreKeyValue(key);
           if (stored === undefined || stored === null) return null;
-          const filtered = filterStoreValueForRead(key, stored, ctx);
+          const hydrated =
+            key === 'products' ? mergeSeedProductsForStoreRead(stored, deletedIdsRaw) : stored;
+          const filtered = filterStoreValueForRead(key, hydrated, ctx);
           return filtered === null ? null : ([key, filtered] as const);
         })
       );
@@ -1254,7 +1291,11 @@ export function createApiApp() {
       return;
     }
 
-    const filtered = filterStoreValueForRead(key, stored, readCtx);
+    const hydrated =
+      key === 'products'
+        ? mergeSeedProductsForStoreRead(stored, await readStoreKeyValue('deleted_content_ids'))
+        : stored;
+    const filtered = filterStoreValueForRead(key, hydrated, readCtx);
     if (filtered === null) {
       res.status(403).json({ error: 'Not permitted for this session.' });
       return;
@@ -3651,10 +3692,35 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
       }
 
       // Security and download delivery headers
-      const filename = `${product.slug || product.id}-package.txt`;
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, no-store');
+
+      // Serve the protected 23-file learner resource ZIP for the AI Literacy & Vibe Coding course
+      if (product.id === 'prod-course-dwc-ai-vibe-coding') {
+        const zipPath = path.resolve(
+          process.cwd(),
+          'src',
+          'server',
+          'assets',
+          'vibe-coding-learner-resources.zip'
+        );
+        if (!fs.existsSync(zipPath)) {
+          res.status(500).json({ ok: false, error: 'Protected learner resource bundle not found on server' });
+          return;
+        }
+        const zipBuffer = fs.readFileSync(zipPath);
+        res.setHeader(
+          'Content-Disposition',
+          'attachment; filename="ai-literacy-vibe-coding-resources.zip"'
+        );
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Length', String(zipBuffer.length));
+        res.status(200).send(zipBuffer);
+        return;
+      }
+
+      const filename = `${product.slug || product.id}-package.txt`;
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
 
       const bundleContent = [

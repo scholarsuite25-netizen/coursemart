@@ -37,6 +37,7 @@ import {
 } from './realWealthContent.ts';
 import { generateProductCoverDataUri } from '../utils/coverGenerator.ts';
 import { ensureFullCourseCurriculum } from './fullCourseCurricula.ts';
+import { VIBE_CODING_COURSE_PRODUCT } from './vibeCodingCourse.ts';
 
 export const HERO_BANNER_IMAGE =
   '/src/assets/images/hero_learning_workspace_1794890414767.jpg';
@@ -136,6 +137,7 @@ export const SEED_USERS: UserAccount[] = [
 ];
 
 const RAW_SEED_PRODUCTS: Product[] = [
+  VIBE_CODING_COURSE_PRODUCT,
   ...REAL_WEALTH_PRODUCTS,
   {
     id: 'prod-group-membership',

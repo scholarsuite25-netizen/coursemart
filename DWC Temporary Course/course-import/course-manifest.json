@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "purpose": "Portable import mapping, not native LMS schema or executable migration",
+  "course": {
+    "stable_key": "dwc-ai-literacy-vibe-coding-web-app-development",
+    "suggested_slug": "ai-literacy-vibe-coding-web-application-development",
+    "title": "AI Literacy, Vibe Coding and Web Application Development",
+    "subtitle": "A Practical & Comprehensive Approach",
+    "provider": "Digital Wealth Creators (DWC)",
+    "description": "Self-paced written tutorials from beginner to advanced, with a continuous demo webstore, practical prompts, exercises, source code and assessments. Narrated videos are planned, not included.",
+    "currency": "NGN",
+    "price_major": 10000,
+    "price_minor": 1000000,
+    "payment_model": "one-time (proposed; use existing LMS policy)",
+    "status": "draft pending QA and publication approval",
+    "delivery": "self-paced text-based",
+    "module_count": 31,
+    "website": "https://digitalwealthcreators.org.ng",
+    "support_email": "support@digitalwealthcreators.org.ng",
+    "phone": "+2348034710699",
+    "video_status": "planned; no media URLs supplied"
+  },
+  "introduction_file": "course-introduction.md",
+  "capstone_file": "capstone-and-references.md",
+  "modules": [
+    {
+      "key": "dwc-vibe-01",
+      "number": "01",
+      "order": 1,
+      "title": "AI literacy and tool setup",
+      "level": "Beginner",
+      "learning_objective": "Explain the stack and set up learning accounts",
+      "content_file": "modules/01.md",
+      "format": "markdown",
+      "sha256": "dd6948df6630f2f64ee06513c5d2846ac6b7e69bece306908d813c053074eb74"
+    },
+    {
+      "key": "dwc-vibe-02",
+      "number": "02",
+      "order": 2,
+      "title": "Prompt engineering",
+      "level": "Beginner",
+      "learning_objective": "Write precise, reusable and testable AI prompts",
+      "content_file": "modules/02.md",
+      "format": "markdown",
+      "sha256": "8ef9ea7d353c798b65dbbeb83b7f742a4da6a08f972a94a1b70d7f6baa3f8fbf"
+    },
+    {
+      "key": "dwc-vibe-02b",
+      "number": "02B",
+      "order": 3,
+      "title": "The prompt engineering loop — practical laboratory",
+      "level": "Beginner (with optional coding practice)",
+      "learning_objective": "Produce a precise prompt, evaluate a real result against acceptance criteria, diagnose a defect, request a scoped correction and validate the result without introducing regressions.",
+      "content_file": "modules/02B.md",
+      "format": "markdown",
+      "sha256": "15b58fe3ef541c08b6d858a36291982607dd517f23a9ea6658fe023f616a93ee"
+    },
+    {
+      "key": "dwc-vibe-03",
+      "number": "03",
+      "order": 4,
+      "title": "Product specification and reference websites",
+      "level": "Beginner",
+      "learning_objective": "Convert market needs and reference patterns into requirements",
+      "content_file": "modules/03.md",
+      "format": "markdown",
+      "sha256": "efdbd6407348f33a0c3d3ebd77e418ad0d42bc4027ee767ccff365e094c73f38"
+    },
+    {
+      "key": "dwc-vibe-04",
+      "number": "04",
+      "order": 5,
+      "title": "Google Stitch UI and UX",
+      "level": "Beginner",
+      "learning_objective": "Design and review mobile-first screens",
+      "content_file": "modules/04.md",
+      "format": "markdown",
+      "sha256": "479153ee3e5ed716a9197c02b09b6a867ba577faf5f887ce6b729fd39fba9d18"
+    },
+    {
+      "key": "dwc-vibe-05",
+      "number": "05",
+      "order": 6,
+      "title": "Google AI Studio Build mode",
+      "level": "Beginner",
+      "learning_objective": "Navigate the primary development environment",
+      "content_file": "modules/05.md",
+      "format": "markdown",
+      "sha256": "b0b7a5cf72ce91e7350c914227dba1672e8447c39ba9dbf4ae93128890d05beb"
+    },
+    {
+      "key": "dwc-vibe-06",
+      "number": "06",
+      "order": 7,
+      "title": "AI Studio models, settings and Markdown instructions",
+      "level": "Beginner",
+      "learning_objective": "Control models, context and project instructions",
+      "content_file": "modules/06.md",
+      "format": "markdown",
+      "sha256": "80e269f23220439242010ea953608eaec617e780fbd6a9274ae418a6f2a8b1f2"
+    },
+    {
+      "key": "dwc-vibe-07",
+      "number": "07",
+      "order": 8,
+      "title": "Build and refine the functional application",
+      "level": "Beginner",
+      "learning_objective": "Implement catalogue, cart and three checkout journeys",
+      "content_file": "modules/07.md",
+      "format": "markdown",
+      "sha256": "e3284755a972c52b1e36473384a543776bc533f4fcbbda25d0f8dfc0dccb4288"
+    },
+    {
+      "key": "dwc-vibe-08",
+      "number": "08",
+      "order": 9,
+      "title": "GitHub and initial Vercel deployment",
+      "level": "Beginner",
+      "learning_objective": "Preserve code and publish a safe learning preview",
+      "content_file": "modules/08.md",
+      "format": "markdown",
+      "sha256": "eda1f87d70d56104f48603e8794fd4eb8b3d232858da3b4f736f5061358b11e5"
+    },
+    {
+      "key": "dwc-vibe-09",
+      "number": "09",
+      "order": 10,
+      "title": "Supabase database design",
+      "level": "Intermediate",
+      "learning_objective": "Create relational schema and enforce data access",
+      "content_file": "modules/09.md",
+      "format": "markdown",
+      "sha256": "641713eb1ca9f177927670dd79108748a9f1d942686a0eba3ca2aa89b5933599"
+    },
+    {
+      "key": "dwc-vibe-10",
+      "number": "10",
+      "order": 11,
+      "title": "Authentication and authorisation",
+      "level": "Intermediate",
+      "learning_objective": "Protect sessions, roles and order ownership",
+      "content_file": "modules/10.md",
+      "format": "markdown",
+      "sha256": "8698685655cbb812ace2dce3fc81b3d367ff2c3aed826256392ffa50d0659e2c"
+    },
+    {
+      "key": "dwc-vibe-11",
+      "number": "11",
+      "order": 12,
+      "title": "Environment variables and secrets",
+      "level": "Intermediate",
+      "learning_objective": "Separate public configuration from server credentials",
+      "content_file": "modules/11.md",
+      "format": "markdown",
+      "sha256": "398b4c63d4b41e6ee44be5d28c6a0157ba775c05ef6670474d13b7194195b015"
+    },
+    {
+      "key": "dwc-vibe-12",
+      "number": "12",
+      "order": 13,
+      "title": "Storage and product fulfilment",
+      "level": "Intermediate",
+      "learning_objective": "Secure digital files and physical delivery",
+      "content_file": "modules/12.md",
+      "format": "markdown",
+      "sha256": "edd107d30e55ddbd3ac20c129eb391da16155266f4e6887ae664f8a327e5f6d5"
+    },
+    {
+      "key": "dwc-vibe-13",
+      "number": "13",
+      "order": 14,
+      "title": "Free APIs and rate-limit management",
+      "level": "Intermediate",
+      "learning_objective": "Integrate external APIs reliably and within limits",
+      "content_file": "modules/13.md",
+      "format": "markdown",
+      "sha256": "5fdc2f23b67f128892ba2ae01f8f667b0bb590855335f75d1568b647966dea70"
+    },
+    {
+      "key": "dwc-vibe-14",
+      "number": "14",
+      "order": 15,
+      "title": "Resend transactional email",
+      "level": "Intermediate",
+      "learning_objective": "Send reliable email and configure sender domain",
+      "content_file": "modules/14.md",
+      "format": "markdown",
+      "sha256": "5e520b3ad7c77d11e2e87fdc314887ebe889a5ad5f392ffe8d46cbbb34f33e4c"
+    },
+    {
+      "key": "dwc-vibe-15",
+      "number": "15",
+      "order": 16,
+      "title": "Paystack and international payment alternatives",
+      "level": "Intermediate",
+      "learning_objective": "Implement test-mode payment and verified fulfilment",
+      "content_file": "modules/15.md",
+      "format": "markdown",
+      "sha256": "57f951a28a7d6bdf83a7f52e87b5a36dca09a9604807ac24af6a4d163cddd111"
+    },
+    {
+      "key": "dwc-vibe-16",
+      "number": "16",
+      "order": 17,
+      "title": "Advanced GitHub, Vercel and alternative cloud hosting",
+      "level": "Intermediate",
+      "learning_objective": "Manage build pipelines and portable releases",
+      "content_file": "modules/16.md",
+      "format": "markdown",
+      "sha256": "dbd33e2cd5e5594dbcf2b692d09d29c24eadad6266b71734f8ee3fb6b2a0a70c"
+    },
+    {
+      "key": "dwc-vibe-17",
+      "number": "17",
+      "order": 18,
+      "title": "Custom domains, DNS, Cloudflare and HTTPS",
+      "level": "Intermediate",
+      "learning_objective": "Connect a domain and verify secure routing",
+      "content_file": "modules/17.md",
+      "format": "markdown",
+      "sha256": "84fec12a2fe8821c86a0a283ac49b987214248a004ac22b5a3659febcdbb819b"
+    },
+    {
+      "key": "dwc-vibe-18",
+      "number": "18",
+      "order": 19,
+      "title": "SEO, indexing, accessibility and sharing",
+      "level": "Intermediate",
+      "learning_objective": "Make public pages discoverable and usable",
+      "content_file": "modules/18.md",
+      "format": "markdown",
+      "sha256": "39b1d152bd3ff874c7d3291d86be402a6b2e5765991cc7af91f4d2311091413a"
+    },
+    {
+      "key": "dwc-vibe-19",
+      "number": "19",
+      "order": 20,
+      "title": "Testing, security and performance",
+      "level": "Intermediate",
+      "learning_objective": "Run an evidence-based release gate",
+      "content_file": "modules/19.md",
+      "format": "markdown",
+      "sha256": "07c628e620a696d4e5065e06b9291d852015bfeafbadf85747942dc4a76b44b8"
+    },
+    {
+      "key": "dwc-vibe-20",
+      "number": "20",
+      "order": 21,
+      "title": "Antigravity introduction (advanced)",
+      "level": "Advanced",
+      "learning_objective": "Understand advanced agentic development safely",
+      "content_file": "modules/20.md",
+      "format": "markdown",
+      "sha256": "84041f4078e550aa57ea9a9471d494b0372577c20497c8198b0adb8f1eb81eab"
+    },
+    {
+      "key": "dwc-vibe-21",
+      "number": "21",
+      "order": 22,
+      "title": "Import AI Studio projects through GitHub",
+      "level": "Advanced",
+      "learning_objective": "Continue the same source without rebuilding",
+      "content_file": "modules/21.md",
+      "format": "markdown",
+      "sha256": "8885882e6e354a539860331f297b7cafc687633e28b65e95a8d05b7b9b1d66e0"
+    },
+    {
+      "key": "dwc-vibe-22",
+      "number": "22",
+      "order": 23,
+      "title": "Agentic development, rules, skills and workflows",
+      "level": "Advanced",
+      "learning_objective": "Coordinate bounded agent tasks with human approval",
+      "content_file": "modules/22.md",
+      "format": "markdown",
+      "sha256": "25259f17d406d6acf6e6026e182b8ead81d44934a51599b323e8db8b453e6751"
+    },
+    {
+      "key": "dwc-vibe-23",
+      "number": "23",
+      "order": 24,
+      "title": "Advanced prompting and context management",
+      "level": "Advanced",
+      "learning_objective": "Guide complex changes without losing project context",
+      "content_file": "modules/23.md",
+      "format": "markdown",
+      "sha256": "713166ce577a3a1b3a50b9dc3252a7b0b1bdf85d6f2b2fa8bc15d26afb885cc2"
+    },
+    {
+      "key": "dwc-vibe-24",
+      "number": "24",
+      "order": 25,
+      "title": "Complex architecture and integrations",
+      "level": "Advanced",
+      "learning_objective": "Design reliable boundaries and asynchronous workflows",
+      "content_file": "modules/24.md",
+      "format": "markdown",
+      "sha256": "ebc115ad14ca8eed910a5f62e67815f8c77fe22aeb5119fa9b21c1fed4813320"
+    },
+    {
+      "key": "dwc-vibe-25",
+      "number": "25",
+      "order": 26,
+      "title": "SDLC, Agile, DevOps and CI/CD",
+      "level": "Advanced",
+      "learning_objective": "Establish repeatable quality and release workflows",
+      "content_file": "modules/25.md",
+      "format": "markdown",
+      "sha256": "d4d29f77eeca7cce229490d23334a3d78bbe43172934a666b00ba88f001646e6"
+    },
+    {
+      "key": "dwc-vibe-26",
+      "number": "26",
+      "order": 27,
+      "title": "Automated testing, debugging and refactoring",
+      "level": "Advanced",
+      "learning_objective": "Fix defects safely and preserve behaviour",
+      "content_file": "modules/26.md",
+      "format": "markdown",
+      "sha256": "59c1b2486d734b5192ab46ccd3035d7de99d5433520d19f3e126360de1ce178a"
+    },
+    {
+      "key": "dwc-vibe-27",
+      "number": "27",
+      "order": 28,
+      "title": "Independent Next.js and Node.js hosting",
+      "level": "Advanced",
+      "learning_objective": "Choose and configure compatible hosting safely",
+      "content_file": "modules/27.md",
+      "format": "markdown",
+      "sha256": "312be32aedd532071a2182cc6687818424d260780efbed9265e0c9b4693f72a5"
+    },
+    {
+      "key": "dwc-vibe-28",
+      "number": "28",
+      "order": 29,
+      "title": "Multi-tenancy and SaaS development",
+      "level": "Advanced",
+      "learning_objective": "Isolate tenant data and enforce entitlements",
+      "content_file": "modules/28.md",
+      "format": "markdown",
+      "sha256": "f180565be6337da615db5712632a0cbe762c06349a2363e6ae7bcdde24ccdab6"
+    },
+    {
+      "key": "dwc-vibe-29",
+      "number": "29",
+      "order": 30,
+      "title": "Monitoring, backups, migration, recovery and rollback",
+      "level": "Advanced",
+      "learning_objective": "Operate reliable releases and recover from incidents",
+      "content_file": "modules/29.md",
+      "format": "markdown",
+      "sha256": "e0aba18a777588b59cd0cb12afe3276eb17207c869f8cac471e885db5da512ff"
+    },
+    {
+      "key": "dwc-vibe-30",
+      "number": "30",
+      "order": 31,
+      "title": "Commercialisation and international readiness",
+      "level": "Advanced",
+      "learning_objective": "Complete capstone and assess launch readiness",
+      "content_file": "modules/30.md",
+      "format": "markdown",
+      "sha256": "f55884f637d3d917540c596f7698f1f8d32a0cab2c34d35bf106dd03bc31c417"
+    }
+  ],
+  "assessment_file": "assessment-import.csv",
+  "assessment_count": 31,
+  "assessment_visibility": "administrator/grading system; do not expose answer key as assessment payload",
+  "resources": [
+    {
+      "path": "original/LEARNER_PROGRESS.csv",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "d67c9ddf96d3bac10bed67d00e317ed2e7e8c2cbbc7184ad9d13fd38f2f7afb7"
+    },
+    {
+      "path": "original/PROMPT_LIBRARY.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "f3402612714ae30a7556e68d21f110bcfbfb813a8d535468fb1574251a51978e"
+    },
+    {
+      "path": "original/labs/.env.example",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "4783c077f89c0a2491c6abbb11c8c41c7909bb6d21815bbc45f0e0be6d64fc11"
+    },
+    {
+      "path": "original/labs/AGENTS.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "e0fab1501195193431b31ca9c3fcf84a6d0059b351708837e2c49766a0ae4131"
+    },
+    {
+      "path": "original/labs/CHANGELOG.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "2e5bd30f321e531b05e906a737cb02de4811b8cb7ea6678d8b14829def5afd91"
+    },
+    {
+      "path": "original/labs/CI.example.yml",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "1aeff3e349283229927432083fdc7e4f43164154ce4948b182aad2c094150bd4"
+    },
+    {
+      "path": "original/labs/PRODUCT_SPEC.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "b2cbd4dc558399b41f86f6b4fa16a7fa4ec80795d94a99a44d2c0dfa82c1317c"
+    },
+    {
+      "path": "original/labs/README.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "760f2aac6becb27f0eecfe24096f3920501a119f502b628d97d2f124ea5ebccf"
+    },
+    {
+      "path": "original/labs/TEST_PLAN.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "fd8b28df05398c02574bf107c72b471613181138d2cb849fd99f1d7d3fbf471c"
+    },
+    {
+      "path": "original/labs/api_payment_fixtures.json",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "d7038ff4e07a2d0015740472422f7441c8b71db64334bd0bb4f88c01400ff2ed"
+    },
+    {
+      "path": "original/labs/checkout.mjs",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "1088942bac0aa2148e9ab67f0d297d10e8a2566d753c76da7a660f6e2d95548e"
+    },
+    {
+      "path": "original/labs/checkout.test.mjs",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "778de85970ddd3bd2fc5664d022c05e65c150dd7da16a7c430b603b124901b7b"
+    },
+    {
+      "path": "original/labs/gitignore.example",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "026c8a55eb07ecb07b578d7caaff0a7f589d338a02ea693388d069e21a0ac52b"
+    },
+    {
+      "path": "original/labs/hosting_examples.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "7f4c45cd970d57d02a17a5482141a8dfc5560b113cc55211c5b2313584aafa3a"
+    },
+    {
+      "path": "original/labs/integrations.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "bd88dffa9b7b480ff470183ab75b1921fdf5dd947cbac04c6932396459677f28"
+    },
+    {
+      "path": "original/labs/prompt_loop/README.md",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "da6a2de8d3c975b46a3eb34b6dc969ab4364166d62f857b6d657dcdd7e2f3b28"
+    },
+    {
+      "path": "original/labs/prompt_loop/baseline_failure.log",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "418123ec608ef7f82b224b95b44d3b084efe2effca71f3f1ba936d0e68d65738"
+    },
+    {
+      "path": "original/labs/prompt_loop/checkout.fixed.mjs",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "1088942bac0aa2148e9ab67f0d297d10e8a2566d753c76da7a660f6e2d95548e"
+    },
+    {
+      "path": "original/labs/prompt_loop/checkout.mjs",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "f5ea42608e923ec6923972b7990c2db12cd1fe19b2c0c28b9712369a634c3e7b"
+    },
+    {
+      "path": "original/labs/prompt_loop/checkout.test.mjs",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "778de85970ddd3bd2fc5664d022c05e65c150dd7da16a7c430b603b124901b7b"
+    },
+    {
+      "path": "original/labs/prompt_loop/corrected_pass.log",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "6ef95c176166e9bf22778a330f62b56d1ed8f0828e84b2196d470eaf41e76425"
+    },
+    {
+      "path": "original/labs/supabase_learning.sql",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "5f6d401bfd0b74421f4ec2a7391be9b5d331bc96b4d58973d8a753c4aacf92c8"
+    },
+    {
+      "path": "original/practice_store.html",
+      "visibility": "enrolled-learners-only",
+      "purpose": "learning resource; never execute automatically",
+      "sha256": "c37161bba54ebfbfdc1a30bb59360ddf09d4c787117759d87abf1bbc334ebdd9"
+    }
+  ],
+  "reference_only": [
+    "original/DWC_Text_Tutorial.md",
+    "original/DWC_Text_Tutorial.html",
+    "original/ASSESSMENT_BANK.csv",
+    "original/START_HERE.txt"
+  ],
+  "notes": [
+    "Use introduction and capstone as course overview and final assessment/resource, or attach to existing first/last modules; do not create extra numbered modules.",
+    "Keep original full tutorial as comparison source; do not import it as a duplicate lesson or publish a full public ZIP.",
+    "Prices inside demo store are fictional exercise amounts; do not replace them with course fee.",
+    "Use existing LMS IDs and mechanisms; do not assume schema or execute lab SQL, CI, environment, or AGENTS files in host project."
+  ]
+}

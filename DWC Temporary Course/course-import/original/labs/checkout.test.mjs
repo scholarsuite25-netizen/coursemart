@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {quote,verifyFixture} from './checkout.mjs';
+const guide={id:'guide',quantity:1}, workbook={id:'workbook',quantity:1};
+test('digital only',()=>assert.deepEqual(quote([guide]),{subtotal:200000,shipping:0,total:200000,physical:false,digital:true,currency:'NGN'}));
+test('physical only',()=>assert.equal(quote([workbook],'Demo address').total,600000));
+test('mixed',()=>assert.equal(quote([guide,workbook],'Demo address').total,800000));
+test('empty rejected',()=>assert.throws(()=>quote([])));
+test('physical missing address rejected',()=>assert.throws(()=>quote([workbook])));
+test('invalid quantity and product rejected',()=>{assert.throws(()=>quote([{...guide,quantity:-1}]));assert.throws(()=>quote([{id:'unknown',quantity:1}]));assert.throws(()=>quote([guide,guide]));});
+test('client price ignored',()=>assert.equal(quote([{...guide,price:1}]).total,200000));
+const order={reference:'demo-01',total:200000,currency:'NGN'};const event={status:'success',reference:'demo-01',amount:200000,currency:'NGN'};
+test('verified fixture match',()=>assert.equal(verifyFixture(order,event),true));
+test('reject mismatches',()=>{for(const patch of [{status:'failed'},{amount:1},{currency:'USD'},{reference:'wrong'}])assert.equal(verifyFixture(order,{...event,...patch}),false);});

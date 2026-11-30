@@ -144,6 +144,10 @@ test('Every course in SEED_PRODUCTS has at least 7 full sections and 5+ quiz que
       `Course ${course.id} failed curriculum validation: ${validation.errors.join('; ')}`
     );
     for (const mod of modules) {
+      if (mod.isUngraded) {
+        assert.equal(mod.quiz, undefined, `${course.id} / ${mod.id} is ungraded and must not have a quiz`);
+        continue;
+      }
       assert.ok(
         (mod.quiz?.questions.length ?? 0) >= MIN_SECTION_QUIZ_QUESTIONS,
         `${course.id} / ${mod.id} has fewer than ${MIN_SECTION_QUIZ_QUESTIONS} quiz questions`

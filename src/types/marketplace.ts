@@ -120,6 +120,11 @@ export interface CourseModule {
   lectures: CourseLecture[];
   durationMinutes?: number;
   quiz?: CourseQuiz;
+  isUngraded?: boolean;
+  sectionTitle?: string;
+  moduleNumber?: string;
+  level?: string;
+  learningObjective?: string;
 }
 
 export interface CourseAnnouncement {

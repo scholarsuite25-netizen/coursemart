@@ -198,7 +198,8 @@ export async function generateAiCompletion(
     }
   }
 
-  // 2. Direct Gemini SDK client using free GEMINI_API_KEY
+  // 2. Direct Gemini SDK client using free GEMINI_API_KEY (skip when mockFetch is supplied for offline testing)
+  if (!options.mockFetch) {
   try {
     const directClient = createFreeGeminiClient();
     if (directClient) {
@@ -233,6 +234,7 @@ export async function generateAiCompletion(
     }
   } catch {
     // Non-fatal, proceed to deterministic fallback
+  }
   }
 
   // 3. Deterministic offline fallback
