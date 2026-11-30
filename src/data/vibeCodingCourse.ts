@@ -2,7 +2,7 @@
 // Do not edit lesson textContent or CSV Q1 prompts manually; re-run the generator script to verify/update.
 import type { CourseModule, Product } from '../types/marketplace';
 import { generateProductCoverDataUri } from '../utils/coverGenerator';
-import { INSTRUCTOR_BABATUNDE } from './realWealthContent';
+import { INSTRUCTOR_BABATUNDE } from './realWealthContent.ts';
 
 export const VIBE_CODING_PRODUCT_ID = 'prod-course-dwc-ai-vibe-coding';
 export const VIBE_CODING_PRODUCT_SLUG = 'ai-literacy-vibe-coding-web-application-development';

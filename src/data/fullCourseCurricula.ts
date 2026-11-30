@@ -1,5 +1,8 @@
 import type { CourseModule, CourseQuizQuestion, Product } from '../types/marketplace';
-import { VIBE_CODING_COURSE_MODULES, VIBE_CODING_PRODUCT_ID } from './vibeCodingCourse';
+import {
+  VIBE_CODING_COURSE_MODULES,
+  VIBE_CODING_PRODUCT_ID,
+} from './vibeCodingCourse.ts';
 
 interface SectionBlueprint {
   title: string;
