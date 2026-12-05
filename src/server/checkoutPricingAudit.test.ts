@@ -19,7 +19,7 @@ let server: Server;
 let baseUrl = '';
 const prevPaystackKey = process.env.PAYSTACK_SECRET_KEY;
 
-describe('Safe Offline Checkout, Coupon (VIPTEST & LEARN20) & Server Price Parity Audit', () => {
+describe('Safe Offline Checkout, Coupon (VIPTEST & WELCOME10) & Server Price Parity Audit', () => {
   before(async () => {
     delete process.env.PAYSTACK_SECRET_KEY; // Ensure zero live Paystack requests
     const app = createApiApp();
@@ -64,37 +64,39 @@ describe('Safe Offline Checkout, Coupon (VIPTEST & LEARN20) & Server Price Parit
     assert.equal(cartTotals.grandTotal, 0);
   });
 
-  test('LEARN20 (20%, minSpend ₦30,000) combines sequentially with Paid Member 50% discount on Premium items', () => {
-    // Below ₦30,000 minimum spend: rejected
+  test('LEARN20 is removed and WELCOME10 (₦10,000 off, minSpend ₦20,000) combines with Paid Member 50% discount on Premium items', () => {
+    // LEARN20 must no longer exist in SEED_COUPONS
+    assert.equal(SEED_COUPONS.some((c) => c.code === 'LEARN20'), false);
+
+    // Below ₦20,000 minimum spend: WELCOME10 rejected
     const belowMin = calculateExtendedCartTotals(
       [{ productId: 'prod-course-dwc-ai-vibe-coding', unitPrice: 10000, isPremium: true }],
       SEED_COUPONS,
-      'LEARN20',
+      'WELCOME10',
       'paid'
     );
-    assert.ok(belowMin.couponError?.includes('30,000'));
+    assert.ok(belowMin.couponError?.includes('20,000'));
     assert.equal(belowMin.discount, 0);
     assert.equal(belowMin.membershipDiscount, 5000);
     assert.equal(belowMin.grandTotal, 5000);
 
-    // At ₦30,000 (3 x ₦10,000, where 1 item is isPremium: true):
-    // 1) LEARN20 20% off ₦30,000 = ₦6,000 coupon discount -> ₦24,000 net (80% per item = ₦8,000 each)
-    // 2) Paid Member 50% off net price of Premium item (50% of ₦8,000 = ₦4,000)
-    // 3) Final amount before payment = ₦24,000 - ₦4,000 = ₦20,000
+    // At ₦20,000 (2 x ₦10,000, where 1 item is isPremium: true):
+    // 1) WELCOME10 ₦10,000 off ₦20,000 = ₦10,000 coupon discount -> ₦10,000 net (50% per item = ₦5,000 each)
+    // 2) Paid Member 50% off net price of Premium item (50% of ₦5,000 = ₦2,500)
+    // 3) Final amount before payment = ₦10,000 - ₦2,500 = ₦7,500
     const combined = calculateExtendedCartTotals(
       [
         { productId: 'prod-course-dwc-ai-vibe-coding', unitPrice: 10000, isPremium: true },
         { productId: 'prod-course-ai-agency', unitPrice: 10000, isPremium: false },
-        { productId: 'prod-course-whatsapp-commerce', unitPrice: 10000, isPremium: false },
       ],
       SEED_COUPONS,
-      'LEARN20',
+      'WELCOME10',
       'paid'
     );
-    assert.equal(combined.subtotal, 30000);
-    assert.equal(combined.discount, 6000);
-    assert.equal(combined.membershipDiscount, 4000);
-    assert.equal(combined.grandTotal, 20000);
+    assert.equal(combined.subtotal, 20000);
+    assert.equal(combined.discount, 10000);
+    assert.equal(combined.membershipDiscount, 2500);
+    assert.equal(combined.grandTotal, 7500);
   });
 
   test('Group Pass has exact ₦75,000 total, 15 seats, and ₦5,000 per-seat math', () => {

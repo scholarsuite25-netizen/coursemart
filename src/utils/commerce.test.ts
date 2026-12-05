@@ -25,7 +25,7 @@ import type { CartItem, Coupon, Product, ProductFilterState } from '../types/mar
 const sampleCoupons: Coupon[] = [
   {
     id: 'c1',
-    code: 'LEARN20',
+    code: 'PROMO20',
     discountType: 'percent',
     value: 20,
     minSpend: 30,
@@ -66,14 +66,14 @@ test('calculateCartTotals applies percentage coupon accurately', () => {
   const result = calculateCartTotals(
     items,
     sampleCoupons,
-    'learn20',
+    'promo20',
     new Date('2026-11-16T00:00:00Z')
   );
   assert.equal(result.subtotal, 79);
   assert.equal(result.discount, 15.8);
   assert.equal(result.total, 63.2);
   assert.equal(result.couponError, null);
-  assert.equal(result.appliedCoupon?.code, 'LEARN20');
+  assert.equal(result.appliedCoupon?.code, 'PROMO20');
 });
 
 test('calculateCartTotals rejects expired or minSpend-unmet coupons', () => {
@@ -81,7 +81,7 @@ test('calculateCartTotals rejects expired or minSpend-unmet coupons', () => {
   const minSpendFail = calculateCartTotals(
     items,
     sampleCoupons,
-    'LEARN20',
+    'PROMO20',
     new Date('2026-11-16T00:00:00Z')
   );
   assert.equal(minSpendFail.discount, 0);

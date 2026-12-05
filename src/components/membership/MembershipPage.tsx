@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -43,6 +43,17 @@ export function MembershipPage() {
 
   const [billingCycle, setBillingCycle] = useState<'annual'>('annual');
   const [checkoutPlan, setCheckoutPlan] = useState<MembershipPlan | null>(null);
+
+  useEffect(() => {
+    if (!checkoutPlan) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCheckoutPlan(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [checkoutPlan]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack');
   const [paystackOption, setPaystackOption] = useState<PaystackPaymentOptionId>('all');
   const [transferRef, setTransferRef] = useState('');
@@ -619,7 +630,7 @@ export function MembershipPage() {
                 <tr className="hover:bg-slate-50/60 transition-colors">
                   <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Premium Products (isPremium)</td>
                   <td className="px-4 py-2.5 text-slate-600 font-medium whitespace-nowrap align-middle">0% discount (full price)</td>
-                  <td className="px-4 py-2.5 text-emerald-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">50% automatic discount (stacks with LEARN20)</td>
+                  <td className="px-4 py-2.5 text-emerald-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">50% automatic discount on Premium items</td>
                   <td className="px-4 py-2.5 text-emerald-800 font-bold whitespace-nowrap align-middle">50% automatic discount per active seat</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
@@ -667,7 +678,7 @@ export function MembershipPage() {
               <strong>Renewal &amp; Cancellation:</strong> You can cancel anytime from this page; cancellation stops future renewals while preserving your access through your current expiry date. Individual courses or resources purchased outright remain permanently accessible in My Library even after a membership expires.
             </p>
             <p>
-              <strong>Premium Discount &amp; Promo Stacking:</strong> Standard courses and resources unlock at ₦0 while your Paid Membership is active. Items marked <strong>Premium</strong> require checkout at <strong>50% off</strong>; when a valid promo code such as <strong>LEARN20</strong> (20% off orders ≥ ₦30,000) is applied, the coupon applies first and the 50% member discount applies to the remaining net price of Premium items.
+              <strong>Premium Discount &amp; Promo Stacking:</strong> Standard courses and resources unlock at ₦0 while your Paid Membership is active. Items marked <strong>Premium</strong> require checkout at <strong>50% off</strong>; when a valid promo code is applied, the coupon applies first and the 50% member discount applies to the remaining net price of Premium items.
             </p>
           </div>
         </section>

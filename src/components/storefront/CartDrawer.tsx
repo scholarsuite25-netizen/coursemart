@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -73,6 +73,19 @@ export function CartDrawer() {
   } | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const checkoutInFlightRef = useRef(false);
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsCartOpen(false);
+        setCompletedReceipt(null);
+        setCheckoutError(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCartOpen, setIsCartOpen]);
 
   if (!isCartOpen) return null;
 
@@ -567,7 +580,7 @@ export function CartDrawer() {
 
                 <form onSubmit={handleApplyCoupon} className="space-y-1.5">
                   <label htmlFor="cart-coupon-input" className="text-xs font-bold text-slate-700">
-                    Coupon Code (try LEARN20 or WELCOME10)
+                    Coupon Code (optional, e.g. WELCOME10)
                   </label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
@@ -578,6 +591,8 @@ export function CartDrawer() {
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
                         placeholder="Enter coupon code"
+                        aria-invalid={Boolean(totals.couponError)}
+                        aria-describedby={totals.couponError ? 'cart-coupon-error' : undefined}
                         className="w-full h-9 pl-8 pr-3 text-sm font-mono font-bold tracking-wide text-slate-900 uppercase bg-white border border-slate-300 rounded-md focus:outline-none focus:border-slate-900 placeholder:font-semibold placeholder:text-slate-500"
                       />
                     </div>
@@ -589,7 +604,7 @@ export function CartDrawer() {
                     </button>
                   </div>
                   {totals.couponError && (
-                    <p className="text-xs font-medium text-rose-700">{totals.couponError}</p>
+                    <p id="cart-coupon-error" role="alert" className="text-xs font-medium text-rose-700">{totals.couponError}</p>
                   )}
                   {totals.appliedCoupon && (
                     <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">

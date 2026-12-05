@@ -365,8 +365,11 @@ export function LectureVideoCanvasPlayer({
         playsInline
         muted={isMuted}
         onEnded={onVideoEnded}
+        aria-label={`Lecture video player for ${lecture.title}`}
         className="w-full h-full object-contain bg-black"
-      />
+      >
+        <track kind="captions" srcLang="en" label="English captions" default />
+      </video>
     );
   }
 
@@ -388,7 +391,9 @@ export function LectureVideoCanvasPlayer({
         onEnded={onVideoEnded}
         aria-label={`Lecture video player for ${lecture.title}`}
         className={streamReady ? 'w-full h-full object-contain' : 'hidden'}
-      />
+      >
+        <track kind="captions" srcLang="en" label="English captions" default />
+      </video>
     </div>
   );
 }

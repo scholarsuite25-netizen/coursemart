@@ -2197,17 +2197,6 @@ export const SEED_COUPONS: Coupon[] = [
     expiresAt: '2028-12-31T23:59:59Z',
   },
   {
-    id: 'coup-1',
-    code: 'LEARN20',
-    discountType: 'percent',
-    value: 20,
-    minSpend: 30000,
-    active: true,
-    usageCount: 42,
-    maxUses: 500,
-    expiresAt: '2027-12-31T23:59:59Z',
-  },
-  {
     id: 'coup-2',
     code: 'PRO50',
     discountType: 'percent',
@@ -2327,9 +2316,9 @@ export const DEFAULT_APPEARANCE: StorefrontAppearance = {
   accentTheme: 'indigo',
   announcementEnabled: true,
   announcementText:
-    'Builder Sprint Week: Save 20% sitewide on Courses, Digital Products (eBooks, Templates, Toolkits), and Software',
-  announcementCoupon: 'LEARN20',
-  announcementCountdownEnabled: true,
+    'Flat-Rate Pricing Active: All Courses ₦10,000 · Resources ₦5,000 · 1-Year All-Access Membership ₦20,000',
+  announcementCoupon: '',
+  announcementCountdownEnabled: false,
   announcementEndsAt: '2026-11-26T23:59:59Z',
   heroTitle: 'Digital Wealth Creators — High-income skills, products & mastermind tools.',
   heroSubtitle:

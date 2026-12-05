@@ -220,10 +220,12 @@ export function LoginPage({ mode }: LoginPageProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ops@company.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'admin-email-error' : undefined}
                   className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-[#8c8f94] rounded-sm focus:outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1]"
                 />
                 {fieldErrors.email && (
-                  <p className="text-xs text-rose-700 mt-1">{fieldErrors.email}</p>
+                  <p id="admin-email-error" role="alert" className="text-xs text-rose-700 mt-1">{fieldErrors.email}</p>
                 )}
               </div>
 
@@ -240,15 +242,17 @@ export function LoginPage({ mode }: LoginPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'admin-password-error' : undefined}
                   className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-[#8c8f94] rounded-sm focus:outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1]"
                 />
                 {fieldErrors.password && (
-                  <p className="text-xs text-rose-700 mt-1">{fieldErrors.password}</p>
+                  <p id="admin-password-error" role="alert" className="text-xs text-rose-700 mt-1">{fieldErrors.password}</p>
                 )}
               </div>
 
               {formError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 rounded-sm">
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 rounded-sm">
                   {formError}
                 </div>
               )}
@@ -438,10 +442,12 @@ export function LoginPage({ mode }: LoginPageProps) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jordan Takahashi"
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? 'auth-name-error' : undefined}
                       className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
                     />
                     {fieldErrors.name && (
-                      <p className="text-xs text-rose-700 mt-1">{fieldErrors.name}</p>
+                      <p id="auth-name-error" role="alert" className="text-xs text-rose-700 mt-1">{fieldErrors.name}</p>
                     )}
                   </div>
 
@@ -449,9 +455,10 @@ export function LoginPage({ mode }: LoginPageProps) {
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Account Type
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Account Type">
                       <button
                         type="button"
+                        aria-pressed={registerRole === 'customer'}
                         onClick={() => setRegisterRole('customer')}
                         className={`py-2 px-3 text-xs font-semibold border rounded-md cursor-pointer ${
                           registerRole === 'customer'
@@ -463,6 +470,7 @@ export function LoginPage({ mode }: LoginPageProps) {
                       </button>
                       <button
                         type="button"
+                        aria-pressed={registerRole === 'instructor'}
                         onClick={() => setRegisterRole('instructor')}
                         className={`py-2 px-3 text-xs font-semibold border rounded-md cursor-pointer ${
                           registerRole === 'instructor'
@@ -487,10 +495,12 @@ export function LoginPage({ mode }: LoginPageProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="member@digitalwealthcreators.ng"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
                   className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
                 />
                 {fieldErrors.email && (
-                  <p className="text-xs text-rose-700 mt-1">{fieldErrors.email}</p>
+                  <p id="auth-email-error" role="alert" className="text-xs text-rose-700 mt-1">{fieldErrors.email}</p>
                 )}
               </div>
 
@@ -504,10 +514,12 @@ export function LoginPage({ mode }: LoginPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'auth-password-error' : undefined}
                   className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
                 />
                 {fieldErrors.password && (
-                  <p className="text-xs text-rose-700 mt-1">{fieldErrors.password}</p>
+                  <p id="auth-password-error" role="alert" className="text-xs text-rose-700 mt-1">{fieldErrors.password}</p>
                 )}
               </div>
 
