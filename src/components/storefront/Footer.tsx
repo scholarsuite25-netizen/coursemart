@@ -516,12 +516,32 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Bottom Legal Copyright Bar */}
+      {/* Bottom Legal & Trust Bar */}
       <div className="border-t border-[#1e3557] bg-[#06101f]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-5 flex items-center justify-center text-center text-xs text-slate-400">
-          <span>
-            © 2026 DIGITAL WEALTH CREATORS. All rights reserved.
-          </span>
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs text-slate-300">
+          <div className="space-y-0.5">
+            <p>© 2026 Digital Wealth Creators (DWC). All rights reserved.</p>
+            <p className="text-[11px] text-slate-400">
+              All prices billed in Nigerian Naira (NGN / ₦) · Supported payments: Paystack (Cards, Bank Transfer, USSD) &amp; Direct GTB Transfer.
+            </p>
+          </div>
+          <nav aria-label="Legal and trust links" className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium">
+            <button type="button" onClick={() => navigate('/contact')} className="hover:text-[#f5c451] cursor-pointer">
+              Support &amp; Identity
+            </button>
+            <button type="button" onClick={() => navigate('/privacy')} className="hover:text-[#f5c451] cursor-pointer">
+              Privacy (NDPA)
+            </button>
+            <button type="button" onClick={() => navigate('/terms')} className="hover:text-[#f5c451] cursor-pointer">
+              Terms
+            </button>
+            <button type="button" onClick={() => navigate('/refund-policy')} className="hover:text-[#f5c451] cursor-pointer">
+              Refund Policy
+            </button>
+            <button type="button" onClick={() => navigate('/verify-certificate')} className="text-[#f5c451] hover:underline cursor-pointer">
+              Verify Certificate
+            </button>
+          </nav>
         </div>
       </div>
     </footer>

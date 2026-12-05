@@ -280,8 +280,8 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
         ogUrl={`${DEFAULT_SITE_URL}/product/${product.slug}`}
         jsonLd={[
           product.type === 'course' && product.courseData
-            ? buildCourseSchema(product)
-            : buildProductSchema(product),
+            ? buildCourseSchema(product, undefined, authoritativeRating)
+            : buildProductSchema(product, undefined, authoritativeRating),
           buildBreadcrumbListSchema([
             { name: 'Home', url: '/' },
             { name: 'Catalog', url: '/courses' },

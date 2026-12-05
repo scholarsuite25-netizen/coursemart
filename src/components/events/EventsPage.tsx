@@ -55,6 +55,7 @@ export function EventsPage() {
 
   const [formatFilter, setFormatFilter] = useState<EventFormat | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTimezone, setSelectedTimezone] = useState<string>('event');
   const [selectedEvent, setSelectedEvent] = useState<CoursemartEvent | null>(null);
   const [confirmedReg, setConfirmedReg] = useState<EventRegistration | null>(null);
 
@@ -337,16 +338,31 @@ export function EventsPage() {
             ))}
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search topic, speaker, format..."
-              aria-label="Search upcoming events"
-              className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0a192f]"
-            />
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <select
+              aria-label="Display event times in timezone"
+              value={selectedTimezone}
+              onChange={(e) => setSelectedTimezone(e.target.value)}
+              className="h-9 px-3 text-xs font-semibold bg-white border border-slate-300 rounded-md text-slate-900"
+            >
+              <option value="event">Event Time (WAT · UTC+1)</option>
+              <option value="local">My Local Browser Time</option>
+              <option value="UTC">UTC (GMT+0)</option>
+              <option value="Europe/London">London (GMT/BST)</option>
+              <option value="America/New_York">New York (ET)</option>
+              <option value="Africa/Nairobi">Nairobi (EAT · UTC+3)</option>
+            </select>
+            <div className="relative flex-1 md:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search topic, speaker, format..."
+                aria-label="Search upcoming events"
+                className="w-full h-9 pl-9 pr-3 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#0a192f]"
+              />
+            </div>
           </div>
         </div>
 
@@ -367,17 +383,34 @@ export function EventsPage() {
               const seats = getEventSeatStats(ev, eventRegistrations);
               const meta = EVENT_FORMAT_META[ev.format];
               const startDate = new Date(ev.startAt);
-              const tzOption = ev.timezone.includes('WAT') ? 'Africa/Lagos' : undefined;
+              const eventTz = ev.timezone.includes('WAT') ? 'Africa/Lagos' : undefined;
+              const displayTz =
+                selectedTimezone === 'event'
+                  ? eventTz
+                  : selectedTimezone === 'local'
+                  ? undefined
+                  : selectedTimezone;
+              const displayTzLabel =
+                selectedTimezone === 'event'
+                  ? ev.timezone
+                  : selectedTimezone === 'local'
+                  ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local Time'
+                  : selectedTimezone;
               const dateLabel = startDate.toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric',
-                ...(tzOption ? { timeZone: tzOption } : {}),
+                ...(displayTz ? { timeZone: displayTz } : {}),
               });
               const timeLabel = startDate.toLocaleTimeString('en-US', {
                 hour: 'numeric',
                 minute: '2-digit',
-                ...(tzOption ? { timeZone: tzOption } : {}),
+                ...(displayTz ? { timeZone: displayTz } : {}),
+              });
+              const originalTimeLabel = startDate.toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                ...(eventTz ? { timeZone: eventTz } : {}),
               });
 
               return (
@@ -390,6 +423,8 @@ export function EventsPage() {
                       <img
                         src={ev.coverImage}
                         alt={ev.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                       <span
@@ -410,8 +445,13 @@ export function EventsPage() {
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-slate-500" />
-                          {timeLabel} · {ev.timezone}
+                          {timeLabel} · {displayTzLabel}
                         </span>
+                        {selectedTimezone !== 'event' && (
+                          <span className="text-[11px] text-slate-500">
+                            (Original: {originalTimeLabel} · {ev.timezone})
+                          </span>
+                        )}
                       </div>
 
                       <h2 className="font-display text-lg font-extrabold text-slate-900 leading-snug">

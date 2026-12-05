@@ -134,7 +134,11 @@ export function buildArticleSchema(post: BlogPost, baseUrl?: string): Record<str
   };
 }
 
-export function buildCourseSchema(product: Product, baseUrl?: string): Record<string, any> {
+export function buildCourseSchema(
+  product: Product,
+  baseUrl?: string,
+  realRating?: { averageRating: number; reviewCount: number }
+): Record<string, any> {
   const base = cleanBaseUrl(baseUrl);
   const slug = product.slug || product.id;
   const url = `${base}/product/${encodeURIComponent(slug)}`;
@@ -172,11 +176,13 @@ export function buildCourseSchema(product: Product, baseUrl?: string): Record<st
     image: [imageUrl],
   };
 
-  if (product.rating > 0 && (product.reviewCount || 0) > 0) {
+  const ratingValue = realRating ? realRating.averageRating : product.rating;
+  const reviewCount = realRating ? realRating.reviewCount : product.reviewCount || 0;
+  if (ratingValue > 0 && reviewCount > 0) {
     schema.aggregateRating = {
       '@type': 'AggregateRating',
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
+      ratingValue,
+      reviewCount,
       bestRating: 5,
       worstRating: 1,
     };
@@ -185,7 +191,11 @@ export function buildCourseSchema(product: Product, baseUrl?: string): Record<st
   return schema;
 }
 
-export function buildProductSchema(product: Product, baseUrl?: string): Record<string, any> {
+export function buildProductSchema(
+  product: Product,
+  baseUrl?: string,
+  realRating?: { averageRating: number; reviewCount: number }
+): Record<string, any> {
   const base = cleanBaseUrl(baseUrl);
   const slug = product.slug || product.id;
   const url = `${base}/product/${encodeURIComponent(slug)}`;
@@ -216,11 +226,13 @@ export function buildProductSchema(product: Product, baseUrl?: string): Record<s
     schema.operatingSystem = 'Web / Cloud';
   }
 
-  if (product.rating > 0 && (product.reviewCount || 0) > 0) {
+  const ratingValue = realRating ? realRating.averageRating : product.rating;
+  const reviewCount = realRating ? realRating.reviewCount : product.reviewCount || 0;
+  if (ratingValue > 0 && reviewCount > 0) {
     schema.aggregateRating = {
       '@type': 'AggregateRating',
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
+      ratingValue,
+      reviewCount,
       bestRating: 5,
       worstRating: 1,
     };

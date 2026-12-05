@@ -307,6 +307,7 @@ export type ParsedAppRoute =
   | { page: 'events' }
   | { page: 'promoter' }
   | { page: 'verify-certificate'; certificateId?: string }
+  | { page: 'trust-policy'; mode: 'privacy' | 'terms' | 'refund-policy' | 'contact' }
   | { page: 'blogs-hub' }
   | { page: 'blogs-category'; category: BlogCategory; slug: string }
   | { page: 'blog-detail'; slug: string }
@@ -413,6 +414,17 @@ export function parseAppRoute(route: string): ParsedAppRoute {
     cleanPath.startsWith('/speaker/')
   ) {
     return { page: 'promoter' };
+  }
+  if (
+    cleanPath === '/privacy' ||
+    cleanPath === '/terms' ||
+    cleanPath === '/refund-policy' ||
+    cleanPath === '/contact'
+  ) {
+    return {
+      page: 'trust-policy',
+      mode: cleanPath.slice(1) as 'privacy' | 'terms' | 'refund-policy' | 'contact',
+    };
   }
   if (cleanPath === '/verify-certificate' || cleanPath.startsWith('/verify-certificate/')) {
     const certParam =

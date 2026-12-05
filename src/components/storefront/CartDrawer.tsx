@@ -631,7 +631,15 @@ export function CartDrawer() {
 
                 {/* Payment Method Switcher */}
                 <div className="space-y-2 pt-1 border-t border-slate-200">
-                  <p className="text-xs font-bold text-slate-700">Payment Method</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-slate-700">Payment Method</p>
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      Currency: Nigerian Naira (NGN / ₦)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    Accepted: Paystack (Visa, Mastercard, Verve, Bank Transfer, USSD) &amp; Direct GTB Transfer.
+                  </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"

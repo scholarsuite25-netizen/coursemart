@@ -26,6 +26,8 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
       <img
         src={fallbackCoverUri}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         className={`object-cover ${className}`}
       />
     );
@@ -35,6 +37,8 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}

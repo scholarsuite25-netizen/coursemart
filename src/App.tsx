@@ -30,6 +30,11 @@ const AffiliatesPage = lazy(() =>
 const EventsPage = lazy(() =>
   import('./components/events/EventsPage').then((m) => ({ default: m.EventsPage }))
 );
+const TrustPolicyPage = lazy(() =>
+  import('./components/storefront/TrustPolicyPage').then((m) => ({
+    default: m.TrustPolicyPage,
+  }))
+);
 const InstructorStudioPage = lazy(() =>
   import('./components/instructor/InstructorStudioPage').then((m) => ({
     default: m.InstructorStudioPage,
@@ -238,6 +243,9 @@ function AppRouter() {
     case 'verify-certificate':
       content = <VerifyCertificatePage certificateId={parsed.certificateId} />;
       break;
+    case 'trust-policy':
+      content = <TrustPolicyPage mode={parsed.mode} />;
+      break;
     case 'home':
     default:
       content = <StorefrontPage />;
@@ -246,6 +254,12 @@ function AppRouter() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 dark:bg-[#0b1329] dark:text-slate-100 transition-colors w-full max-w-full overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#d4af37] focus:text-[#0a192f] focus:font-bold focus:rounded-md focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {!isStandaloneShell && (
         <>
           <AnnouncementBar />
@@ -253,7 +267,7 @@ function AppRouter() {
         </>
       )}
 
-      <div className="flex-1">
+      <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <Suspense fallback={<PageFallback />}>{content}</Suspense>
       </div>
 
