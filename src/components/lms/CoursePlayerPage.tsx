@@ -83,7 +83,7 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
     appearance,
   } = useStore();
 
-  const product = products.find((p) => p.id === productId && p.type === 'course');
+  const product = products.find((p) => (p.id === productId || p.slug === productId) && p.type === 'course');
   const isProtected = isCopyProtectionActive(
     product?.copyProtectionEnabled,
     appearance?.globalCopyProtection

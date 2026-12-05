@@ -63,7 +63,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div>
           <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
             <span className="truncate font-medium">
-              {formatProductTypeLabel(product.type, product.digitalSubType)} · {product.formatLabel}
+              {formatProductTypeLabel(product.type, product.digitalSubType, product.courseData?.courseFormat)} · {product.formatLabel}
             </span>
           </div>
 

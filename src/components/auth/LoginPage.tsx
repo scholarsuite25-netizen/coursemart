@@ -408,7 +408,7 @@ export function LoginPage({ mode }: LoginPageProps) {
               </div>
 
               {formError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs font-medium text-rose-800">
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs font-medium text-rose-800">
                   {formError}
                 </div>
               )}
@@ -553,7 +553,7 @@ export function LoginPage({ mode }: LoginPageProps) {
               </div>
 
               {formError && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs font-medium text-rose-800">
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs font-medium text-rose-800">
                   {formError}
                 </div>
               )}

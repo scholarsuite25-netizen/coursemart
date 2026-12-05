@@ -48,11 +48,18 @@ export function getAccentTheme(theme: StorefrontAppearance['accentTheme']): Acce
 
 export function formatProductTypeLabel(
   type: 'course' | 'ebook' | 'software',
-  digitalSubType?: DigitalResourceSubType
+  digitalSubType?: DigitalResourceSubType,
+  courseFormat?: string
 ): string {
   switch (type) {
     case 'course':
-      return 'Video Course';
+      if (courseFormat === 'text') return 'Text Course';
+      if (courseFormat === 'audio') return 'Audio Course';
+      if (courseFormat === 'mixed' || courseFormat === 'multimedia' || courseFormat === 'hybrid') {
+        return 'Multimedia Course';
+      }
+      if (courseFormat === 'video') return 'Video Course';
+      return 'Course';
     case 'ebook':
       switch (digitalSubType) {
         case 'template':

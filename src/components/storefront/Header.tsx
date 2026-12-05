@@ -402,7 +402,7 @@ export function Header() {
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-slate-900 truncate">{product.title}</p>
                           <p className="text-[10px] text-slate-500 truncate">
-                            {formatProductTypeLabel(product.type, product.digitalSubType)}
+                            {formatProductTypeLabel(product.type, product.digitalSubType, product.courseData?.courseFormat)}
                           </p>
                         </div>
                         <span className="text-xs font-bold text-slate-900 shrink-0 tabular-nums">

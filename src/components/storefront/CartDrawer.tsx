@@ -529,7 +529,7 @@ export function CartDrawer() {
                           {prod.title}
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          {formatProductTypeLabel(prod.type, prod.digitalSubType)}
+                          {formatProductTypeLabel(prod.type, prod.digitalSubType, prod.courseData?.courseFormat)}
                           {item.tierName ? ` · ${item.tierName}` : ''}
                           {item.variantName ? ` · ${item.variantName}` : ''}
                         </p>
