@@ -651,13 +651,15 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
       const cached = JSON.parse(localStorage.getItem(storageKey) || '[]') as CourseSubmission[];
       if (Array.isArray(cached)) {
         setSubmissions(
-          cached.filter((s) => s.productId === productId && s.userId === currentUser.id)
+          // productId may be a slug from /learn/<slug>; submissions are keyed
+          // by the canonical product id.
+          cached.filter((s) => s.productId === product.id && s.userId === currentUser.id)
         );
       }
     } catch {
       // ignore invalid cache
     }
-    fetch(`/api/courses/${productId}/submissions`)
+    fetch(`/api/courses/${product.id}/submissions`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { ok?: boolean; submissions?: CourseSubmission[] } | null) => {
         if (!cancelled && data?.ok && Array.isArray(data.submissions)) {
@@ -670,7 +672,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
     return () => {
       cancelled = true;
     };
-  }, [currentUser, productId]);
+  }, [currentUser, productId, product?.id]);
 
   const handleSubmitAssignment = async (e: React.FormEvent) => {
     e.preventDefault();

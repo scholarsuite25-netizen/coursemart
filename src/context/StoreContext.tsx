@@ -2644,7 +2644,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!plan) return { ok: false, error: 'Membership plan not found.' };
 
       const paymentMethod = options?.paymentMethod ?? 'card';
-      const isFreePlan = planId === 'free' || plan.monthlyPrice === 0;
+      // Only the explicit free tier is auto-active. The paid plan has
+      // monthlyPrice: 0 as a flat-rate artifact (it is billed annually), so
+      // price must never decide activation — only the free tier or a verified
+      // payment may activate a membership.
+      const isFreePlan = planId === 'free';
       const status: UserMembership['status'] =
         isFreePlan || options?.paystackVerified === true ? 'active' : 'pending';
       const now = new Date();

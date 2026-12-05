@@ -553,14 +553,29 @@ test('attributeAffiliateReferral applies custom affiliate commission rate when c
   assert.equal(res.commissionAmount, 14000); // 35% of 40000
 });
 
-test('isUnlockedByMembership returns false when product has isPremium: false and no membership tier configured', () => {
-  const nonMemberProduct = {
+test('isUnlockedByMembership unlocks standard non-premium items for paid/legacy paid members', () => {
+  const standardProduct = {
     id: 'prod-regular',
     isPremium: false,
     includedInMembershipTier: undefined,
   };
+  // The 1-year all-access pass unlocks every standard (non-premium) item,
+  // including items with no explicit legacy tier tag.
   assert.equal(
-    isUnlockedByMembership(nonMemberProduct, { status: 'active', planId: 'vip' }),
+    isUnlockedByMembership(standardProduct, { status: 'active', planId: 'vip' }),
+    true
+  );
+  assert.equal(
+    isUnlockedByMembership(standardProduct, { status: 'active', planId: 'paid' }),
+    true
+  );
+  // Free members and inactive memberships are still blocked.
+  assert.equal(
+    isUnlockedByMembership(standardProduct, { status: 'active', planId: 'free' }),
+    false
+  );
+  assert.equal(
+    isUnlockedByMembership(standardProduct, { status: 'pending', planId: 'paid' }),
     false
   );
 });

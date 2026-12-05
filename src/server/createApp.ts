@@ -96,6 +96,7 @@ import {
   SEED_ORDERS,
   SEED_USER_MEMBERSHIPS,
   SEED_COUPONS,
+  SEED_EVENTS,
 } from '../data/seedData.ts';
 import { normalizeCatalogProduct } from '../data/catalogAuthority.ts';
 import {
@@ -1371,9 +1372,13 @@ export function createApiApp() {
       req.body ?? {};
     const secretKey = process.env.PAYSTACK_SECRET_KEY;
     let rawAmount = typeof amountNgn === 'number' ? amountNgn : amountUsd;
+    let authoritativeAmount = false;
     const safeChannels = sanitizePaystackChannels(channels);
 
-    // Authoritative server-side price recomputation when cart items or membershipPlanId are supplied
+    // Authoritative server-side price recomputation when cart items, a paid
+    // membership, or an event are supplied. If none can be resolved we never
+    // trust a client-supplied amount — that would let a crafted request settle
+    // a real order for ₦100.
     if (metadata && typeof metadata === 'object') {
       const meta = metadata as Record<string, unknown>;
       const userSession = readUserSession(req);
@@ -1426,6 +1431,7 @@ export function createApiApp() {
             userTier
           );
           rawAmount = serverTotals.grandTotal;
+          authoritativeAmount = true;
         }
       } else if (meta.membershipPlanId === 'paid') {
         let serverMemPrice = MEMBERSHIP_ANNUAL_PRICE;
@@ -1440,7 +1446,27 @@ export function createApiApp() {
           }
         }
         rawAmount = serverMemPrice;
+        authoritativeAmount = true;
+      } else if (typeof meta.eventId === 'string') {
+        // Event tickets: resolve the official price server-side too.
+        const rawEvents = await readStoreKeyValue('events');
+        const events: Array<{ id?: string; status?: string; price?: number }> = Array.isArray(rawEvents)
+          ? rawEvents
+          : SEED_EVENTS;
+        const event = events.find((e) => e && e.id === meta.eventId && e.status === 'published');
+        if (event && typeof event.price === 'number' && event.price > 0) {
+          rawAmount = event.price;
+          authoritativeAmount = true;
+        }
       }
+    }
+
+    if (!authoritativeAmount) {
+      res.status(400).json({
+        error:
+          'Payment amount could not be verified server-side. Include cart items, a membership plan, or an event id.',
+      });
+      return;
     }
 
     if (!email || typeof rawAmount !== 'number' || !Number.isFinite(rawAmount) || rawAmount <= 0) {

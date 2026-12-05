@@ -722,16 +722,16 @@ export function isUnlockedByMembership(
     return false;
   }
 
-  // 4. Paid tier members have access to all items marked as included in paid membership
+  // 4. Paid tier members have access to every standard (non-premium) item —
+  // this is what the 1-year all-access pass advertises. Premium items are
+  // excluded above because they require checkout. An explicit legacy tier tag
+  // higher than paid still resolves through the sufficiency check.
   const userTier = migrateLegacyTier(membership.planId);
   if (userTier === 'paid') {
-    if (product.includedInMembershipTier === 'paid') {
-      return true;
-    }
-    if (product.includedInMembershipTier) {
+    if (product.includedInMembershipTier && product.includedInMembershipTier !== 'paid') {
       return isTierSufficient(userTier, product.includedInMembershipTier);
     }
-    return false;
+    return true;
   }
 
   // Free tier members only have access to items toggled as free
