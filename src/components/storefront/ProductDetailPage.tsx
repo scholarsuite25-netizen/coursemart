@@ -28,7 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { getAuthoritativeProductRating } from '../../data/catalogAuthority';
+import { getAuthoritativeProductRating, MEMBERSHIP_ANNUAL_PRICE } from '../../data/catalogAuthority';
 import type { CourseLecture, EbookChapter } from '../../types/marketplace';
 import {
   getBlogPostsForProduct,
@@ -52,6 +52,7 @@ import {
 import { ProductThumbnail } from '../common/ProductThumbnail';
 import { RatingStars } from '../common/RatingStars';
 import { ShareButton } from '../common/ShareButton';
+import { MarkdownContent } from '../lms/MarkdownContent';
 import { SeoHead } from '../common/SeoHead';
 import { DEFAULT_SITE_URL } from '../../utils/seoHead';
 import {
@@ -355,13 +356,19 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {product.type === 'course' && product.courseData?.courseFormat === 'text' && (
+                <span className="px-2.5 py-0.5 text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 rounded inline-flex items-center gap-1">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>100% Text-Based Curriculum · Self-Paced</span>
+                </span>
+              )}
               {product.isPremium && (
                 <span className="px-2.5 py-0.5 text-xs font-bold bg-amber-400 text-slate-900 rounded inline-flex items-center gap-1 shadow-sm">
                   <Crown className="w-3.5 h-3.5 fill-slate-900" />
                   <span>Premium Resource · 50% Off for Paid Members</span>
                 </span>
               )}
-              {product.includedInMembershipTier && (
+              {!product.isPremium && product.includedInMembershipTier && (
                 <button
                   type="button"
                   onClick={() => navigate('/membership')}
@@ -855,7 +862,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       <p className="font-bold text-slate-900">Module Assessments</p>
                       <p className="text-xs text-slate-600">
                         {totalQuizzesCount} graded module quizzes ({totalQuizQuestionsCount} total
-                        questions) with 80% minimum passmark per module.
+                        questions) with 80% minimum passmark per module · 1 retry allowed before guided section review.
                       </p>
                     </div>
                   )}
@@ -921,8 +928,11 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 </p>
                 <p className="text-xs font-medium text-slate-500 mb-2">{product.instructorRole}</p>
                 <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
-                  Principal engineer and educator specializing in production TypeScript architectures,
-                  distributed reliability, and high-craft developer tooling.
+                  {product.instructorName.toLowerCase().includes('babatunde')
+                    ? 'Senior AI Automation Engineer & Lead Growth Architect specializing in AI-assisted web application development, Supabase security, and Nigerian payment integrations.'
+                    : product.instructorName.toLowerCase().includes('omotoso')
+                    ? 'Fellow of the Chartered Institute of Administration (FCIA), leadership strategist, and author of practical Nigerian digital wealth and enterprise playbooks.'
+                    : product.instructorRole || 'Digital Wealth Creators (DWC) Educator & Practitioner.'}
                 </p>
               </div>
             </div>
@@ -1033,31 +1043,33 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   </>
                 )}
               </div>
-              <div className="md:col-span-9 space-y-1.5">
-                {ratingBreakdown.map((row) => (
-                  <button
-                    key={row.stars}
-                    type="button"
-                    onClick={() =>
-                      setReviewRatingFilter((prev) => (prev === row.stars ? 0 : row.stars))
-                    }
-                    className="w-full flex items-center gap-3 text-xs cursor-pointer group"
-                  >
-                    <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#b4690e]"
-                        style={{ width: `${row.percent}%` }}
-                      />
-                    </div>
-                    <span className="w-16 text-left font-semibold text-slate-700 group-hover:underline tabular-nums">
-                      {row.stars} stars
-                    </span>
-                    <span className="w-10 text-right text-slate-500 tabular-nums">
-                      {row.percent}%
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {authoritativeRating.reviewCount > 0 && (
+                <div className="md:col-span-9 space-y-1.5">
+                  {ratingBreakdown.map((row) => (
+                    <button
+                      key={row.stars}
+                      type="button"
+                      onClick={() =>
+                        setReviewRatingFilter((prev) => (prev === row.stars ? 0 : row.stars))
+                      }
+                      className="w-full flex items-center gap-3 text-xs cursor-pointer group"
+                    >
+                      <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#b4690e]"
+                          style={{ width: `${row.percent}%` }}
+                        />
+                      </div>
+                      <span className="w-16 text-left font-semibold text-slate-700 group-hover:underline tabular-nums">
+                        {row.stars} stars
+                      </span>
+                      <span className="w-10 text-right text-slate-500 tabular-nums">
+                        {row.percent}%
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1137,10 +1149,21 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   onClick={() => setPromoModalOpen(true)}
                   className="absolute inset-0 bg-slate-950/35 hover:bg-slate-950/50 transition-colors flex flex-col items-center justify-center text-white gap-1.5 cursor-pointer"
                 >
-                  <PlayCircle className="w-12 h-12 text-[#f5c451]" />
-                  <span className="text-xs font-bold bg-[#0a192f]/90 px-3 py-1 rounded">
-                    Preview this course
-                  </span>
+                  {product.courseData.courseFormat === 'text' ? (
+                    <>
+                      <BookOpen className="w-11 h-11 text-[#f5c451]" />
+                      <span className="text-xs font-bold bg-[#0a192f]/90 px-3 py-1 rounded">
+                        Preview course curriculum
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <PlayCircle className="w-12 h-12 text-[#f5c451]" />
+                      <span className="text-xs font-bold bg-[#0a192f]/90 px-3 py-1 rounded">
+                        Preview this course
+                      </span>
+                    </>
+                  )}
                 </button>
               ) : null}
             </div>
@@ -1287,7 +1310,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       onClick={() => navigate('/membership')}
                       className="text-[#0a192f] font-bold underline hover:text-[#d4af37] cursor-pointer inline-block pt-0.5"
                     >
-                      Get Paid Membership (from ₦10,000/yr) →
+                      Get Paid Membership ({formatNaira(MEMBERSHIP_ANNUAL_PRICE)}/yr) →
                     </button>
                   </div>
                 )}
@@ -1402,7 +1425,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 )}
               </div>
 
-              {!isOwned && product.includedInMembershipTier && !unlockedByMemberPass && (
+              {!isOwned && !product.isPremium && product.includedInMembershipTier && !unlockedByMemberPass && (
                 <button
                   type="button"
                   onClick={() => navigate('/membership')}
@@ -1566,7 +1589,11 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
           <div className="bg-white rounded-xl max-w-2xl w-full overflow-hidden shadow-2xl">
             <div className="bg-[#0a192f] text-white px-6 py-4 border-b border-[#d4af37] flex items-center justify-between">
               <div>
-                <p className="text-xs text-[#f5c451] font-semibold">Course Trailer Preview</p>
+                <p className="text-xs text-[#f5c451] font-semibold">
+                  {product.courseData.courseFormat === 'text'
+                    ? 'Text-Based Course Overview'
+                    : 'Course Trailer Preview'}
+                </p>
                 <h3 className="font-display text-base font-bold">{product.title}</h3>
               </div>
               <button
@@ -1579,8 +1606,12 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="aspect-video bg-[#081221] rounded-lg flex flex-col items-center justify-center text-white p-6 text-center space-y-2">
-                <PlayCircle className="w-14 h-14 text-[#f5c451]" />
+              <div className="bg-[#081221] rounded-lg flex flex-col items-center justify-center text-white p-6 text-center space-y-2">
+                {product.courseData.courseFormat === 'text' ? (
+                  <BookOpen className="w-12 h-12 text-[#f5c451]" />
+                ) : (
+                  <PlayCircle className="w-14 h-14 text-[#f5c451]" />
+                )}
                 <p className="font-display text-lg font-bold">{product.title}</p>
                 <p className="text-xs text-slate-300 max-w-md">{product.subtitle}</p>
               </div>
@@ -1627,15 +1658,21 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="aspect-video bg-slate-950 rounded-lg flex flex-col items-center justify-center text-white p-6 text-center">
-                <PlayCircle className="w-14 h-14 text-indigo-400 mb-3" />
-                <p className="font-display text-lg font-bold">{previewLecture.title}</p>
-                <p className="text-sm text-slate-300 mt-1 max-w-md">{previewLecture.summary}</p>
-                <span className="mt-4 text-xs font-mono text-slate-400">
-                  Preview Clip · {previewLecture.durationMinutes}:00 min
-                </span>
-              </div>
+            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              {previewLecture.textContent ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                  <MarkdownContent content={previewLecture.textContent} variant="light" />
+                </div>
+              ) : (
+                <div className="aspect-video bg-slate-950 rounded-lg flex flex-col items-center justify-center text-white p-6 text-center">
+                  <PlayCircle className="w-14 h-14 text-indigo-400 mb-3" />
+                  <p className="font-display text-lg font-bold">{previewLecture.title}</p>
+                  <p className="text-sm text-slate-300 mt-1 max-w-md">{previewLecture.summary}</p>
+                  <span className="mt-4 text-xs font-mono text-slate-400">
+                    Preview Clip · {previewLecture.durationMinutes}:00 min
+                  </span>
+                </div>
+              )}
               <div>
                 <p className="text-xs font-bold text-slate-700 mb-2">Key Takeaways Covered</p>
                 <ul className="space-y-1.5">

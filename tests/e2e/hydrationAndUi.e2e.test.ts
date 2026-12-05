@@ -386,7 +386,7 @@ describe('F3 (Client) & F4 — Storage Hydration, Udemy-Style UI & Full Markdown
       assert.match(html, /Which tool is the primary application builder in this course\?/i);
       assert.match(html, /<a[^>]+href="https:\/\/chatgpt\.com\/"/i);
       assert.match(html, /<a[^>]+href="https:\/\/supabase\.com\/"/i);
-      assert.match(html, /<hr\s*\/?>/i);
+      assert.match(html, /<hr\b[^>]*>/i);
     });
 
     it('T1-F4-5: CoursePlayerPage renders Capstone links, bare autolink, and gated 23-file ZIP download UI', async () => {

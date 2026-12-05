@@ -833,6 +833,14 @@ export function filterStoreValueForRead(
       // capacity-safe, PII-stripped view (server enforces duplicate emails).
       return sanitizeEventRegistrations(value);
     }
+    // LEARN20 was retired; never serve it from KV so hydration cannot
+    // re-cache a redeemable copy on returning visitors.
+    if (key === 'coupons' && Array.isArray(value)) {
+      return value.filter((c) => {
+        const code = (c as { code?: unknown } | null)?.code;
+        return Boolean(c) && String(code).trim().toUpperCase() !== 'LEARN20';
+      });
+    }
     return value;
   }
 

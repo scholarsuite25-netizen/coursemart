@@ -875,7 +875,7 @@ export function extractReferralCodeFromSearch(search: string): string | null {
 
 export function getRatingBreakdown(
   reviews: Array<{ rating: number }>,
-  fallbackAverage: number = 4.8
+  _fallbackAverage: number = 4.8
 ): Array<{ stars: number; count: number; percent: number }> {
   const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   for (const r of reviews) {
@@ -884,14 +884,8 @@ export function getRatingBreakdown(
   }
   const total = reviews.length;
   if (total === 0) {
-    const highShare = fallbackAverage >= 4.7 ? 74 : 62;
-    return [
-      { stars: 5, count: 0, percent: highShare },
-      { stars: 4, count: 0, percent: 20 },
-      { stars: 3, count: 0, percent: 100 - highShare - 20 - 2 },
-      { stars: 2, count: 0, percent: 1 },
-      { stars: 1, count: 0, percent: 1 },
-    ];
+    // No verified reviews — never fabricate a rating histogram.
+    return [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, percent: 0 }));
   }
   return [5, 4, 3, 2, 1].map((stars) => ({
     stars,

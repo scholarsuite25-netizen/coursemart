@@ -557,8 +557,17 @@ export const storageService = {
   getLicenses: (): LicenseKey[] => readStorage(STORAGE_KEYS.LICENSES, SEED_LICENSES),
   saveLicenses: (licenses: LicenseKey[]): void => writeStorage(STORAGE_KEYS.LICENSES, licenses),
 
-  getCoupons: (): Coupon[] => readStorage(STORAGE_KEYS.COUPONS, SEED_COUPONS),
-  saveCoupons: (coupons: Coupon[]): void => writeStorage(STORAGE_KEYS.COUPONS, coupons),
+  // LEARN20 was retired. Strip it from cached stores so returning visitors
+  // cannot redeem a discontinued coupon.
+  getCoupons: (): Coupon[] =>
+    readStorage<Coupon[]>(STORAGE_KEYS.COUPONS, SEED_COUPONS).filter(
+      (c) => c && String(c.code).trim().toUpperCase() !== 'LEARN20'
+    ),
+  saveCoupons: (coupons: Coupon[]): void =>
+    writeStorage(
+      STORAGE_KEYS.COUPONS,
+      coupons.filter((c) => c && String(c.code).trim().toUpperCase() !== 'LEARN20')
+    ),
 
   getReviews: (): ProductReview[] => readStorage(STORAGE_KEYS.REVIEWS, SEED_REVIEWS),
   saveReviews: (reviews: ProductReview[]): void => writeStorage(STORAGE_KEYS.REVIEWS, reviews),
@@ -592,6 +601,21 @@ export const storageService = {
         heroSubtitle: (!raw?.heroSubtitle || raw.heroSubtitle.toLowerCase().includes('coursemart'))
           ? DEFAULT_APPEARANCE.heroSubtitle
           : raw.heroSubtitle,
+      };
+      writeStorage(STORAGE_KEYS.APPEARANCE, refreshed);
+      return refreshed;
+    }
+    // Self-heal a legacy automated promo banner/coupon that a nightly job may
+    // have written before this was fixed, restoring the flat-rate message.
+    const wasPromoBanner =
+      String(raw.announcementText || '').includes('Trending Now') ||
+      String(raw.announcementCoupon || '').trim().toUpperCase() === 'BESTSELLER10';
+    if (wasPromoBanner) {
+      const refreshed: StorefrontAppearance = {
+        ...raw,
+        announcementText: DEFAULT_APPEARANCE.announcementText,
+        announcementCoupon: DEFAULT_APPEARANCE.announcementCoupon,
+        announcementEnabled: DEFAULT_APPEARANCE.announcementEnabled,
       };
       writeStorage(STORAGE_KEYS.APPEARANCE, refreshed);
       return refreshed;

@@ -56,6 +56,7 @@ import { ContentProtectionWrapper } from './ContentProtectionWrapper';
 import { DynamicWatermarkOverlay } from './DynamicWatermarkOverlay';
 import { triggerFileDownload, triggerDirectLinkDownload } from '../../utils/fileDownloader';
 import { MarkdownContent } from './MarkdownContent';
+import { VIBE_CODING_MODULE_ENRICHMENT } from '../../data/vibeCodingEnrichment';
 
 interface CoursePlayerPageProps {
   productId: string;
@@ -131,6 +132,12 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
   const [activeQuizModule, setActiveQuizModule] = useState<CourseModule | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizAttemptResult, setQuizAttemptResult] = useState<{
+    passed: boolean;
+    scorePercent: number;
+    requiresSectionReread?: boolean;
+  } | null>(null);
+  const [rereadBannerModuleTitle, setRereadBannerModuleTitle] = useState<string | null>(null);
   const [quizOptionOrderByQuestion, setQuizOptionOrderByQuestion] = useState<
     Record<string, number[]>
   >({});
@@ -556,7 +563,12 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
         return;
       }
     } catch {
-      // Fallback to client-side blob only if offline / server route unavailable
+      // Fallback to client-side blob only if offline / server route unavailable for non-zip text guides
+    }
+
+    if (fileName.toLowerCase().endsWith('.zip')) {
+      showToast('Unable to download ZIP right now. Please verify you are signed in and online.');
+      return;
     }
 
     const deliverableText = [
@@ -755,25 +767,44 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
     setActiveQuizModule(mod);
     setQuizAnswers({});
     setQuizSubmitted(false);
+    setQuizAttemptResult(null);
     setQuizOptionOrderByQuestion(buildShuffledOptionOrders(mod));
   };
 
   const handleSubmitQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeQuizModule?.quiz) return;
-    const res = submitModuleQuiz(product.id, activeQuizModule.id, quizAnswers);
-    if (res && !res.passed && res.requiresSectionReread) {
-      // Failed after the single allowed retry: redirect learner to start of failed section to re-read all lessons
-      const firstLectureInSection = activeQuizModule.lectures[0];
-      setActiveQuizModule(null);
-      setQuizSubmitted(false);
-      setQuizAnswers({});
-      if (firstLectureInSection) {
-        setActiveLectureId(firstLectureInSection.id);
-      }
+    if (Object.keys(quizAnswers).length < activeQuizModule.quiz.questions.length) {
+      showToast('Please answer all 5 questions before submitting.');
       return;
     }
+    const res = submitModuleQuiz(product.id, activeQuizModule.id, quizAnswers);
+    if (res) {
+      setQuizAttemptResult({
+        passed: res.passed,
+        scorePercent: res.scorePercent,
+        requiresSectionReread: res.requiresSectionReread,
+      });
+    } else {
+      setQuizAttemptResult(null);
+    }
     setQuizSubmitted(true);
+  };
+
+  const handleJumpToSectionReread = () => {
+    if (!activeQuizModule) return;
+    const firstLectureInSection = activeQuizModule.lectures[0];
+    setRereadBannerModuleTitle(activeQuizModule.title);
+    setActiveQuizModule(null);
+    setQuizSubmitted(false);
+    setQuizAnswers({});
+    setQuizAttemptResult(null);
+    if (firstLectureInSection) {
+      setActiveLectureId(firstLectureInSection.id);
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const announcements = product.courseData.announcements ?? [];
@@ -1062,7 +1093,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       {/* Lesson Article Body */}
                       <div className="space-y-4 text-slate-200 text-sm sm:text-base leading-relaxed">
                         {activeLecture.textContent ? (
-                          <MarkdownContent content={activeLecture.textContent} />
+                          <MarkdownContent content={activeLecture.textContent} hideQuizSpoiler />
                         ) : (
                           <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                             {activeLecture.summary}
@@ -1351,7 +1382,9 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
               {(
                 [
                   { id: 'overview', label: 'Overview' },
-                  { id: 'transcript', label: 'Transcript' },
+                  ...(product.courseData?.courseFormat === 'text'
+                    ? []
+                    : [{ id: 'transcript', label: 'Transcript' } as const]),
                   { id: 'resources', label: 'Resources & Code' },
                   {
                     id: 'notes',
@@ -1399,6 +1432,84 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                     ))}
                   </ul>
                 </div>
+                {rereadBannerModuleTitle && (
+                  <div
+                    role="status"
+                    className="p-3.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span>
+                      <strong>Guided Section Review ({rereadBannerModuleTitle}):</strong> You used your 1 allowed quiz retry. Re-read this section carefully, then click <strong>Mark as Completed</strong> to unlock the quiz again.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRereadBannerModuleTitle(null)}
+                      className="text-xs font-bold underline cursor-pointer"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+                {activeLecture && VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId] && (() => {
+                  const enrich = VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId];
+                  return (
+                    <div className="space-y-4">
+                      {enrich.sequencingNote && (
+                        <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+                          <strong className="font-bold">Study Path Tip:</strong> {enrich.sequencingNote}
+                        </div>
+                      )}
+                      <div className="p-5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                        <h4 className="font-display text-sm font-bold text-slate-900">
+                          Beginner Plain-English Guide &amp; Glossary
+                        </h4>
+                        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                          {enrich.beginnerAnalogy}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                          {enrich.glossary.map((g) => (
+                            <div key={g.term} className="p-2.5 rounded-lg bg-white border border-amber-200/80 text-xs">
+                              <p className="font-bold text-slate-900">{g.term}</p>
+                              <p className="text-slate-600 mt-0.5">{g.plainEnglish}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                        <h4 className="font-display text-sm font-bold text-slate-900">
+                          How This Transfers to Any Niche Web App
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">Booking / Clinic App</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.bookingApp}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">B2B SaaS Dashboard</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.saasApp}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">Service Marketplace</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.marketplaceApp}</p>
+                          </div>
+                        </div>
+                      </div>
+                      {enrich.labFiles.length > 0 && (
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                          <p className="font-bold text-slate-900">
+                            Mapped Lab Files in the 23-File Companion ZIP
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {enrich.labFiles.map((lf) => (
+                              <code key={lf} className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-800">
+                                {lf}
+                              </code>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 {product.id === 'prod-course-dwc-ai-vibe-coding' && (
                   <div className="mt-4 p-4 border border-[#d4af37]/50 rounded-xl bg-[#0a192f] text-white flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
@@ -1420,6 +1531,39 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       <Download className="w-4 h-4" />
                       <span>Download Course Lab Resources (.zip)</span>
                     </button>
+                  </div>
+                )}
+                {activeLecture && (
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleLectureComplete(product.id, activeLecture.id);
+                        setRereadBannerModuleTitle(null);
+                      }}
+                      className={`px-4 py-2 text-xs font-bold rounded-md inline-flex items-center gap-1.5 cursor-pointer ${
+                        completedIds.includes(activeLecture.id)
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#0a192f] text-[#f5c451] hover:bg-[#132742]'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>
+                        {completedIds.includes(activeLecture.id)
+                          ? 'Lesson Completed'
+                          : 'Mark Lesson as Completed'}
+                      </span>
+                    </button>
+                    {activeLectureIndex < flatLectures.length - 1 && (
+                      <button
+                        type="button"
+                        onClick={() => tryAdvanceToNextLecture(completedIds)}
+                        className="px-4 py-2 text-xs font-bold border border-slate-300 text-slate-800 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <span>Next Lesson</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -1447,6 +1591,67 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                 <h3 className="font-display text-base font-bold text-slate-900">
                   Lecture Downloads
                 </h3>
+                {activeLecture && VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId] && (() => {
+                  const enrich = VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId];
+                  return (
+                    <div className="space-y-4">
+                      {enrich.sequencingNote && (
+                        <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+                          <strong className="font-bold">Study Path Tip:</strong> {enrich.sequencingNote}
+                        </div>
+                      )}
+                      <div className="p-5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                        <h4 className="font-display text-sm font-bold text-slate-900">
+                          Beginner Plain-English Guide &amp; Glossary
+                        </h4>
+                        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                          {enrich.beginnerAnalogy}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                          {enrich.glossary.map((g) => (
+                            <div key={g.term} className="p-2.5 rounded-lg bg-white border border-amber-200/80 text-xs">
+                              <p className="font-bold text-slate-900">{g.term}</p>
+                              <p className="text-slate-600 mt-0.5">{g.plainEnglish}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                        <h4 className="font-display text-sm font-bold text-slate-900">
+                          How This Transfers to Any Niche Web App
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">Booking / Clinic App</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.bookingApp}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">B2B SaaS Dashboard</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.saasApp}</p>
+                          </div>
+                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
+                            <p className="font-bold text-emerald-900 mb-1">Service Marketplace</p>
+                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.marketplaceApp}</p>
+                          </div>
+                        </div>
+                      </div>
+                      {enrich.labFiles.length > 0 && (
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                          <p className="font-bold text-slate-900">
+                            Mapped Lab Files in the 23-File Companion ZIP
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {enrich.labFiles.map((lf) => (
+                              <code key={lf} className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-800">
+                                {lf}
+                              </code>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 {product.id === 'prod-course-dwc-ai-vibe-coding' && (
                   <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-[#d4af37]/50 rounded-lg bg-[#0a192f] text-white">
                     <div className="flex items-center gap-3">
@@ -2155,9 +2360,33 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
             </div>
 
             <form onSubmit={handleSubmitQuiz} className="flex-1 overflow-y-auto p-6 space-y-5">
+              {quizSubmitted && quizAttemptResult && (
+                <div
+                  role="status"
+                  className={`p-4 rounded-lg border text-xs space-y-1 ${
+                    quizAttemptResult.passed
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                      : quizAttemptResult.requiresSectionReread
+                        ? 'bg-amber-50 border-amber-300 text-amber-950'
+                        : 'bg-rose-50 border-rose-300 text-rose-950'
+                  }`}
+                >
+                  <p className="font-bold text-sm">
+                    {quizAttemptResult.passed
+                      ? `Passed (${quizAttemptResult.scorePercent}%) — Next section unlocked!`
+                      : quizAttemptResult.requiresSectionReread
+                        ? `Score: ${quizAttemptResult.scorePercent}% — Single retry used. Review the explanations below and re-read the section.`
+                        : `Score: ${quizAttemptResult.scorePercent}% (80% required) — Review the missed questions and use your 1 remaining retry.`}
+                  </p>
+                </div>
+              )}
+
               {activeQuizModule.quiz.questions.map((q, qIdx) => {
                 const selectedIdx = quizAnswers[q.id];
                 const isCorrect = selectedIdx === q.correctIndex;
+                const revealAnswers =
+                  quizSubmitted &&
+                  Boolean(quizAttemptResult?.passed || quizAttemptResult?.requiresSectionReread);
                 return (
                   <div
                     key={q.id}
@@ -2174,14 +2403,15 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                           return (
                             <label
                               key={`${q.id}-${origIdx}`}
-                              className={`flex items-center gap-2.5 p-2.5 rounded border text-xs cursor-pointer ${quizSubmitted && origIdx === q.correctIndex
-                                ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
-                                : quizSubmitted && selectedIdx === origIdx && !isCorrect
-                                  ? 'bg-rose-50 border-rose-300 text-rose-900'
-                                  : selectedIdx === origIdx
-                                    ? 'bg-amber-50 border-[#0a192f] text-slate-900 font-semibold'
-                                    : 'bg-white border-slate-200 text-slate-900 hover:bg-slate-100'
-                                }`}
+                              className={`flex items-center gap-2.5 p-2.5 rounded border text-xs cursor-pointer ${
+                                revealAnswers && origIdx === q.correctIndex
+                                  ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold'
+                                  : quizSubmitted && selectedIdx === origIdx && !isCorrect
+                                    ? 'bg-rose-50 border-rose-300 text-rose-900'
+                                    : selectedIdx === origIdx
+                                      ? 'bg-amber-50 border-[#0a192f] text-slate-900 font-semibold'
+                                      : 'bg-white border-slate-200 text-slate-900 hover:bg-slate-100'
+                              }`}
                             >
                               <input
                                 type="radio"
@@ -2200,12 +2430,17 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                         }
                       )}
                     </div>
-                    {quizSubmitted && (
+                    {revealAnswers && (
                       <p className="text-xs text-slate-700 bg-white border border-slate-200 rounded p-2.5">
                         <strong className={isCorrect ? 'text-emerald-700' : 'text-rose-700'}>
                           {isCorrect ? 'Correct: ' : 'Explanation: '}
                         </strong>
                         {q.explanation}
+                      </p>
+                    )}
+                    {quizSubmitted && !revealAnswers && !isCorrect && (
+                      <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2">
+                        Incorrect selection — re-check the lesson notes for this topic before retrying.
                       </p>
                     )}
                   </div>
@@ -2221,12 +2456,34 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                   Close
                 </button>
                 {quizSubmitted ? (
-                  !(quizScoresByModule?.[activeQuizModule.id]?.passed) ? (
+                  quizAttemptResult?.passed ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveQuizModule(null);
+                        setQuizSubmitted(false);
+                        setQuizAttemptResult(null);
+                        tryAdvanceToNextLecture(completedIds);
+                      }}
+                      className="px-5 py-2 text-xs font-bold bg-emerald-600 text-white rounded-md cursor-pointer"
+                    >
+                      Continue to Next Module →
+                    </button>
+                  ) : quizAttemptResult?.requiresSectionReread ? (
+                    <button
+                      type="button"
+                      onClick={handleJumpToSectionReread}
+                      className="px-5 py-2 text-xs font-bold bg-amber-500 text-slate-950 rounded-md cursor-pointer"
+                    >
+                      Jump to Section to Re-Read →
+                    </button>
+                  ) : (
                     <button
                       type="button"
                       onClick={() => {
                         setQuizAnswers({});
                         setQuizSubmitted(false);
+                        setQuizAttemptResult(null);
                         if (activeQuizModule) {
                           setQuizOptionOrderByQuestion(buildShuffledOptionOrders(activeQuizModule));
                         }
@@ -2235,13 +2492,17 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                     >
                       Retry Quiz (1 retry left)
                     </button>
-                  ) : null
+                  )
                 ) : (
                   <button
                     type="submit"
-                    className="px-5 py-2 text-xs font-bold bg-[#d4af37] text-[#0a192f] rounded-md cursor-pointer"
+                    disabled={
+                      Object.keys(quizAnswers).length < activeQuizModule.quiz.questions.length
+                    }
+                    className="px-5 py-2 text-xs font-bold bg-[#d4af37] text-[#0a192f] rounded-md disabled:opacity-50 cursor-pointer"
                   >
-                    Submit & Grade Quiz
+                    Submit &amp; Grade Quiz ({Object.keys(quizAnswers).length}/
+                    {activeQuizModule.quiz.questions.length})
                   </button>
                 )}
               </div>

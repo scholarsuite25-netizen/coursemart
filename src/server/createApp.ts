@@ -1389,7 +1389,12 @@ export function createApiApp() {
       const couponPool = [
         ...SEED_COUPONS,
         ...(Array.isArray(storedCoupons)
-          ? storedCoupons.filter((c) => c && !SEED_COUPONS.some((sc) => sc.code === c.code))
+          ? storedCoupons.filter(
+              (c) =>
+                c &&
+                String(c.code).trim().toUpperCase() !== 'LEARN20' &&
+                !SEED_COUPONS.some((sc) => sc.code === c.code)
+            )
           : []),
       ];
       const couponCode = typeof meta.couponCode === 'string' ? meta.couponCode : '';
@@ -2424,7 +2429,9 @@ Requirements:
   async function ensureBestsellerCoupon(): Promise<boolean> {
     const existing = await readStoreKeyValue('coupons');
     const coupons = Array.isArray(existing) && existing.length > 0
-      ? (existing as Coupon[])
+      ? (existing as Coupon[]).filter(
+          (c) => c && String(c.code).trim().toUpperCase() !== 'LEARN20'
+        )
       : SEED_COUPONS;
     if (coupons.some((coupon) => coupon && coupon.code === 'BESTSELLER10')) {
       return false;
@@ -2806,7 +2813,10 @@ Requirements:
       tasks.blogPublisher = { error: err instanceof Error ? err.message : 'Blog publisher failed' };
     }
 
-    // 2. Refresh bestseller badges and the announcement bar.
+    // 2. Refresh bestseller badges only. The announcement bar is editorial
+    // configuration (flat-rate pricing) and must never be overwritten by a
+    // nightly sales job — doing so reintroduces a promo coupon and hides the
+    // official flat-rate banner.
     try {
       const products = await getEffectiveProducts();
       const orders = await getEffectiveOrders();
@@ -2814,26 +2824,13 @@ Requirements:
         salesThreshold: 5,
         minRatingThreshold: 4.5,
       });
-      let couponActivated = false;
 
       if (!dryRun) {
         await writeStoreKeyValue('products', site.updatedProducts);
-        const appearance = ((await readStoreKeyValue('appearance')) || {}) as Record<string, unknown>;
-        await writeStoreKeyValue('appearance', {
-          ...appearance,
-          announcementText: site.announcement.text,
-          announcementCoupon: site.announcement.couponCode || '',
-          announcementEnabled: site.bestsellerIds.length > 0,
-        });
-        if (site.announcement.couponCode) {
-          couponActivated = await ensureBestsellerCoupon();
-        }
       }
 
       tasks.siteUpdater = {
         bestsellerCount: site.bestsellerIds.length,
-        couponActivated,
-        announcement: site.announcement.text,
       };
     } catch (err: unknown) {
       tasks.siteUpdater = { error: err instanceof Error ? err.message : 'Site updater failed' };
@@ -3381,17 +3378,9 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
       });
 
       if (applyUpdates) {
+        // Refresh sales-derived bestseller badges only; the editorial
+        // announcement (flat-rate pricing) is preserved.
         await writeStoreKeyValue('products', result.updatedProducts);
-        const appearance = ((await readStoreKeyValue('appearance')) || {}) as Record<string, unknown>;
-        await writeStoreKeyValue('appearance', {
-          ...appearance,
-          announcementText: result.announcement.text,
-          announcementCoupon: result.announcement.couponCode || '',
-          announcementEnabled: result.bestsellerIds.length > 0,
-        });
-        if (result.announcement.couponCode) {
-          await ensureBestsellerCoupon();
-        }
       }
 
       res.json({
@@ -3512,7 +3501,10 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
     }
     if (Array.isArray(raw)) {
       for (const p of raw) {
-        if (p && p.id) pool.set(p.id, p);
+        // Repair any legacy pre-flat-rate prices exactly as /api/store does,
+        // so server-side Paystack recomputation can never charge stale amounts.
+        // Intentionally free products (price 0) stay free.
+        if (p && p.id) pool.set(p.id, p.price > 0 ? normalizeCatalogProduct(p) : p);
       }
     }
     return Array.from(pool.values());

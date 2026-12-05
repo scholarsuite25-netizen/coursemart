@@ -137,33 +137,14 @@ export function AutomationAgentsPanel() {
       const res = evaluateBestsellersAndBanners(products, orders, { salesThreshold: 5 });
       res.updatedProducts.forEach((p) => upsertProduct(p));
 
-      const hasBestsellers = res.bestsellerIds.length > 0;
-      const needsCoupon =
-        hasBestsellers &&
-        Boolean(res.announcement.couponCode) &&
-        !coupons.some((coupon) => coupon.code === 'BESTSELLER10');
-      if (needsCoupon) {
-        upsertCoupon(buildBestsellerCoupon());
-      }
-
-      updateAppearance({
-        ...appearance,
-        announcementEnabled: hasBestsellers,
-        announcementText: hasBestsellers
-          ? res.announcement.text
-          : appearance.announcementText,
-        announcementCoupon: hasBestsellers
-          ? res.announcement.couponCode || appearance.announcementCoupon
-          : appearance.announcementCoupon,
-      });
-
+      // Only sales-derived bestseller badges are refreshed. The announcement
+      // bar is editorial configuration (flat-rate pricing) and must not be
+      // replaced with a promo banner/coupon by this automated agent.
       await persistLog({
         agent: 'site-update',
         status: 'success',
         title: 'Dynamic Site Updates Evaluated',
-        details: `Updated ${res.bestsellerIds.length} bestseller badge(s) from completed-order sales and synced the storefront announcement bar.${
-          needsCoupon ? ' Activated BESTSELLER10.' : ''
-        }`,
+        details: `Updated ${res.bestsellerIds.length} bestseller badge(s) from completed-order sales. Editorial announcement preserved.`,
       });
       showToast(`Site Updates: ${res.bestsellerIds.length} bestsellers identified`);
     } catch {
