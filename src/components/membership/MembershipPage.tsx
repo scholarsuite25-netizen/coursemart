@@ -151,7 +151,13 @@ export function MembershipPage() {
             reference: ref,
             callbackUrl:
               typeof window !== 'undefined' ? window.location.origin + '/membership' : undefined,
-            metadata: { planId: checkoutPlan.id, billingCycle, paystackOption },
+            metadata: {
+              planId: checkoutPlan.id,
+              membershipPlanId: checkoutPlan.id,
+              couponCode: appliedCoupon?.code || undefined,
+              billingCycle,
+              paystackOption,
+            },
           }),
         });
         const initJson = (await initRes.json()) as {
@@ -578,52 +584,91 @@ export function MembershipPage() {
         </section>
 
         {/* Concrete Plan Comparison Matrix */}
-        <section className="space-y-3">
-          <div className="text-center max-w-xl mx-auto space-y-1">
+        <section className="space-y-4">
+          <div className="text-center max-w-2xl mx-auto space-y-1">
             <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
               Side-by-Side Entitlement Matrix
             </h2>
             <p className="text-xs text-slate-700 font-medium">
-              Compare Free Member and Paid Membership (₦20,000 / year).
+              Clear entitlements across Free Member, Paid Membership (₦20,000 / 1 year), and Group Membership Pass (15 seats, ₦75,000).
             </p>
           </div>
           <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
             <table className="w-full text-left text-xs sm:text-sm whitespace-nowrap leading-none border-collapse">
               <thead className="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-800">
                 <tr>
-                  <th className="px-4 py-2 whitespace-nowrap align-middle">Capability &amp; Entitlement</th>
-                  <th className="px-4 py-2 text-slate-900 whitespace-nowrap align-middle">Free Member</th>
-                  <th className="px-4 py-2 text-amber-950 bg-amber-50/70 whitespace-nowrap align-middle">Paid Membership (₦20,000 / yr)</th>
+                  <th className="px-4 py-2.5 whitespace-nowrap align-middle">Capability &amp; Entitlement</th>
+                  <th className="px-4 py-2.5 text-slate-900 whitespace-nowrap align-middle">Free Member</th>
+                  <th className="px-4 py-2.5 text-amber-950 bg-amber-50/70 whitespace-nowrap align-middle">Paid Membership (₦20,000 / 1 yr)</th>
+                  <th className="px-4 py-2.5 text-[#0a192f] bg-slate-50 whitespace-nowrap align-middle">Group Pass (15 Seats · ₦75,000)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Annual Pricing</td>
-                  <td className="px-4 py-2 text-slate-800 font-bold whitespace-nowrap align-middle">₦0</td>
-                  <td className="px-4 py-2 text-amber-950 font-black bg-amber-50/40 whitespace-nowrap align-middle">₦20,000 / 1 year</td>
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Pricing &amp; Per-Seat Cost</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-bold whitespace-nowrap align-middle">₦0</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-black bg-amber-50/40 whitespace-nowrap align-middle">₦20,000 / 1 year</td>
+                  <td className="px-4 py-2.5 text-[#0a192f] font-black whitespace-nowrap align-middle">₦75,000 total (₦5,000 / seat × 15)</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Standard Courses &amp; Resources</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Previews &amp; Individual Purchase (₦10k / ₦5k)</td>
-                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">100% Unlocked for 1 Year</td>
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Standard Courses &amp; Resources</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-medium whitespace-nowrap align-middle">Free previews · ₦10k course / ₦5k resource</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">100% standard catalog unlocked (1 yr)</td>
+                  <td className="px-4 py-2.5 text-slate-900 font-bold whitespace-nowrap align-middle">100% standard catalog per seat</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Discount on Premium Products</td>
-                  <td className="px-4 py-2 text-slate-600 font-medium whitespace-nowrap align-middle">0% (Full Price)</td>
-                  <td className="px-4 py-2 text-emerald-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">50% Automatic Discount</td>
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Premium Products (isPremium)</td>
+                  <td className="px-4 py-2.5 text-slate-600 font-medium whitespace-nowrap align-middle">0% discount (full price)</td>
+                  <td className="px-4 py-2.5 text-emerald-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">50% automatic discount (stacks with LEARN20)</td>
+                  <td className="px-4 py-2.5 text-emerald-800 font-bold whitespace-nowrap align-middle">50% automatic discount per active seat</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Member Prompt Vault</td>
-                  <td className="px-4 py-2 text-slate-600 font-medium whitespace-nowrap align-middle">Sample Prompts Only</td>
-                  <td className="px-4 py-2 text-purple-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">✔ Full Access</td>
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Downloads &amp; Lab Kits</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-medium whitespace-nowrap align-middle">Purchased items only (max 3 downloads)</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">All standard downloads + purchased kits</td>
+                  <td className="px-4 py-2.5 text-slate-900 font-bold whitespace-nowrap align-middle">All standard downloads per active seat</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Community Support</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Public Channels</td>
-                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">Full Community Channels</td>
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Member Prompt Vault</td>
+                  <td className="px-4 py-2.5 text-slate-600 font-medium whitespace-nowrap align-middle">Sample prompts only</td>
+                  <td className="px-4 py-2.5 text-purple-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">✔ Full Prompt Vault access</td>
+                  <td className="px-4 py-2.5 text-purple-800 font-bold whitespace-nowrap align-middle">✔ Full Prompt Vault per active seat</td>
+                </tr>
+                <tr className="hover:bg-slate-50/60 transition-colors">
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Community &amp; Live Events</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-medium whitespace-nowrap align-middle">Public channels · Event ticket pricing</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">Full community channels · Event registration</td>
+                  <td className="px-4 py-2.5 text-slate-900 font-bold whitespace-nowrap align-middle">Full community + Group Admin seat desk</td>
+                </tr>
+                <tr className="hover:bg-slate-50/60 transition-colors">
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Support &amp; Mentorship</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-medium whitespace-nowrap align-middle">Community forum &amp; Contact desk</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">Priority Mentor Q&amp;A + WhatsApp Desk</td>
+                  <td className="px-4 py-2.5 text-slate-900 font-bold whitespace-nowrap align-middle">Priority Desk + Group Onboarding</td>
+                </tr>
+                <tr className="hover:bg-slate-50/60 transition-colors">
+                  <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Duration, Renewal &amp; Expiry</td>
+                  <td className="px-4 py-2.5 text-slate-800 font-medium whitespace-nowrap align-middle">No expiry</td>
+                  <td className="px-4 py-2.5 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">1 year (365 days) · Cancel anytime</td>
+                  <td className="px-4 py-2.5 text-slate-900 font-bold whitespace-nowrap align-middle">Active while group pass is active</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+            <p className="font-bold text-slate-900">
+              Membership Duration, Renewal, Cancellation &amp; Expiry Policy
+            </p>
+            <p>
+              <strong>Duration &amp; Expiry:</strong> Paid Membership is valid for <strong>1 full year (365 days)</strong> from activation and expires automatically at the end of your billing period unless renewed.
+            </p>
+            <p>
+              <strong>Renewal &amp; Cancellation:</strong> You can cancel anytime from this page; cancellation stops future renewals while preserving your access through your current expiry date. Individual courses or resources purchased outright remain permanently accessible in My Library even after a membership expires.
+            </p>
+            <p>
+              <strong>Premium Discount &amp; Promo Stacking:</strong> Standard courses and resources unlock at ₦0 while your Paid Membership is active. Items marked <strong>Premium</strong> require checkout at <strong>50% off</strong>; when a valid promo code such as <strong>LEARN20</strong> (20% off orders ≥ ₦30,000) is applied, the coupon applies first and the 50% member discount applies to the remaining net price of Premium items.
+            </p>
           </div>
         </section>
       </div>

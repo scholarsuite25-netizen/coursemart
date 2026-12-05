@@ -99,10 +99,13 @@ import {
 } from '../data/seedData.ts';
 import { normalizeCatalogProduct } from '../data/catalogAuthority.ts';
 import {
+  calculateExtendedCartTotals,
   isTierSufficient,
   migrateLegacyTier,
   migrateUserMemberships,
+  validateCouponCode,
 } from '../utils/commerce.ts';
+import { MEMBERSHIP_ANNUAL_PRICE } from '../data/catalogAuthority.ts';
 import { synthesizeStandardPrompt } from '../utils/funnelsAndVault.ts';
 import { slugifyText } from '../utils/catalogAndBlogs.ts';
 import { archiveAssistantAnswerToCommunity } from '../utils/community.ts';
@@ -1367,8 +1370,78 @@ export function createApiApp() {
     const { email, amountNgn, amountUsd, reference, callbackUrl, metadata, channels } =
       req.body ?? {};
     const secretKey = process.env.PAYSTACK_SECRET_KEY;
-    const rawAmount = typeof amountNgn === 'number' ? amountNgn : amountUsd;
+    let rawAmount = typeof amountNgn === 'number' ? amountNgn : amountUsd;
     const safeChannels = sanitizePaystackChannels(channels);
+
+    // Authoritative server-side price recomputation when cart items or membershipPlanId are supplied
+    if (metadata && typeof metadata === 'object') {
+      const meta = metadata as Record<string, unknown>;
+      const userSession = readUserSession(req);
+      const effectiveUserId =
+        userSession?.sub || (typeof meta.userId === 'string' ? meta.userId : '');
+      const storedCoupons = (await readStoreKeyValue('coupons')) as typeof SEED_COUPONS | null;
+      const couponPool = [
+        ...SEED_COUPONS,
+        ...(Array.isArray(storedCoupons)
+          ? storedCoupons.filter((c) => c && !SEED_COUPONS.some((sc) => sc.code === c.code))
+          : []),
+      ];
+      const couponCode = typeof meta.couponCode === 'string' ? meta.couponCode : '';
+
+      if (Array.isArray(meta.items) && meta.items.length > 0) {
+        const products = await getEffectiveProducts();
+        const resolvedItems = meta.items
+          .map((entry) => {
+            const item = entry as { productId?: string; variantId?: string; tierId?: string };
+            const prod = products.find((p) => p && p.id === item.productId);
+            if (!prod) return null;
+            let unitPrice = prod.price;
+            if (prod.type === 'software' && item.tierId && prod.softwareData) {
+              const tier = prod.softwareData.licenseTiers.find((t) => t.id === item.tierId);
+              if (tier) unitPrice = Math.round(prod.price * tier.priceMultiplier);
+            } else if (item.variantId && prod.variants) {
+              const variant = prod.variants.find((v) => v.id === item.variantId);
+              if (variant) unitPrice = Math.max(0, prod.price + variant.priceDelta);
+            }
+            return {
+              productId: prod.id,
+              unitPrice,
+              isPremium: prod.isPremium,
+              tierId: item.tierId,
+              variantId: item.variantId,
+            };
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null);
+
+        if (resolvedItems.length > 0) {
+          const memberships = await getEffectiveMemberships();
+          const activeMem = memberships.find(
+            (m) => m && m.userId === effectiveUserId && m.status === 'active'
+          );
+          const userTier = activeMem ? migrateLegacyTier(activeMem.planId) : 'free';
+          const serverTotals = calculateExtendedCartTotals(
+            resolvedItems,
+            couponPool,
+            couponCode,
+            userTier
+          );
+          rawAmount = serverTotals.grandTotal;
+        }
+      } else if (meta.membershipPlanId === 'paid') {
+        let serverMemPrice = MEMBERSHIP_ANNUAL_PRICE;
+        if (couponCode) {
+          const couponCheck = validateCouponCode(couponCode, couponPool, serverMemPrice);
+          if (!couponCheck.error && couponCheck.coupon) {
+            const disc =
+              couponCheck.coupon.discountType === 'percent'
+                ? (serverMemPrice * couponCheck.coupon.value) / 100
+                : Math.min(serverMemPrice, couponCheck.coupon.value);
+            serverMemPrice = Math.max(0, Math.round(serverMemPrice - disc));
+          }
+        }
+        rawAmount = serverMemPrice;
+      }
+    }
 
     if (!email || typeof rawAmount !== 'number' || !Number.isFinite(rawAmount) || rawAmount <= 0) {
       res.status(400).json({ error: 'Valid customer email and positive NGN amount are required.' });

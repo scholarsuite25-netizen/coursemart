@@ -139,7 +139,17 @@ export function CartDrawer() {
             channels: resolvePaystackChannels(paystackOption),
             reference: `CM-${Date.now()}`,
             callbackUrl: typeof window !== 'undefined' ? window.location.origin + '/library?tab=orders' : undefined,
-            metadata: { paystackOption },
+            metadata: {
+              paystackOption,
+              userId: activeUser.id,
+              couponCode: appliedCouponCode || undefined,
+              items: cart.map((c) => ({
+                productId: c.productId,
+                variantId: c.variantId,
+                tierId: c.tierId,
+                quantity: 1,
+              })),
+            },
           }),
         });
         const data = (await resp.json()) as {
@@ -712,23 +722,32 @@ export function CartDrawer() {
 
                 <div className="space-y-1.5 pt-2 border-t border-slate-200 text-sm tabular-nums">
                   <div className="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
+                    <span>Product Subtotal</span>
                     <span>{formatNaira(totals.subtotal)}</span>
                   </div>
                   {totals.discount > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">
-                      <span>Coupon Discount</span>
+                      <span>
+                        Coupon Discount ({totals.appliedCoupon?.code})
+                      </span>
                       <span>-{formatNaira(totals.discount)}</span>
                     </div>
                   )}
                   {totals.membershipDiscount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-medium">
-                      <span>Paid Member Discount (50% on Premium Products)</span>
-                      <span>-{formatNaira(totals.membershipDiscount)}</span>
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between text-emerald-700 font-medium">
+                        <span>Paid Member Discount (50% on Premium items)</span>
+                        <span>-{formatNaira(totals.membershipDiscount)}</span>
+                      </div>
+                      {totals.discount > 0 && (
+                        <p className="text-[11px] text-slate-500">
+                          Combines sequentially: coupon applies first, then 50% member discount on remaining Premium net price.
+                        </p>
+                      )}
                     </div>
                   )}
-                  <div className="flex justify-between text-base font-extrabold text-slate-900 pt-1">
-                    <span>Total</span>
+                  <div className="flex justify-between text-base font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
+                    <span>Final Amount Before Payment</span>
                     <span>{formatNaira(totals.grandTotal)}</span>
                   </div>
                 </div>
