@@ -9,11 +9,14 @@ export const GROUP_PASS_SEATS = 15;
 export const GROUP_PASS_PER_SEAT_PRICE = GROUP_PASS_TOTAL_PRICE / GROUP_PASS_SEATS; // 5000
 
 export const FLAGSHIP_VIBE_CODING_ID = 'prod-course-dwc-ai-vibe-coding';
+export const DWC_AUTHOR_NAME = 'Digital Wealth Creators (DWC)';
+export const DWC_AUTHOR_ROLE = 'Official DWC Curriculum & Engineering Team';
 
 /**
  * Single authoritative normalizer applied to seed and cached catalog products.
  * Enforces flat-rate pricing (₦10,000 courses, ₦5,000 resources, ₦75,000 15-seat Group Pass),
- * clears unsupported static bestseller flags, and keeps flagship course format labels accurate.
+ * unifies author identity under Digital Wealth Creators (DWC), clears unsupported static bestseller flags,
+ * and keeps flagship course format labels accurate across text-only and hybrid text+video editions.
  */
 export function normalizeCatalogProduct(product: Product): Product {
   if (product.id === GROUP_PASS_PRODUCT_ID) {
@@ -22,14 +25,9 @@ export function normalizeCatalogProduct(product: Product): Product {
       title: `DWC Group Membership Pass (${GROUP_PASS_SEATS} Seats, ₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()})`,
       subtitle: `One Group Admin pass covering ${GROUP_PASS_SEATS} paid member seats at ₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()} per seat (₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()} total).`,
       description: `DWC Group Membership Pass: pay ₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()} once for ${GROUP_PASS_SEATS} paid member seats (₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()} per seat). Your Group Admin manages all ${GROUP_PASS_SEATS} seat assignments via the Group Memberships panel, granting each seated member full Paid Membership entitlements.`,
-      instructorName:
-        product.instructorName === 'Marcus Sterling'
-          ? 'S. B. OMOTOSO, FCIA'
-          : product.instructorName,
-      instructorAvatar:
-        product.instructorName === 'Marcus Sterling' || !product.instructorAvatar
-          ? '/images/avatars/sb-omotoso.jpg'
-          : product.instructorAvatar,
+      instructorName: DWC_AUTHOR_NAME,
+      instructorRole: DWC_AUTHOR_ROLE,
+      instructorAvatar: product.instructorAvatar || '/images/avatars/sb-omotoso.jpg',
       price: GROUP_PASS_TOTAL_PRICE,
       originalPrice: Math.max(product.originalPrice || 0, GROUP_PASS_TOTAL_PRICE),
       formatLabel: `Group Pass (${GROUP_PASS_SEATS} Seats · ₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()}/seat)`,
@@ -40,16 +38,32 @@ export function normalizeCatalogProduct(product: Product): Product {
   const flatPrice = product.type === 'course' ? FLAT_COURSE_PRICE : FLAT_RESOURCE_PRICE;
 
   if (product.id === FLAGSHIP_VIBE_CODING_ID) {
+    const hasAnyVideo = Boolean(
+      product.courseData?.modules?.some((m) =>
+        m.lectures?.some((l) => Boolean(l.videoUrl && l.videoUrl.trim()))
+      )
+    );
+    const effectiveFormat =
+      hasAnyVideo ||
+      product.courseData?.courseFormat === 'mixed' ||
+      product.courseData?.courseFormat === 'multimedia'
+        ? 'mixed'
+        : 'text';
     return {
       ...product,
+      instructorName: DWC_AUTHOR_NAME,
+      instructorRole: DWC_AUTHOR_ROLE,
       price: flatPrice,
       originalPrice: Math.max(product.originalPrice || 0, flatPrice),
-      formatLabel: 'Self-Paced Text-Based Curriculum · 33 Lessons · 23 Lab Files',
+      formatLabel:
+        effectiveFormat === 'mixed'
+          ? 'Text & Video Curriculum · 33 Lessons · 23 Lab Files'
+          : 'Self-Paced Text Curriculum (Video Walkthroughs Coming Soon) · 33 Lessons · 23 Lab Files',
       bestseller: false,
       courseData: product.courseData
         ? {
             ...product.courseData,
-            courseFormat: 'text',
+            courseFormat: effectiveFormat,
           }
         : product.courseData,
     };
@@ -57,6 +71,8 @@ export function normalizeCatalogProduct(product: Product): Product {
 
   return {
     ...product,
+    instructorName: DWC_AUTHOR_NAME,
+    instructorRole: DWC_AUTHOR_ROLE,
     price: flatPrice,
     originalPrice: Math.max(product.originalPrice || 0, flatPrice),
     bestseller: false,

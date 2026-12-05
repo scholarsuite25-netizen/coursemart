@@ -16,6 +16,7 @@ import {
   getCountdownSecondsRemaining,
   getCourseProgressSummary,
   getDiscountPercent,
+  getRatingBreakdown,
   isMembershipCurrentlyActive,
   isUnlockedByMembership,
   toggleModuleLecturesCompletion,
@@ -552,6 +553,15 @@ test('attributeAffiliateReferral applies custom affiliate commission rate when c
   );
   assert.equal(res.attributed, true);
   assert.equal(res.commissionAmount, 14000); // 35% of 40000
+});
+
+test('getRatingBreakdown does not fabricate ratings when there are no reviews', () => {
+  const breakdown = getRatingBreakdown([]);
+  assert.equal(breakdown.length, 5);
+  for (const row of breakdown) {
+    assert.equal(row.count, 0);
+    assert.equal(row.percent, 0, `${row.stars} stars must be 0% with no reviews`);
+  }
 });
 
 test('isMembershipCurrentlyActive enforces renewsAt expiry while keeping legacy memberships active', () => {

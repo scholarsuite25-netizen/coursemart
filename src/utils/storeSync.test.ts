@@ -205,6 +205,16 @@ test('admin-only keys reject non-admin writers and replace for admins', () => {
   }
 });
 
+test('retired LEARN20 coupon is filtered from store reads', () => {
+  const coupons = [
+    { id: 'c1', code: 'LEARN20' },
+    { id: 'c2', code: 'learn20' },
+    { id: 'c3', code: 'VIPTEST' },
+  ];
+  const filtered = filterStoreValueForRead('coupons', coupons, anon) as Array<{ code: string }>;
+  assert.deepEqual(filtered.map((c) => c.code), ['VIPTEST']);
+});
+
 test('blog_bookmarks and progress are owner-scoped for signed-in users', () => {
   const denied = mergeStoreValue('blog_bookmarks', { a: ['b'] }, { a: ['b'] }, anon);
   assert.equal(denied.ok, false);

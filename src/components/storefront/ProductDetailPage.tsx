@@ -359,9 +359,17 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
               {product.type === 'course' && product.courseData?.courseFormat === 'text' && (
                 <span className="px-2.5 py-0.5 text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 rounded inline-flex items-center gap-1">
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>100% Text-Based Curriculum · Self-Paced</span>
+                  <span>Text-Based Edition · Video Walkthroughs Coming Soon</span>
                 </span>
               )}
+              {product.type === 'course' &&
+                (product.courseData?.courseFormat === 'mixed' ||
+                  product.courseData?.courseFormat === 'multimedia') && (
+                  <span className="px-2.5 py-0.5 text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 rounded inline-flex items-center gap-1">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Text &amp; Video Hybrid Curriculum</span>
+                  </span>
+                )}
               {product.isPremium && (
                 <span className="px-2.5 py-0.5 text-xs font-bold bg-amber-400 text-slate-900 rounded inline-flex items-center gap-1 shadow-sm">
                   <Crown className="w-3.5 h-3.5 fill-slate-900" />
@@ -928,7 +936,10 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 </p>
                 <p className="text-xs font-medium text-slate-500 mb-2">{product.instructorRole}</p>
                 <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
-                  {product.instructorName.toLowerCase().includes('babatunde')
+                  {product.instructorName.toLowerCase().includes('digital wealth creators') ||
+                  product.instructorName.toLowerCase().includes('dwc')
+                    ? 'Digital Wealth Creators (DWC) — Official curriculum, AI automation, and web engineering team building practical Nigerian and global digital wealth training, software toolkits, and hands-on labs.'
+                    : product.instructorName.toLowerCase().includes('babatunde')
                     ? 'Senior AI Automation Engineer & Lead Growth Architect specializing in AI-assisted web application development, Supabase security, and Nigerian payment integrations.'
                     : product.instructorName.toLowerCase().includes('omotoso')
                     ? 'Fellow of the Chartered Institute of Administration (FCIA), leadership strategist, and author of practical Nigerian digital wealth and enterprise playbooks.'

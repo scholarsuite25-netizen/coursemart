@@ -905,13 +905,13 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
               activeLecture.lectureType === 'image' ||
               (!activeLecture.videoUrl && !activeLecture.audioUrl && Boolean(activeLecture.infographicUrl || activeLecture.imageUrl));
             const isTextLesson =
-              activeLecture.lectureType === 'text' ||
-              activeLecture.lectureType === 'article' ||
-              (!activeLecture.videoUrl &&
-                !activeLecture.audioUrl &&
-                !activeLecture.infographicUrl &&
-                !activeLecture.imageUrl &&
-                Boolean(activeLecture.textContent));
+              !activeLecture.videoUrl &&
+              (activeLecture.lectureType === 'text' ||
+                activeLecture.lectureType === 'article' ||
+                (!activeLecture.audioUrl &&
+                  !activeLecture.infographicUrl &&
+                  !activeLecture.imageUrl &&
+                  Boolean(activeLecture.textContent)));
             const visualUrl = activeLecture.infographicUrl || activeLecture.imageUrl;
             return (
               <div className={`transition-colors duration-300 text-white ${theaterMode ? 'bg-[#030712] py-4' : 'bg-[#081221]'}`}>
