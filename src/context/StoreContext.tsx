@@ -2454,10 +2454,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         requiredPass
       );
       const now = new Date().toISOString();
+      const existingProgress = progressList.find(
+        (p) => p.userId === currentUser.id && p.productId === productId
+      );
+      const existingScore = existingProgress?.quizScoresByModule?.[moduleId];
+      const priorAttempts = existingScore?.requiresSectionReread ? 0 : (existingScore?.attempts ?? 0);
+      const nextAttempts = priorAttempts + 1;
+      const requiresSectionReread = !graded.passed && nextAttempts >= 2;
       const result: ModuleQuizResult = {
         ...graded,
         completedAt: now,
+        attempts: nextAttempts,
+        requiresSectionReread,
       };
+      const failedModuleLectureIds = new Set(targetMod.lectures.map((l) => l.id));
 
       setProgressList((prev) => {
         const existing = prev.find(
@@ -2470,6 +2480,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               userId: currentUser.id,
               productId,
               completedLectureIds: [],
+              lastLectureId: targetMod.lectures[0]?.id,
               notesByLecture: {},
               quizScoresByModule: { [moduleId]: result },
               questions: [],
@@ -2479,19 +2490,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
         return prev.map((p) => {
           if (p.userId !== currentUser.id || p.productId !== productId) return p;
-          const existingScore = p.quizScoresByModule?.[moduleId];
-          // Keep the best result: a previously passed score must never be
-          // downgraded by a later failed retry (which would re-lock sections).
-          const shouldKeepExisting = Boolean(
-            existingScore &&
-              (existingScore.passed && !result.passed ||
-                existingScore.scorePercent > result.scorePercent)
-          );
+          const prevScore = p.quizScoresByModule?.[moduleId];
+          // Keep passed score if already passed
+          if (prevScore?.passed && !result.passed) {
+            return p;
+          }
+          const updatedCompletedIds = requiresSectionReread
+            ? p.completedLectureIds.filter((id) => !failedModuleLectureIds.has(id))
+            : p.completedLectureIds;
+          const nextLastLectureId = requiresSectionReread
+            ? targetMod.lectures[0]?.id || p.lastLectureId
+            : p.lastLectureId;
           return {
             ...p,
+            completedLectureIds: updatedCompletedIds,
+            lastLectureId: nextLastLectureId,
             quizScoresByModule: {
               ...(p.quizScoresByModule ?? {}),
-              [moduleId]: shouldKeepExisting ? existingScore! : result,
+              [moduleId]:
+                prevScore?.passed && prevScore.scorePercent > result.scorePercent
+                  ? prevScore
+                  : result,
             },
             updatedAt: now,
           };
@@ -2499,8 +2518,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast(
         result.passed
-          ? `Quiz passed with ${result.scorePercent}%!`
-          : `Scored ${result.scorePercent}% — review explanations and retry`
+          ? `Quiz passed with ${result.scorePercent}%! Next section unlocked.`
+          : requiresSectionReread
+          ? `Scored ${result.scorePercent}% on retry. Please re-read all lessons in this section from the start.`
+          : `Scored ${result.scorePercent}% — you have 1 retry remaining.`
       );
       return result;
     },

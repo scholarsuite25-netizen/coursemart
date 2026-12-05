@@ -483,6 +483,8 @@ export interface ModuleQuizResult {
   correctCount: number;
   totalQuestions: number;
   completedAt: string;
+  attempts?: number;
+  requiresSectionReread?: boolean;
 }
 
 export interface CourseProgress {

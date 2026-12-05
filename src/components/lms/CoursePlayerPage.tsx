@@ -759,7 +759,18 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
   const handleSubmitQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeQuizModule?.quiz) return;
-    submitModuleQuiz(product.id, activeQuizModule.id, quizAnswers);
+    const res = submitModuleQuiz(product.id, activeQuizModule.id, quizAnswers);
+    if (res && !res.passed && res.requiresSectionReread) {
+      // Failed after the single allowed retry: redirect learner to start of failed section to re-read all lessons
+      const firstLectureInSection = activeQuizModule.lectures[0];
+      setActiveQuizModule(null);
+      setQuizSubmitted(false);
+      setQuizAnswers({});
+      if (firstLectureInSection) {
+        setActiveLectureId(firstLectureInSection.id);
+      }
+      return;
+    }
     setQuizSubmitted(true);
   };
 
@@ -1954,7 +1965,15 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       </div>
                     </div>
 
-                    <div className="divide-y divide-slate-100">
+                    {!modUnlocked ? (
+                      <div className="px-4 py-3 text-[11px] text-slate-500 bg-slate-50/70 flex items-center gap-2">
+                        <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>
+                          Complete and pass the previous section quiz ({CERTIFICATE_PASS_MARK}%+) to unlock this section.
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-slate-100">
                       {mod.lectures.map((lec) => {
                         const isActive = lec.id === activeLecture?.id;
                         const isDone = completedIds.includes(lec.id);
@@ -2097,7 +2116,8 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                           </button>
                         </div>
                       )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -2199,19 +2219,21 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                   Close
                 </button>
                 {quizSubmitted ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuizAnswers({});
-                      setQuizSubmitted(false);
-                      if (activeQuizModule) {
-                        setQuizOptionOrderByQuestion(buildShuffledOptionOrders(activeQuizModule));
-                      }
-                    }}
-                    className="px-5 py-2 text-xs font-bold bg-[#0a192f] text-[#f5c451] rounded-md cursor-pointer"
-                  >
-                    Retry Quiz
-                  </button>
+                  !(quizScoresByModule?.[activeQuizModule.id]?.passed) ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuizAnswers({});
+                        setQuizSubmitted(false);
+                        if (activeQuizModule) {
+                          setQuizOptionOrderByQuestion(buildShuffledOptionOrders(activeQuizModule));
+                        }
+                      }}
+                      className="px-5 py-2 text-xs font-bold bg-[#0a192f] text-[#f5c451] rounded-md cursor-pointer"
+                    >
+                      Retry Quiz (1 retry left)
+                    </button>
+                  ) : null
                 ) : (
                   <button
                     type="submit"
