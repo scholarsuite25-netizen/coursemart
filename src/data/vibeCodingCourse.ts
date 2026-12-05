@@ -82,48 +82,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-01-2",
           "prompt": "How does a web application differ from a standard static website in the DWC Demo Store architecture?",
           "options": [
-            "A web application only displays marketing text without storing any records without verifying server-side state, permissions, or edge-case inputs",
+            "A web application cannot be accessed from a desktop browser",
+            "A web application makes databases unnecessary because the browser persists all records on its own",
             "A web application performs interactive workflows and stores state such as orders",
-            "A web application replaces the need for a database or backend directly inside client-side browser code without automated verification",
-            "A web application cannot be accessed from a desktop browser"
+            "A web application only displays marketing text and never stores any customer, order, or session records"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 01 explains that a website presents content, whereas a web app performs workflows and stores state (such as customer orders and fulfilment records)."
         },
         {
           "id": "q-dwc-01-3",
           "prompt": "What safety rule must you follow when creating and checking your learning accounts across the core toolchain?",
           "options": [
+            "Use a dedicated learning email with MFA where supported, and never paste secrets or buy credits for a lab",
+            "Create multiple duplicate accounts to bypass free-tier quotas whenever any usage limit is reached at any point during your learning",
             "Paste API secrets into ChatGPT so it can configure accounts for you",
-            "Create multiple duplicate accounts to bypass free-tier quotas directly inside client-side browser code without automated verification",
-            "Activate paid billing credits on every service before testing locally rather than validating inputs and persisting verified records safely",
-            "Use a dedicated learning email with MFA where supported, and never paste secrets or buy credits for a lab"
+            "Activate paid billing credits on every service before testing anything locally"
           ],
-          "correctIndex": 3,
+          "correctIndex": 0,
           "explanation": "Module 01 instructs learners to use a dedicated learning email, enable MFA where supported, never paste secrets or buy credits for a lab, and never create duplicate accounts to evade quotas."
         },
         {
           "id": "q-dwc-01-4",
           "prompt": "When testing all three journeys in practice_store.html, what total should appear for a cart containing only the printed workbook?",
           "options": [
-            "₦6,000 (₦5,000 workbook + ₦1,000 shipping)",
-            "₦2,000 (no shipping applied)",
+            "₦8,000 (combined digital and physical fee)",
             "₦5,000 (shipping waived on single items)",
-            "₦8,000 (combined digital and physical fee)"
+            "₦2,000 (no shipping applied)",
+            "₦6,000 (₦5,000 workbook + ₦1,000 shipping)"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "In `practice_store.html`, the digital guide alone totals ₦2,000, the printed workbook alone totals ₦6,000 (including the ₦1,000 physical shipping fee), and both together total ₦8,000."
         },
         {
           "id": "q-dwc-01-5",
           "prompt": "Which statement accurately reflects the Module 01 Checkpoint on payment verification and responsible AI?",
           "options": [
-            "A visually polished checkout screen proves payment has been settled instead of following the documented security and verification checklist",
-            "AI-generated architecture summaries never need comparison against primary docs",
             "A pretty checkout UI is not proof of payment, and responsible AI requires human review, privacy, and attribution",
-            "Antigravity must be installed before creating a ChatGPT or GitHub account rather than validating inputs and persisting verified records safely"
+            "A visually polished and perfectly styled checkout screen is enough proof that a customer's payment has been completely settled in full",
+            "Antigravity must be installed before creating a ChatGPT or GitHub account in the first module",
+            "AI-generated architecture summaries never need comparison against primary docs"
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "explanation": "The Module 01 Checkpoint emphasises that a pretty checkout is not proof of payment, and responsible AI requires human review, privacy, and attribution."
         }
       ]
@@ -175,12 +175,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-02-2",
           "prompt": "Which set of components belongs in a well-structured implementation prompt?",
           "options": [
-            "Only a short one-sentence aesthetic wish such as 'Build a sleek shop' instead of following the documented security and verification checklist",
+            "Production API keys, customer email addresses, and live card numbers pasted straight into the prompt",
+            "Only a short one-sentence aesthetic wish such as 'Build a sleek shop' with no further detail",
             "Role, goal, context, inputs, constraints, output format, acceptance tests, and explicit exclusions",
-            "Production API keys, customer emails, and live card numbers without verifying server-side state, permissions, or edge-case inputs",
             "A request to immediately generate code before confirming any business rules"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 02 specifies structuring prompts with role, goal, context, inputs, constraints, output format, acceptance tests, and exclusions (no real payment, no secrets, no new paid dependency), while asking for a plan before code."
         },
         {
@@ -188,11 +188,11 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "According to the worked DWC Demo Store prompt, how must shipping and fulfilment behave for a mixed basket?",
           "options": [
             "Charge ₦2,000 shipping (₦1,000 per item) and deliver both items via email",
-            "Charge no shipping fee and combine physical and digital fulfilment into one step without verifying server-side state, permissions, or edge-case inputs",
             "Apply one ₦1,000 shipping fee for the physical basket and show separate fulfilment after one verified mixed payment",
-            "Require two separate payments before displaying any confirmation directly inside client-side browser code without automated verification"
+            "Require two completely separate payments, one for each individual item, before displaying any confirmation screen to the customer",
+            "Charge no shipping fee at all and combine physical and digital fulfilment into a single step"
           ],
-          "correctIndex": 2,
+          "correctIndex": 1,
           "explanation": "The worked example specifies one ₦1,000 shipping fee when any physical item is present and separate fulfilment steps after a single verified mixed payment."
         },
         {
@@ -200,9 +200,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "When an AI response looks plausible but omits a stated business rule, what is the recommended iteration strategy?",
           "options": [
             "Quote the omitted requirement and ask for a single scoped revision rather than rewriting everything broadly",
-            "Accept the invented rule so you do not have to re-prompt rather than validating inputs and persisting verified records safely",
             "Repeat the exact same vague prompt ten times until the output improves",
-            "Delete PRODUCT_SPEC.md and switch tools immediately directly inside client-side browser code without automated verification"
+            "Delete PRODUCT_SPEC.md and switch to a different tool immediately when a rule is missing",
+            "Accept the invented rule exactly as written so that you do not have to spend any time re-prompting the model for a correction"
           ],
           "correctIndex": 0,
           "explanation": "Module 02 teaches revising one requirement at a time: quote the omitted requirement, ask for a revised acceptance criterion, and avoid broad repeated rewrites."
@@ -212,11 +212,11 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Which four basket scenarios must be covered in your acceptance tests saved alongside PRODUCT_SPEC.md?",
           "options": [
             "VIP coupon, guest refund, tax-exempt, and wholesale bulk",
-            "Digital-only, physical-only, mixed, and empty cart",
             "Credit card, bank transfer, cash-on-delivery, and crypto",
+            "Digital-only, physical-only, mixed, and empty cart",
             "Desktop Chrome, iOS Safari, Android tablet, and smart TV"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 4 of the walkthrough explicitly requires writing acceptance tests for digital-only, physical-only, mixed, and empty cart journeys."
         }
       ]
@@ -268,9 +268,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-02b-2",
           "prompt": "What is the correct sequence of stages in the prompt engineering loop?",
           "options": [
-            "Generate → Deploy → Ignore → Repeat indefinitely rather than validating inputs and persisting verified records safely",
+            "Prompt, generate, delete the failing tests, accept the result, and ship without reviewing anything",
             "Define → Prompt → Generate → Inspect → Test → Diagnose → Refine → Retest → Accept or escalate",
-            "Prompt → Delete tests → Accept → Ship instead of following the documented security and verification checklist",
+            "Generate, deploy, ignore the failures, then repeat indefinitely without inspecting any output",
             "Write code manually → Skip inspection → Declare success"
           ],
           "correctIndex": 1,
@@ -280,36 +280,36 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-02b-3",
           "prompt": "In the labs/prompt_loop fixture, why do 2 of the 9 baseline Node tests fail before your fix?",
           "options": [
-            "The currency converter uses dollars instead of kobo",
-            "The Node.js test runner is incompatible with .mjs files instead of following the documented security and verification checklist",
             "checkout.mjs unconditionally sets const shipping = 100000;, charging ₦1,000 shipping even on digital-only orders",
-            "The test file forgot to import assert without verifying server-side state, permissions, or edge-case inputs"
+            "The test file forgot to import the assert module entirely, so every single assertion call in the suite throws an uncaught error",
+            "The currency converter uses dollars instead of kobo",
+            "The Node.js test runner is incompatible with .mjs fixture files and refuses to execute them"
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "explanation": "Walkthrough B documents a baseline of 7 passing and 2 failing tests (digital-only and client-price-ignored) because `const shipping = 100000;` unconditionally adds 100000 kobo (₦1,000)."
         },
         {
           "id": "q-dwc-02b-4",
           "prompt": "What is the reference scoped correction in checkout.mjs that makes all 9 tests in labs/prompt_loop pass?",
           "options": [
-            "const shipping = physical ? 100000 : 0;",
             "const shipping = 0;",
             "const shipping = items.length * 100000;",
-            "Removing the digital-only assertion from checkout.test.mjs"
+            "Removing the digital-only assertion from checkout.test.mjs",
+            "const shipping = physical ? 100000 : 0;"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Applying `const shipping = physical ? 100000 : 0;` charges 100000 kobo only when a physical item is present and preserves validation, currency, and API contracts, yielding 9/9 passing tests."
         },
         {
           "id": "q-dwc-02b-5",
           "prompt": "In Walkthrough A (practice_store.html), how should the simulator behave when the printed workbook is selected with a blank delivery address?",
           "options": [
+            "It blocks checkout until a fictional delivery address is entered",
             "It automatically converts the workbook to a digital PDF",
             "It charges ₦5,000 and waives shipping",
-            "It completes simulated payment and invents a placeholder address",
-            "It blocks checkout until a fictional delivery address is entered"
+            "It completes simulated payment and invents a placeholder address"
           ],
-          "correctIndex": 3,
+          "correctIndex": 0,
           "explanation": "Walkthrough A Step 3 verifies that clearing the fictional address for a physical product must block checkout; entering a fictional address allows the ₦6,000 simulated confirmation."
         }
       ]
@@ -361,10 +361,10 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-03-2",
           "prompt": "During early product discovery, how should you handle optional ideas such as AI recommendations, reviews, and vendor dashboards?",
           "options": [
-            "Include every possible feature in the initial MVP so nothing is left out later directly inside client-side browser code without automated verification",
+            "Skip writing detailed acceptance criteria for the must-have pages so that you can move through the entire discovery phase much faster",
             "Separate must-have core requirements from optional later ideas, deferring vendor dashboards until the SaaS lesson",
-            "Let ChatGPT invent extra features and keep all of them unreviewed",
-            "Skip writing acceptance criteria for must-have pages without verifying server-side state, permissions, or edge-case inputs"
+            "Include every possible feature in the initial MVP so nothing important is left out later",
+            "Let ChatGPT invent extra features and keep all of them unreviewed"
           ],
           "correctIndex": 1,
           "explanation": "Module 03 directs learners to separate must-have MVP features from optional ideas (deferring vendor dashboards until the SaaS module) and remove AI-invented scope creep."
@@ -373,24 +373,24 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-03-3",
           "prompt": "Beyond the happy-path pages and roles (guest, customer, admin), which UI/system states must be explicitly defined in the specification?",
           "options": [
-            "Only the catalogue and homepage hero banner directly inside client-side browser code without automated verification",
             "Loading, empty, error, and forbidden states, plus refund and support paths",
-            "Only dark-mode colours and font sizes rather than validating inputs and persisting verified records safely",
-            "Private server root passwords"
+            "Private server root passwords",
+            "Only the catalogue listing and the homepage hero banner need explicit states",
+            "Only the dark-mode colour palette and the base font sizes matter here"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 03 specifically requires specifying loading, empty, error, and forbidden states alongside refund and support paths."
         },
         {
           "id": "q-dwc-03-4",
           "prompt": "What columns belong in a requirements traceability matrix to verify specification coverage?",
           "options": [
-            "Font name, hex colour, shadow depth, and animation speed",
             "Competitor URL, copied HTML snippet, and ad budget",
-            "Requirement ID, screen, test, and result",
-            "Database password, API secret, and server IP"
+            "Database password, API secret, and server IP",
+            "Font name, hex colour, shadow depth, and animation speed",
+            "Requirement ID, screen, test, and result"
           ],
-          "correctIndex": 2,
+          "correctIndex": 3,
           "explanation": "The Module 03 Checkpoint defines the requirements traceability matrix as linking requirement ID, screen, test, and result."
         },
         {
@@ -398,9 +398,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "If ChatGPT cannot fetch a live reference URL directly, how should you provide the reference information?",
           "options": [
             "Abandon the specification process altogether",
-            "Ask ChatGPT to guess what the site looks like from memory rather than validating inputs and persisting verified records safely",
+            "Paste the competitor's entire minified JavaScript bundle straight into the prompt as the one and only reference",
             "Supply your own written notes and permitted screenshots, stating clearly what they represent",
-            "Paste the competitor's minified JavaScript bundle instead of following the documented security and verification checklist"
+            "Ask ChatGPT to guess what the reference site looks like purely from memory"
           ],
           "correctIndex": 2,
           "explanation": "Step 3 states that if the model cannot access a URL, you should supply your own written observations and permitted screenshots and state what they represent."
@@ -454,48 +454,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-04-2",
           "prompt": "When reviewing the five core screens in Google Stitch, what key behaviour must the Checkout screen show?",
           "options": [
-            "Live credit-card processing with real bank keys without verifying server-side state, permissions, or edge-case inputs",
             "Conditional delivery address fields and shipping shown only when a physical product is in the basket",
+            "Complete live credit-card processing with real bank API keys wired directly into the clickable Stitch design prototype",
             "An editable admin price field for customers",
-            "Automatic skip of confirmation after clicking Add to Cart instead of following the documented security and verification checklist"
+            "Automatic skip of the confirmation step after the customer clicks Add to Cart"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 04 requires conditional address and shipping on the Checkout screen (displaying address fields only when a physical product is present in the basket)."
         },
         {
           "id": "q-dwc-04-3",
           "prompt": "Which accessibility and responsiveness checks should guide your single-change revisions in Google Stitch?",
           "options": [
+            "Removing all focus outlines so buttons look cleaner",
             "Keyboard focus visibility, form labels, colour contrast, narrow mobile layout, responsive desktop, and empty/error states",
-            "Only whether the desktop hero image looks artistic without verifying server-side state, permissions, or edge-case inputs",
-            "Using low-contrast light grey text on white backgrounds without labels directly inside client-side browser code without automated verification",
-            "Removing all focus outlines so buttons look cleaner"
+            "Using low-contrast light grey text on white backgrounds with no form labels, no focus states, and no accessible error messages anywhere at all",
+            "Only whether the desktop hero image looks artistic on a large external monitor"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 04 explicitly lists keyboard focus, labels, contrast, small screen layout, responsive desktop, and empty/error states as revision criteria."
         },
         {
           "id": "q-dwc-04-4",
           "prompt": "What is the best way to request an improvement in Stitch if the checkout screen shows address inputs for digital-only carts?",
           "options": [
+            "Ignore the flaw entirely because AI Studio will guess what you meant later",
+            "Hardcode a fake Lagos address into every digital order you create so that all of the empty address fields appear permanently filled in",
             "Ask Stitch to redesign the entire 7-screen application from scratch",
-            "Request one precise scoped change: display address fields only when a physical item exists, preserving all other screens",
-            "Hardcode a fake Lagos address into every digital order directly inside client-side browser code without automated verification",
-            "Ignore the flaw because AI Studio will guess what you meant rather than validating inputs and persisting verified records safely"
+            "Request one precise scoped change: display address fields only when a physical item exists, preserving all other screens"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Step 3 demonstrates requesting one change at a time while explicitly preserving all other approved screens."
         },
         {
           "id": "q-dwc-04-5",
           "prompt": "What should you do if a direct Stitch-to-AI Studio handoff control is unavailable in your account?",
           "options": [
-            "Discard the Stitch designs and start coding without a UI plan instead of following the documented security and verification checklist",
-            "Retain the approved design screenshots and manually transfer them alongside the written PRODUCT_SPEC.md",
             "Purchase an unapproved third-party design exporter",
-            "Copy HTML from an external commercial store rather than validating inputs and persisting verified records safely"
+            "Copy the HTML and CSS straight from an external commercial store and present it entirely as your own original design work",
+            "Discard the Stitch designs and start coding with no UI plan at all",
+            "Retain the approved design screenshots and manually transfer them alongside the written PRODUCT_SPEC.md"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 04 states that if Stitch's export or direct handoff is unavailable, retain the approved design evidence/screenshots and transfer them manually with the written specification."
         }
       ]
@@ -547,48 +547,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-05-2",
           "prompt": "When opening Google AI Studio Build mode for the first time on the DWC Demo Store, what should you ask for first?",
           "options": [
-            "Immediate connection to a billed Google Cloud project and live Paystack keys instead of following the documented security and verification checklist",
-            "A phased plan, file structure, and sample data starting with catalogue, cart, and simulated confirmation",
-            "A complete multi-tenant SaaS billing engine in one prompt without verifying server-side state, permissions, or edge-case inputs",
-            "Automatic deployment to a custom production domain"
+            "A fully complete multi-tenant SaaS billing engine with invoices, dunning, and tax handling requested and finished in one single prompt",
+            "Immediate connection to a billed Google Cloud project and live Paystack keys",
+            "Automatic deployment to a custom production domain",
+            "A phased plan, file structure, and sample data starting with catalogue, cart, and simulated confirmation"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 05 instructs learners not to connect a billed cloud project and to request a plan, file structure, and sample data first, implementing catalogue, cart, and simulated confirmation before external services."
         },
         {
           "id": "q-dwc-05-3",
           "prompt": "Which workspace artefacts should you inspect in AI Studio before adding dependencies or choosing hosting?",
           "options": [
-            "Only the live visual preview thumbnail",
             "package.json, framework, start/build scripts, client/server entry points, and build logs",
-            "Only CSS colour variables without verifying server-side state, permissions, or edge-case inputs",
-            "Your personal Gmail inbox directly inside client-side browser code without automated verification"
+            "Your personal Gmail inbox for any configuration notes or setup details you may have emailed yourself",
+            "Only the live visual preview thumbnail",
+            "Only the CSS colour variables defined in the global stylesheet file"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 05 requires inspecting generated files—specifically `package.json`, framework, start/build scripts, client/server entry points, and console/build logs."
         },
         {
           "id": "q-dwc-05-4",
           "prompt": "How should you request code modifications in AI Studio Build mode once a working baseline exists?",
           "options": [
-            "Ask for a full rewrite of the repository whenever a button shifts rather than validating inputs and persisting verified records safely",
-            "Save a checkpoint/export first, then ask for a small scoped change with affected files, rationale, and acceptance tests",
+            "Request a complete full rewrite of the entire repository codebase whenever a single button shifts its position by even a single pixel on the screen",
             "Delete tests that fail after an edit",
-            "Skip mobile preview checks to move faster directly inside client-side browser code without automated verification"
+            "Skip mobile preview checks entirely to move through the lesson faster",
+            "Save a checkpoint/export first, then ask for a small scoped change with affected files, rationale, and acceptance tests"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 05 teaches preserving a checkpoint before major edits, requesting small scoped changes with affected files and acceptance tests, and re-testing desktop and mobile layouts."
         },
         {
           "id": "q-dwc-05-5",
           "prompt": "What should you do if the AI Studio preview build fails with an error?",
           "options": [
+            "Paste your API keys into the prompt so the agent can force a rebuild with them",
             "Copy the actual redacted build error without secrets, ask for diagnosis and the smallest patch, then rerun",
-            "Paste your API keys into the prompt to force a rebuild rather than validating inputs and persisting verified records safely",
-            "Assume the preview failure will disappear on Vercel instead of following the documented security and verification checklist",
+            "Assume the preview failure will simply disappear by itself once the code eventually reaches the Vercel production build",
             "Ignore the error and mark the checkpoint PASS"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Step 5 specifies copying the actual build error (without secrets), requesting a root-cause diagnosis and smallest patch, and rerunning verification."
         }
       ]
@@ -640,22 +640,22 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-06-2",
           "prompt": "Which set correctly matches the five core project Markdown files to their roles?",
           "options": [
-            "README (secrets), PRODUCT_SPEC (CSS), AGENTS (invoices), TEST_PLAN (marketing), CHANGELOG (passwords)",
             "README (setup), PRODUCT_SPEC (business rules), AGENTS (coding constraints), TEST_PLAN (acceptance tests), CHANGELOG (revisions)",
-            "README (database dump), PRODUCT_SPEC (API keys), AGENTS (billing), TEST_PLAN (DNS), CHANGELOG (images) instead of following the documented security and verification checklist",
-            "Only README.md is needed; the other four files are deprecated without verifying server-side state, permissions, or edge-case inputs"
+            "Only README.md is needed for the project; the other four files are deprecated and can be deleted",
+            "README (secrets), PRODUCT_SPEC (CSS), AGENTS (invoices), TEST_PLAN (marketing), CHANGELOG (passwords)",
+            "README (database dump), PRODUCT_SPEC (API keys), AGENTS (billing rules), TEST_PLAN (DNS records), CHANGELOG (stock images and marketing copy)"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 06 defines the five core instruction files: `README.md` (setup), `PRODUCT_SPEC.md` (business rules), `AGENTS.md` (coding constraints), `TEST_PLAN.md` (acceptance tests), and `CHANGELOG.md` (revisions)."
         },
         {
           "id": "q-dwc-06-3",
           "prompt": "How should you choose between available AI models in AI Studio?",
           "options": [
-            "Always force the most expensive highest-reasoning model for every typo fix directly inside client-side browser code without automated verification",
-            "Review capability, latency, and quota—using a smaller suitable model for routine tasks and stronger reasoning only where needed",
             "Switch models randomly mid-task without rerunning baseline tests",
-            "Ignore quota limits because learning tiers are unlimited without verifying server-side state, permissions, or edge-case inputs"
+            "Review capability, latency, and quota—using a smaller suitable model for routine tasks and stronger reasoning only where needed",
+            "Ignore quota limits completely because learning tiers are unlimited for every account",
+            "Always force the most expensive highest-reasoning model available for every single tiny typo fix you ever make, without any exception whatsoever"
           ],
           "correctIndex": 1,
           "explanation": "Module 06 advises matching model capability, latency, and quota to task complexity, and repeating baseline tests whenever the model changes."
@@ -664,12 +664,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-06-4",
           "prompt": "What should you assume about model controls such as temperature or thinking settings inside AI Studio Build mode?",
           "options": [
-            "Every Build workspace exposes identical fixed temperature sliders directly inside client-side browser code without automated verification",
-            "Controls vary between Build mode and Gemini API sessions; inspect what is exposed and use explicit prompt constraints if unavailable",
-            "Temperature is a security setting that encrypts database keys rather than validating inputs and persisting verified records safely",
-            "Higher temperature guarantees deterministic unit tests"
+            "Every single Build workspace exposes the exact same identical fixed temperature and thinking sliders in the exact same sidebar position every single time",
+            "Higher temperature guarantees deterministic unit tests",
+            "Temperature is a security setting that encrypts the database keys at rest",
+            "Controls vary between Build mode and Gemini API sessions; inspect what is exposed and use explicit prompt constraints if unavailable"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 06 warns not to assume temperature, thinking, or API model settings are exposed identically in Build mode; inspect actual controls and log limitations or use explicit prompt constraints."
         },
         {
@@ -677,9 +677,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Before allowing the AI to edit project files, what verification step should you perform after referencing AGENTS.md and PRODUCT_SPEC.md?",
           "options": [
             "Ask the agent to summarise the constraints from the files and check its summary against the source for omissions",
-            "Store your Supabase service key inside AGENTS.md so the model remembers it",
-            "Disable all unit tests since Markdown files enforce correctness automatically rather than validating inputs and persisting verified records safely",
-            "Grant the agent permission to push directly to production instead of following the documented security and verification checklist"
+            "Grant the agent full permission to push every single change directly to the production branch without any human review or approval step whatsoever",
+            "Disable all unit tests because Markdown files enforce correctness automatically",
+            "Store your Supabase service key inside AGENTS.md so the model remembers it"
           ],
           "correctIndex": 0,
           "explanation": "Step 4 instructs asking the agent to summarise rules from the instruction files before editing, checking against the source, and never placing API keys or client secrets in Markdown files."
@@ -733,48 +733,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-07-2",
           "prompt": "Why should monetary amounts be calculated on the server using integer kobo units rather than trusting browser totals?",
           "options": [
-            "Client-supplied totals can be tampered with and floating-point naira math risks rounding errors; the server must recompute totals from trusted product data",
-            "Browsers cannot display numbers without converting them to strings first without verifying server-side state, permissions, or edge-case inputs",
+            "Browsers cannot display numbers without converting them into formatted strings first",
             "Kobo integers bypass the need for quantity validation",
-            "Server calculations make CSS layouts load faster instead of following the documented security and verification checklist"
+            "Client-supplied totals can be tampered with and floating-point naira math risks rounding errors; the server must recompute totals from trusted product data",
+            "Server-side calculations make CSS layouts load noticeably faster on mobile devices"
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "explanation": "Module 07 specifies computing integer amounts in kobo on the server, validating product IDs/quantities, and treating client calculations strictly as previews."
         },
         {
           "id": "q-dwc-07-3",
           "prompt": "If a customer orders 2 copies of the digital prompt guide (₦2,000 each) and 0 physical items, what are the shipping fee and order total?",
           "options": [
-            "Shipping ₦1,000; Total ₦5,000 without verifying server-side state, permissions, or edge-case inputs",
             "Shipping ₦0; Total ₦4,000 (with no delivery address required)",
-            "Shipping ₦2,000; Total ₦6,000 directly inside client-side browser code without automated verification",
+            "Shipping ₦1,000; Total ₦5,000, with a delivery address required even for digital-only orders",
+            "Shipping ₦2,000; Total ₦6,000 charged per digital copy",
             "Shipping ₦1,000; Total ₦4,000"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Shipping applies only when at least one physical item is present; two digital guides total ₦4,000 with ₦0 shipping and no address required."
         },
         {
           "id": "q-dwc-07-4",
           "prompt": "Which edge-case and error states must the checkout implementation explicitly validate and reject?",
           "options": [
-            "Only network timeouts after payment succeeds",
+            "Only invalid email domains entered on digital-only products",
+            "None at all, because the simulated learning checkout should accept every single submission without complaint or rejection",
             "Empty cart, invalid quantity, and missing delivery address when physical goods are in the basket",
-            "Only invalid email domains on digital products directly inside client-side browser code without automated verification",
-            "None, because the simulated checkout should accept every submission rather than validating inputs and persisting verified records safely"
+            "Only network timeouts after payment succeeds"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 07 requires handling empty cart, invalid quantity, missing address for physical goods, loading, and failure states."
         },
         {
           "id": "q-dwc-07-5",
           "prompt": "If a newly applied patch fixes the digital cart but breaks the mixed-cart total, what should you do next?",
           "options": [
-            "Leave the regression and ship only the digital flow instead of following the documented security and verification checklist",
             "Revert the scoped change and supply the failing mixed-cart test case to the agent",
             "Rewrite the entire application from Module 01",
-            "Change the product prices to make the wrong total match rather than validating inputs and persisting verified records safely"
+            "Leave the regression in place and ship only the digital checkout flow",
+            "Change the product prices in the catalogue so the wrong total happens to match the expected one"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Step 5 states that if a correction breaks a previously working journey, revert the scoped change and give the failing test to the agent."
         }
       ]
@@ -826,48 +826,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-08-2",
           "prompt": "Before pushing your first commit to a private GitHub repository, which files must be excluded via .gitignore and which template file should be kept?",
           "options": [
+            "Exclude all TypeScript source files from Git",
             "Exclude .env, credentials, node_modules, and private data; keep .env.example with placeholders only",
-            "Commit .env and node_modules so Vercel builds faster; exclude package.json instead of following the documented security and verification checklist",
-            "Commit real API keys in .env.example so collaborators can test immediately without verifying server-side state, permissions, or edge-case inputs",
-            "Exclude all TypeScript source files from Git"
+            "Commit real API keys inside .env.example so collaborators can test immediately",
+            "Commit .env and the entire node_modules folder so Vercel builds faster, and exclude package.json and the lockfile instead"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 08 requires excluding `.env`, credentials, `node_modules`, and private data while committing `.env.example` with placeholder values only."
         },
         {
           "id": "q-dwc-08-3",
           "prompt": "Why should you record the baseline commit SHA and use feature branches before merging?",
           "options": [
-            "GitHub deletes repositories without a recorded SHA",
             "Recording the commit SHA provides an exact rollback reference and feature-branch review catches accidental secrets or broken scripts before merging",
-            "Feature branches automatically deploy live Paystack payments without verifying server-side state, permissions, or edge-case inputs",
-            "Commit SHAs replace the need for package-lock.json directly inside client-side browser code without automated verification"
+            "Feature branches automatically deploy live Paystack payments when a PR is opened",
+            "GitHub deletes repositories without a recorded SHA",
+            "Commit SHAs replace the need for keeping a package-lock.json file in the repository"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 08 emphasises reviewing `package.json`/scripts, using feature branches before merge, and recording the commit SHA as a rollback reference."
         },
         {
           "id": "q-dwc-08-4",
           "prompt": "What mistake should you avoid when importing a standalone Node server project into Vercel?",
           "options": [
-            "Checking the build logs and deployment ID rather than validating inputs and persisting verified records safely",
-            "Blindly deploying a standalone Node server as a static site without verifying the detected framework and build command",
+            "Checking the build logs and the deployment ID carefully after every single successful Vercel project import completes without any errors at all",
             "Using a private GitHub repository",
-            "Testing deep links on the preview URL directly inside client-side browser code without automated verification"
+            "Blindly deploying a standalone Node server as a static site without verifying the detected framework and build command",
+            "Testing the deep links on the preview URL before approving the deployment"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 3 warns against blindly deploying a standalone Node server as a static site; verify detected framework, root directory, build command, and runtime compatibility first."
         },
         {
           "id": "q-dwc-08-5",
           "prompt": "After an approved learning preview deploys on Vercel, what must you verify on the live preview URL?",
           "options": [
-            "Only the homepage title tag rather than validating inputs and persisting verified records safely",
             "Mobile screens, page refresh and deep links, and empty/digital/physical/mixed cart flows with simulated checkout",
-            "Live credit-card settlement using a real bank card instead of following the documented security and verification checklist",
-            "Disabling HTTPS so pages load faster"
+            "Disabling HTTPS so pages load faster",
+            "Live credit-card settlement using your own real bank card directly on the deployed preview site to confirm real payments work end to end",
+            "Only the homepage title tag and the favicon on the preview URL"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 08 requires verifying mobile layouts, refresh/deep links, and all four cart journeys while keeping checkout strictly simulated."
         }
       ]
@@ -919,48 +919,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-09-2",
           "prompt": "Which four core tables and column design rules are specified in Module 09 for the store database?",
           "options": [
-            "users_plain, passwords, cards, and logs using floating-point currency",
             "products, orders, order_items, and fulfilments with primary/foreign keys, CHECK constraints, timestamps, and integer minor-unit amounts",
-            "Only a single JSON text blob table without foreign keys instead of following the documented security and verification checklist",
-            "cart_items and analytics_clicks with nullable unvalidated prices without verifying server-side state, permissions, or edge-case inputs"
+            "cart_items and analytics_clicks with nullable, unvalidated price columns",
+            "users_plain, passwords, cards, and logs using floating-point currency",
+            "Only a single JSON text blob table with no foreign keys between entities"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 09 models `products`, `orders`, `order_items`, and `fulfilments` with primary keys, foreign keys, `CHECK` constraints, timestamps, and integer minor-unit amounts."
         },
         {
           "id": "q-dwc-09-3",
           "prompt": "Under Module 09's Supabase RLS policy matrix, who may read inactive products and who may update payment statuses?",
           "options": [
-            "Anonymous visitors may read all inactive products and update order status directly from the browser directly inside client-side browser code without automated verification",
+            "Anonymous visitors may read all inactive products and update order status straight from the browser",
+            "Publishable keys bypass RLS entirely so anyone can write orders from the client",
             "Public users read active products only; customers read their own orders/items; writes and payment state changes go through an authenticated trusted backend",
-            "Any signed-in customer may read every other customer's orders",
-            "Publishable keys bypass RLS so anyone can write orders without verifying server-side state, permissions, or edge-case inputs"
+            "Any signed-in customer may read every other customer's orders"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 09 specifies public read on active products only, owner-scoped reads on orders/items, and trusted backend writes (publishable keys do not bypass RLS)."
         },
         {
           "id": "q-dwc-09-4",
           "prompt": "Why must you test RLS policies using two separate customer sessions and an unauthenticated request rather than the Supabase SQL Editor?",
           "options": [
+            "Unauthenticated requests always return every table row",
             "The SQL Editor runs with elevated owner privileges that bypass RLS and would hide policy gaps",
-            "The SQL Editor cannot run SELECT statements directly inside client-side browser code without automated verification",
-            "Customer sessions automatically delete inactive products rather than validating inputs and persisting verified records safely",
-            "Unauthenticated requests always return every table row"
+            "The SQL Editor cannot run SELECT statements against customer-owned tables",
+            "Customer sessions automatically delete inactive products from the public catalogue during every query they run"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Step 4 explicitly warns to test with two customer sessions and an unauthenticated request—not the SQL editor owner account—to verify active-only public reads and cross-user denial."
         },
         {
           "id": "q-dwc-09-5",
           "prompt": "If an authenticated query returns zero rows unexpectedly while testing RLS, what should you NEVER do?",
           "options": [
-            "Inspect the RLS policy expression, authenticated session, and row ownership column",
             "Disable RLS just to make the preview appear to work",
             "Verify synthetic test records exist in the table",
+            "Inspect the RLS policy expression, authenticated session, and row ownership column",
             "Record the blocker if cloud access is unavailable"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Step 5 states: \"Never disable RLS merely to make a preview work.\" Always diagnose the policy, session, and ownership match."
         }
       ]
@@ -1012,48 +1012,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-10-2",
           "prompt": "How should administrator privileges be assigned and checked in a secure web application?",
           "options": [
+            "Hide the Admin menu button with CSS styling while carelessly leaving the underlying admin API endpoint completely open to every single user of the site",
             "Read an editable role='admin' field submitted in the browser profile form or request body",
-            "Hide the Admin menu button in CSS while leaving the API endpoint open rather than validating inputs and persisting verified records safely",
-            "Assign admin privileges only via a trusted server/database mechanism and verify the user ID and role from the server session",
-            "Store admin=true in a plain query string parameter instead of following the documented security and verification checklist"
+            "Store admin=true in a plain query string parameter appended to the URL",
+            "Assign admin privileges only via a trusted server/database mechanism and verify the user ID and role from the server session"
           ],
-          "correctIndex": 2,
+          "correctIndex": 3,
           "explanation": "Module 10 requires assigning admin privileges strictly via a trusted server/database mechanism, validating the session on protected routes, and never trusting browser-supplied roles or hidden buttons."
         },
         {
           "id": "q-dwc-10-3",
           "prompt": "When configuring Supabase Auth redirect/callback URLs for preview and staging environments, what practice is required?",
           "options": [
-            "Set exact allowed redirect URLs and site URLs rather than broad production wildcards",
-            "Allow any external domain via '*' wildcard so redirects never fail without verifying server-side state, permissions, or edge-case inputs",
             "Disable email verification permanently in production if test emails go to spam",
-            "Hash and store raw user passwords in a custom unencrypted table yourself instead of following the documented security and verification checklist"
+            "Hash and store raw user passwords in a custom unencrypted table you manage yourself",
+            "Set exact allowed redirect URLs and site URLs rather than broad production wildcards",
+            "Allow any external domain through a broad wildcard rule so redirects never fail for any of your users"
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "explanation": "Step 1 and Step 5 specify configuring exact permitted redirect URLs (no broad production wildcards), relying on the auth provider rather than storing passwords yourself, and never disabling email verification for production."
         },
         {
           "id": "q-dwc-10-4",
           "prompt": "Which set of negative tests proves your authentication and authorisation boundaries work?",
           "options": [
-            "Customer A successfully logs into Customer A's own dashboard without verifying server-side state, permissions, or edge-case inputs",
             "Customer A attempts to read Customer B's order ID (denied), direct admin API call as customer (denied), logged-out/expired session (denied), and invalid redirect URL (denied)",
-            "Measuring page load time on the public catalogue directly inside client-side browser code without automated verification",
-            "Checking that the logo displays on mobile"
+            "Checking that the logo displays on mobile",
+            "Measuring the page load time of the public catalogue on a slow connection",
+            "Customer A successfully logs into Customer A's own dashboard with the right password"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 10 lists four explicit negative tests using synthetic identities: cross-user order access, direct admin API call, logged-out/expired sessions, and invalid redirect URLs."
         },
         {
           "id": "q-dwc-10-5",
           "prompt": "If a project uses Firebase Authentication and Firestore/Storage instead of Supabase, how is data access enforced?",
           "options": [
+            "All Firestore documents must be publicly readable so any visitor can browse them",
             "Supabase RLS policies automatically protect Firebase Firestore collections",
-            "Use Firebase Security Rules for Firestore/Storage alongside server session checks, rather than assuming Supabase RLS applies",
-            "Firebase has no security rules so client buttons must enforce access directly inside client-side browser code without automated verification",
-            "All Firestore documents must be publicly readable rather than validating inputs and persisting verified records safely"
+            "Firebase provides no security rules at all, so the client-side buttons and hidden interface elements must enforce every single access decision entirely by themselves",
+            "Use Firebase Security Rules for Firestore/Storage alongside server session checks, rather than assuming Supabase RLS applies"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Step 4 clarifies that when using Firebase, you must configure Firestore/Storage Security Rules rather than assuming Supabase RLS applies."
         }
       ]
@@ -1105,48 +1105,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-11-2",
           "prompt": "Why must you never store private API keys in NEXT_PUBLIC_ or VITE_ environment variables?",
           "options": [
-            "Those prefixes cause Node.js to crash on startup instead of following the documented security and verification checklist",
+            "They can only ever store boolean values, never strings or numbers",
+            "Those prefixes cause the Node.js runtime to crash immediately on startup as soon as the server process begins to load any module",
             "Variables prefixed with NEXT_PUBLIC_ or VITE_ are bundled into browser JavaScript and visible to any user",
-            "Vercel ignores variables starting with NEXT_PUBLIC_",
-            "They can only store boolean values rather than validating inputs and persisting verified records safely"
+            "Vercel ignores variables starting with NEXT_PUBLIC_"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 2 explains that Next.js `NEXT_PUBLIC_` and Vite `VITE_` variables are bundled into browser code and exposed publicly."
         },
         {
           "id": "q-dwc-11-3",
           "prompt": "In the server proxy pattern described in Module 11, how does the browser safely trigger a payment or external API call?",
           "options": [
-            "The browser reads PAYSTACK_SECRET_KEY from localStorage and calls Paystack directly instead of following the documented security and verification checklist",
+            "The user pastes the secret key into a checkout form field",
+            "The server returns PAYSTACK_SECRET_KEY in a JSON response header so the browser caches it",
             "The browser calls an app server route (e.g. /api/order); the server reads PAYSTACK_SECRET_KEY, validates input, calls the provider, and returns only required data",
-            "The server returns PAYSTACK_SECRET_KEY in a JSON header so the browser caches it without verifying server-side state, permissions, or edge-case inputs",
-            "The user pastes the secret key into a checkout form field"
+            "The browser reads PAYSTACK_SECRET_KEY from localStorage and calls Paystack's API directly"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 11's server proxy example routes `/api/order` through the backend, keeping secrets on the server and returning only safe required fields to the browser."
         },
         {
           "id": "q-dwc-11-4",
           "prompt": "If a secret key is accidentally committed to a Git repository, why is merely deleting the file in a new commit insufficient?",
           "options": [
-            "Git keeps the exposed key in commit history, so you must revoke/rotate the key immediately, update host settings, inspect logs/bundles, and purge history where appropriate",
+            "Only local clones retain deleted files after the commit is pushed",
+            "Deleting the file automatically revokes the key at the provider's side",
             "GitHub permanently locks the repository until you rename the branch",
-            "Deleting the file automatically revokes the key at the provider without verifying server-side state, permissions, or edge-case inputs",
-            "Only local clones retain deleted files directly inside client-side browser code without automated verification"
+            "Git keeps the exposed key in commit history, so you must revoke/rotate the key immediately, update host settings, inspect logs/bundles, and purge history where appropriate"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Module 11 explicitly warns that deleting a committed file does not remove the exposure from repo history; immediate revocation/rotation and history/log checks are mandatory."
         },
         {
           "id": "q-dwc-11-5",
           "prompt": "How can you verify after building that no server secret leaked into client-side assets?",
           "options": [
-            "Check that .env.example exists and assume the build is clean rather than validating inputs and persisting verified records safely",
             "Place a fake/synthetic secret marker in server env during rehearsal and scan the build output bundle and browser DevTools network responses to confirm it never appears",
-            "Print process.env to console.log on every page load",
-            "Rename the secret variable to PUBLIC_KEY directly inside client-side browser code without automated verification"
+            "Check that .env.example exists in the repository and assume the build is clean",
+            "Rename the secret variable to PUBLIC_KEY so the bundler treats it as safe",
+            "Print process.env to console.log on every page load"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "The Checkpoint and Practical Assignment specify scanning the output bundle for a synthetic/fake secret marker and checking DevTools network responses without exposing actual credentials."
         }
       ]
@@ -1198,48 +1198,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-12-2",
           "prompt": "How should fulfilment be modelled when a customer pays for a mixed order containing both the digital prompt guide and the printed workbook?",
           "options": [
-            "Combine both items into a single shipment task that waits until physical delivery completes before unlocking the PDF rather than validating inputs and persisting verified records safely",
+            "Only record the physical shipment because the digital item carries no shipping fee",
+            "Require the customer to place two separate orders",
             "Create two distinct fulfilment tasks from the single paid order: verified digital entitlement and physical shipment tracking",
-            "Only record physical shipment because the digital item has no shipping fee instead of following the documented security and verification checklist",
-            "Require the customer to place two separate orders"
+            "Combine both items into a single shipment task that waits for physical delivery to complete before unlocking the downloaded PDF for the customer"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 12 states that mixed orders contain both goods, so one paid order creates two distinct fulfilment tasks (shipment status for physical, verified entitlement for digital)."
         },
         {
           "id": "q-dwc-12-3",
           "prompt": "How should storage buckets be structured for public storefront thumbnails versus paid downloadable products?",
           "options": [
+            "Disable authentication on the storage bucket so the signed URLs come out shorter",
             "Store everything in a single public bucket with obscure filenames",
-            "Use a public bucket for approved product preview images and a separate private bucket with file-type and size limits for paid downloadable files",
-            "Store paid PDFs inside the public/ folder of the Git repository instead of following the documented security and verification checklist",
-            "Disable authentication on the storage bucket so signed URLs are shorter without verifying server-side state, permissions, or edge-case inputs"
+            "Store paid PDFs inside the public folder of the Git repository for easy access",
+            "Use a public bucket for approved product preview images and a separate private bucket with file-type and size limits for paid downloadable files"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 12 mandates separating public preview images from a private bucket for paid files, enforcing file-type/size limits and prohibiting public bucket URLs for paid goods."
         },
         {
           "id": "q-dwc-12-4",
           "prompt": "What security risk exists with short-lived signed download URLs, and what operational rule applies to logging them?",
           "options": [
-            "Signed URLs can be shared by anyone who obtains them until expiry, so never log signed URLs and consider short expiry or one-time controlled delivery",
-            "Signed URLs expire permanently after 1 millisecond so they cannot be used directly inside client-side browser code without automated verification",
             "Signed URLs automatically verify user identity inside the browser without expiry",
-            "Signed URLs should be printed in public analytics logs for debugging without verifying server-side state, permissions, or edge-case inputs"
+            "Signed URLs should be printed in public analytics logs to make debugging easier",
+            "Signed URLs expire permanently after one millisecond, so they can never be reused",
+            "Signed URLs can be shared by anyone who obtains them until expiry, so never log signed URLs and consider short expiry or one-time controlled delivery"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Module 12 notes that a signed URL can be shared until expiry (so consider one-time controlled delivery if needed) and warns never to log signed URLs."
         },
         {
           "id": "q-dwc-12-5",
           "prompt": "Which four download access scenarios must be tested to verify your private fulfilment endpoint?",
           "options": [
-            "Chrome, Firefox, Safari, and Edge directly inside client-side browser code without automated verification",
+            "Chrome, Firefox, Safari, and Edge browser compatibility checks",
+            "PDF, DOCX, PNG, and MP4",
             "Anonymous request (denied), wrong-owner user (denied), unpaid order (denied), and valid paid owner (allowed, plus expiry check)",
-            "Slow 3G, 4G, 5G, and Wi-Fi rather than validating inputs and persisting verified records safely",
-            "PDF, DOCX, PNG, and MP4"
+            "Slow 3G, 4G, 5G, and Wi-Fi network condition simulations"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 12 requires testing anonymous, wrong user, unpaid order, valid paid owner, and expired-link scenarios."
         }
       ]
@@ -1293,8 +1293,8 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "options": [
             "Terms of service, attribution requirements, authentication, free quota, and commercial restrictions—since public access is not necessarily free commercial use",
             "Only whether the API returns JSON instead of XML",
-            "Whether you can rotate through ten personal accounts to bypass limits rather than validating inputs and persisting verified records safely",
-            "Only the homepage colour scheme of the API provider instead of following the documented security and verification checklist"
+            "Whether you can rotate through ten personal accounts to bypass the free-tier limits",
+            "Only the homepage colour scheme chosen by the API provider"
           ],
           "correctIndex": 0,
           "explanation": "Module 13 stresses reading terms, attribution, auth, quotas, and commercial restrictions because public availability does not grant free commercial rights."
@@ -1303,36 +1303,36 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-13-3",
           "prompt": "Which protections belong in a server-side external API adapter?",
           "options": [
-            "Unbounded timeouts and accepting arbitrary user-supplied URLs without verifying server-side state, permissions, or edge-case inputs",
-            "Allowlisted host destinations, request timeouts, response size limits, and input/output schema validation",
+            "Retrying non-idempotent write requests endlessly without any retry limit",
             "Exposing raw provider stack traces and API keys directly in browser responses",
-            "Retrying non-idempotent writes endlessly without limits instead of following the documented security and verification checklist"
+            "Allowlisted host destinations, request timeouts, response size limits, and input/output schema validation",
+            "Unbounded timeouts, no response size limits, and accepting arbitrary user-supplied URLs for every single outgoing request"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 13 requires allowlisted destinations, timeouts, response size limits, schema validation, and hiding raw secrets/sensitive payloads from the client."
         },
         {
           "id": "q-dwc-13-4",
           "prompt": "Beyond Retry-After and bounded backoff with jitter, which practices help keep API usage within free-tier limits?",
           "options": [
-            "Polling the API every second on page load without verifying server-side state, permissions, or edge-case inputs",
             "Caching permitted responses, debouncing repeated searches, limiting concurrent requests, and stopping when budget is exhausted",
-            "Sending the entire codebase in every LLM prompt directly inside client-side browser code without automated verification",
+            "Polling the API on every page load to keep results as fresh as possible",
+            "Sending your entire codebase and all of its commit history in every single LLM prompt so that absolutely none of the context is ever lost",
             "Disabling timeouts so slow requests never fail"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 13 recommends caching permitted responses, debouncing searches, limiting concurrency, batching tasks, and stopping with a friendly fallback when budget is exhausted."
         },
         {
           "id": "q-dwc-13-5",
           "prompt": "Which set of HTTP/network outcomes should you simulate locally with JSON fixtures (e.g. labs/api_payment_fixtures.json) before making live API calls?",
           "options": [
-            "Only 200 OK",
             "200, 400, 429, 500, and timeout responses",
-            "Only 404 Not Found directly inside client-side browser code without automated verification",
-            "Only 301 Redirect rather than validating inputs and persisting verified records safely"
+            "Only the 301 Redirect response",
+            "Only the 404 Not Found response, and no other outcome",
+            "Only 200 OK"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 13 requires simulating 200, 400, 429, 500, and timeout responses with fixtures to verify friendly fallbacks without burning external quotas."
         }
       ]
@@ -1384,24 +1384,24 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-14-2",
           "prompt": "Which DNS mechanisms establish sender trust for a dedicated Resend sending subdomain, and how should they be applied?",
           "options": [
-            "SPF, DKIM, and planned DMARC alignment, adding the exact verification records on a sending subdomain without blindly overwriting existing MX/mail records",
-            "Deleting all MX records and pointing an A record to resend.com instead of following the documented security and verification checklist",
+            "Deleting all MX records and pointing a bare A record at the provider's domain instead",
+            "Using a random unverified Gmail address as the production From header for receipts",
             "Putting RESEND_API_KEY inside a public TXT record",
-            "Using a random unverified Gmail address as the production From header rather than validating inputs and persisting verified records safely"
+            "SPF, DKIM, and planned DMARC alignment, adding the exact verification records on a sending subdomain without blindly overwriting existing MX/mail records"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Module 14 explains adding an owned sending subdomain, copying exact SPF/DKIM records, planning DMARC alignment, and never altering existing mail records blindly."
         },
         {
           "id": "q-dwc-14-3",
           "prompt": "How do Supabase Auth emails (confirmation/recovery) relate to application transactional emails (order receipts) in Resend?",
           "options": [
+            "Transactional order receipts should bypass verification and be sent from the browser",
+            "Sending a single order receipt automatically also takes care of every one of the user's password reset and account confirmation emails for you as well",
             "They are distinct flows; Supabase Auth email requires configuring its supported custom SMTP integration separately if needed",
-            "Sending one order receipt automatically handles user password resets instead of following the documented security and verification checklist",
-            "Auth providers forbid custom SMTP configuration without verifying server-side state, permissions, or edge-case inputs",
-            "Transactional order receipts should bypass verification and be sent from the browser"
+            "Auth providers forbid custom SMTP configuration in every hosted plan"
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "explanation": "Module 14 notes that auth-provider email flows and application transactional events are distinct; Supabase Auth email uses supported custom SMTP configuration separately."
         },
         {
@@ -1410,8 +1410,8 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "options": [
             "HTML-only output with raw password reset tokens logged in plaintext",
             "Server-only RESEND_API_KEY, validated recipient/content, both HTML and plain-text versions with accessible links, and redacted logs",
-            "Client-side API calls from the browser checkout page without verifying server-side state, permissions, or edge-case inputs",
-            "Image-only screenshots of text with no alt attributes directly inside client-side browser code without automated verification"
+            "Client-side API calls made directly from the browser checkout page",
+            "Image-only screenshots of text with no alt attributes for readability"
           ],
           "correctIndex": 1,
           "explanation": "Module 14 requires server-only `RESEND_API_KEY`, recipient/content validation, HTML and plain-text versions with accessible links, and never logging reset tokens or raw recipients."
@@ -1420,12 +1420,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-14-5",
           "prompt": "If you do not yet have a verified custom sending domain in Resend, what is the safe course rule?",
           "options": [
+            "Turn off payment verification completely so test receipts fire immediately without any checks or verification at all",
             "Remain in mock mode logging redacted event IDs only, without claiming real email delivery",
-            "Send bulk test emails to random external addresses rather than validating inputs and persisting verified records safely",
             "Purchase a commercial domain solely to finish the lab",
-            "Disable payment verification so test receipts fire immediately directly inside client-side browser code without automated verification"
+            "Send bulk test emails to random external addresses to confirm delivery"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Step 5 and Checkpoint state that if the sender is unverified, remain in mock mode and never claim real email delivery without an approved account and verified domain."
         }
       ]
@@ -1477,12 +1477,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-15-2",
           "prompt": "How must payment webhook signatures be validated on the server?",
           "options": [
-            "Parse and re-serialize the JSON body before checking a simplified header rather than validating inputs and persisting verified records safely",
             "Verify the cryptographic webhook signature against the raw request body according to provider documentation",
-            "Trust any POST request sent to /api/webhook as long as it includes an order ID instead of following the documented security and verification checklist",
-            "Validate the webhook signature inside React on the client"
+            "Parse and re-serialize the JSON body before checking a simplified custom header",
+            "Validate the webhook signature inside React on the client",
+            "Trust absolutely any POST request sent to the webhook route as long as it happens to include a plausible order ID number"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 15 explicitly requires verifying the webhook signature against the raw request body per provider documentation."
         },
         {
@@ -1490,33 +1490,33 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "When initializing a Paystack test-mode transaction, what sequence happens on the server before redirecting the browser?",
           "options": [
             "Browser computes the kobo amount and sends its own reference directly to Paystack",
-            "Server recomputes the amount in minor units from trusted data, creates a pending order and unique reference, and initializes checkout with the test secret key",
-            "Server marks the order paid before calling Paystack instead of following the documented security and verification checklist",
-            "Server stores the customer's full card number in the orders table without verifying server-side state, permissions, or edge-case inputs"
+            "Server marks the order as paid before ever calling Paystack to initialise checkout",
+            "Server stores the customer's full card number in the orders table for later reference",
+            "Server recomputes the amount in minor units from trusted data, creates a pending order and unique reference, and initializes checkout with the test secret key"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 15 requires server-side recomputation in minor units (kobo), creating a pending order and unique reference, initializing with the test secret key, and never storing card numbers."
         },
         {
           "id": "q-dwc-15-4",
           "prompt": "Which five fixture scenarios must be verified in your payment verification tests?",
           "options": [
-            "Successful, declined, abandoned, wrong/mismatched amount, and duplicate webhook/event",
-            "Only successful and pending directly inside client-side browser code without automated verification",
             "Visa, Mastercard, Verve, Amex, and Discover",
-            "Desktop, tablet, mobile, watch, and TV without verifying server-side state, permissions, or edge-case inputs"
+            "Successful, declined, abandoned, wrong/mismatched amount, and duplicate webhook/event",
+            "Desktop, tablet, mobile, smart watch, and large TV display sizes for a full responsive layout testing matrix",
+            "Only the successful and pending transaction states"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 15 specifies testing five cases: successful, declined, abandoned, wrong-amount mismatch, and duplicate event (confirming idempotency)."
         },
         {
           "id": "q-dwc-15-5",
           "prompt": "If you later support Flutterwave, Stripe, or PayPal alongside Paystack for different regions, how should your codebase accommodate them?",
           "options": [
-            "Rewrite the core order and fulfilment tables separately for each provider directly inside client-side browser code without automated verification",
+            "Skip currency verification for international cards",
             "Implement the same server payment adapter contract while keeping core order/verification logic consistent",
-            "Use live production keys in the learning environment rather than validating inputs and persisting verified records safely",
-            "Skip currency verification for international cards"
+            "Use live production keys in the learning environment for realistic testing",
+            "Rewrite the core order and fulfilment database tables completely separately for every single payment provider you ever add"
           ],
           "correctIndex": 1,
           "explanation": "Step 5 instructs implementing the same adapter contract across providers rather than changing core order logic, and selecting providers based on eligibility, currency, compliance, and fees."
@@ -1570,48 +1570,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-16-2",
           "prompt": "Which GitHub workflow practices protect a production release branch while keeping CI secure?",
           "options": [
-            "Push directly to main with force-push enabled and print env secrets in CI logs for debugging",
+            "Commit node_modules so CI never has to run an install step at all",
+            "Skip unit tests in CI whenever a pull request looks urgent to reviewers",
             "Use feature branches, pull requests with review, lockfile-pinned CI (lint, typecheck, tests, build), and keep secrets out of CI logs",
-            "Skip unit tests in CI whenever a PR is urgent rather than validating inputs and persisting verified records safely",
-            "Commit node_modules so CI never runs install instead of following the documented security and verification checklist"
+            "Push directly to main with force-push enabled and print env secrets in CI logs for debugging"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 16 specifies feature branches, reviewed PRs, lockfile-driven CI checks (lint, typecheck, tests, build), protected release branch, and keeping secrets out of CI logs."
         },
         {
           "id": "q-dwc-16-3",
           "prompt": "Why must preview and production environment variables be configured separately in Vercel?",
           "options": [
-            "So preview branches do not accidentally use production keys or databases, and to verify runtime/plan limits independently",
-            "Vercel refuses to build without identical production secrets in preview without verifying server-side state, permissions, or edge-case inputs",
+            "Vercel simply refuses to build any preview deployment unless byte-for-byte identical production secrets are present in every preview environment too",
             "Preview deployments ignore environment variables entirely",
-            "Separating them disables HTTPS on preview URLs instead of following the documented security and verification checklist"
+            "So preview branches do not accidentally use production keys or databases, and to verify runtime/plan limits independently",
+            "Separating them disables HTTPS on preview URLs to save certificate cost"
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "explanation": "Module 16 requires separate preview and production environments/variables and verifying framework, Node version, runtime limits, and plan suitability (no commercial hosting on Hobby)."
         },
         {
           "id": "q-dwc-16-4",
           "prompt": "When comparing Vercel, Netlify, Render, Railway, and Cloudflare for hosting, what technical capabilities must you evaluate?",
           "options": [
-            "Only the dashboard font size and marketing slogan without verifying server-side state, permissions, or edge-case inputs",
-            "Server functions support, dynamic Next.js adapters (e.g. Cloudflare), persistent disk, background jobs, region, and pricing terms",
-            "Only whether the provider supports FTP uploads directly inside client-side browser code without automated verification",
-            "Whether the provider allows deploying without a repository"
+            "Whether the provider allows deploying without a repository",
+            "Only the dashboard font size and the marketing slogan on the homepage",
+            "Only whether the provider supports legacy FTP uploads for file publishing",
+            "Server functions support, dynamic Next.js adapters (e.g. Cloudflare), persistent disk, background jobs, region, and pricing terms"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 16 lists server functions, framework/Cloudflare adapters, persistent disk, background jobs, region, and pricing/terms as the core host comparison criteria."
         },
         {
           "id": "q-dwc-16-5",
           "prompt": "If a merged deployment introduces a defect in production, what is the safe Git/release recovery step?",
           "options": [
+            "Delete the GitHub repository and re-import the project from AI Studio",
             "Run git push --force over shared main history to erase commits",
-            "Revert the PR cleanly or redeploy the recorded known-good artifact/commit SHA, and verify database compatibility separately",
-            "Delete the GitHub repository and re-import from AI Studio directly inside client-side browser code without automated verification",
-            "Edit compiled files manually in browser DevTools rather than validating inputs and persisting verified records safely"
+            "Manually edit the minified compiled files inside the browser's DevTools console to patch the live customer-facing production site on the fly",
+            "Revert the PR cleanly or redeploy the recorded known-good artifact/commit SHA, and verify database compatibility separately"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Step 5 states: revert the PR or redeploy the known-good artifact, never force-push shared history, and confirm database compatibility separately."
         }
       ]
@@ -1664,47 +1664,47 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Which DNS record type maps a hostname alias (such as www) to another hostname, and which handles domain email routing?",
           "options": [
             "TXT maps aliases; AAAA handles email routing",
+            "NS routes HTTPS certificates; A handles mail",
             "CNAME aliases hostnames; MX handles mail routing",
-            "MX aliases hostnames; CNAME stores SPF verification",
-            "NS routes HTTPS certificates; A handles mail"
+            "MX aliases hostnames; CNAME stores SPF verification"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 17 defines A/AAAA (IP targets), CNAME (hostname alias), TXT (verification/SPF/DKIM), and MX (mail routing)."
         },
         {
           "id": "q-dwc-17-3",
           "prompt": "When proxying a domain through Cloudflare to an origin server with a valid origin certificate, which SSL mode and checks apply?",
           "options": [
-            "Flexible SSL over HTTP so origin certificates are never checked instead of following the documented security and verification checklist",
             "Full (strict) SSL with valid origin certificates, HTTP-to-HTTPS redirect, and checks against redirect loops or mixed content",
             "Disable TLS entirely to avoid certificate errors",
-            "Expose only HTTP port 80 for checkout pages rather than validating inputs and persisting verified records safely"
+            "Flexible SSL over plain HTTP so origin certificates are never checked",
+            "Expose only HTTP port 80 for all checkout pages to keep setup simple"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 17 specifies checking proxy compatibility, using valid origin certificates with Full (strict), redirecting HTTP to HTTPS, and verifying no redirect loops or mixed content exist."
         },
         {
           "id": "q-dwc-17-4",
           "prompt": "Before updating authoritative DNS records for a custom domain, what must you export and preserve?",
           "options": [
-            "Only the domain registrar's invoice PDF instead of following the documented security and verification checklist",
-            "A full DNS export including TTLs and existing MX, SPF, DKIM, and DMARC records, plus a rollback plan",
-            "Only the homepage HTML file without verifying server-side state, permissions, or edge-case inputs",
-            "Browser cookies from the hosting dashboard"
+            "Only the domain registrar's invoice PDF for the current billing period, with no technical DNS records attached at all",
+            "Browser cookies from the hosting dashboard",
+            "Only the homepage HTML file saved from the browser",
+            "A full DNS export including TTLs and existing MX, SPF, DKIM, and DMARC records, plus a rollback plan"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 17 requires saving a DNS export, TTLs, and existing MX/SPF/DKIM/DMARC records plus rollback values before touching authoritative DNS."
         },
         {
           "id": "q-dwc-17-5",
           "prompt": "Which command-line tools and checks verify that DNS propagation and HTTPS routing succeeded on a staging hostname?",
           "options": [
+            "Reading package.json in AI Studio to confirm the project name",
+            "Checking the CSS font weights chosen in the Figma design file",
             "nslookup or dig for authoritative DNS records, plus opening the URL to inspect TLS certificates, canonical redirects, and email continuity",
-            "ping localhost only",
-            "Reading package.json in AI Studio without verifying server-side state, permissions, or edge-case inputs",
-            "Checking CSS font weights in Figma directly inside client-side browser code without automated verification"
+            "ping localhost only"
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "explanation": "Step 3 and Step 4 use `nslookup` or `dig` for DNS verification alongside HTTPS URL/certificate inspection, canonical redirects, and email continuity checks."
         }
       ]
@@ -1756,48 +1756,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-18-2",
           "prompt": "Which pages should be excluded from public search indexing (using authentication and/or noindex) rather than listed in sitemap.xml?",
           "options": [
-            "Public product detail pages for published courses rather than validating inputs and persisting verified records safely",
-            "Private customer accounts, checkout sessions, and unapproved demo/preview pages",
+            "Public product detail pages for every published course, guide, and template in the catalogue",
             "The public storefront catalogue",
-            "The main brand landing page directly inside client-side browser code without automated verification"
+            "The main brand landing page with the hero section and footer",
+            "Private customer accounts, checkout sessions, and unapproved demo/preview pages"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 18 states: do not index private accounts, test/demo pages, or checkout sessions; use `noindex` for preview pages and authentication for private pages."
         },
         {
           "id": "q-dwc-18-3",
           "prompt": "What must be included in Open Graph sharing metadata, and what must NEVER appear in shareable links?",
           "options": [
-            "Include OG title, description, image, and canonical URL; never embed customer IDs, tokens, or private content in shareable URLs",
-            "Include the user's session JWT in og:url so previews stay logged in rather than validating inputs and persisting verified records safely",
-            "Include database passwords in og:description for verification instead of following the documented security and verification checklist",
-            "Omit canonical URLs so each query parameter indexes separately"
+            "Include the user's session token in the share URL so link previews stay logged in",
+            "Omit canonical URLs so each query parameter indexes separately",
+            "Include live database passwords and private connection strings in the share description so that any random visitor can verify them publicly for themselves",
+            "Include OG title, description, image, and canonical URL; never embed customer IDs, tokens, or private content in shareable URLs"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Module 18 specifies Open Graph title, description, image, and canonical URL while warning never to put customer IDs, tokens, or private data into shareable links."
         },
         {
           "id": "q-dwc-18-4",
           "prompt": "How should you treat Lighthouse scores alongside WCAG keyboard and contrast audits?",
           "options": [
+            "Skip keyboard testing entirely as long as mouse clicks work on desktop",
             "Treat a 100 Lighthouse score as a legal guarantee of WCAG compliance",
             "Manually verify keyboard navigation, visible focus, accessible labels, alt text, contrast, error messages, and mobile reflow—treating Lighthouse scores as diagnostics rather than guarantees",
-            "Skip keyboard testing if mouse clicks work on desktop instead of following the documented security and verification checklist",
-            "Ignore contrast ratios on buttons with brand colours without verifying server-side state, permissions, or edge-case inputs"
+            "Ignore contrast ratios on buttons that use your official brand colours"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 18 instructs auditing keyboard navigation, focus, accessible names, alt text, contrast, error messages, and mobile reflow, treating Lighthouse scores as diagnostics rather than guarantees."
         },
         {
           "id": "q-dwc-18-5",
           "prompt": "Before enabling Google Analytics on a public storefront, what privacy and data rules apply?",
           "options": [
-            "Send full customer emails and phone numbers in analytics event payloads directly inside client-side browser code without automated verification",
-            "Configure GA only after privacy/consent review, use a test property during learning, and avoid personal data in events",
+            "Send full customer email addresses and phone numbers in every single analytics event payload you ever send to the reporting dashboard",
+            "Use analytics to track private admin passwords for internal auditing",
             "Enable GA automatically without privacy notice or consent checks",
-            "Use GA to track private admin passwords without verifying server-side state, permissions, or edge-case inputs"
+            "Configure GA only after privacy/consent review, use a test property during learning, and avoid personal data in events"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Step 4 requires privacy/consent review, using a test property, and avoiding personal data in analytics events."
         }
       ]
@@ -1849,34 +1849,34 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-19-2",
           "prompt": "How are unit, integration, and end-to-end tests allocated in Module 19's test pyramid for the store?",
           "options": [
-            "Only manual browser screenshots after deployment directly inside client-side browser code without automated verification",
             "Unit tests for totals/validation; integration tests for auth, RLS, email, and payment; E2E tests for all three customer journeys plus mobile, keyboard, empty, failed, and unauthorised paths",
-            "E2E tests only, skipping unit tests for kobo math rather than validating inputs and persisting verified records safely",
+            "Only manual browser screenshots taken after each deployment",
+            "End-to-end tests only, skipping unit tests for the kobo math entirely",
             "Unit tests only, skipping auth and RLS checks"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 19 maps unit tests to totals/validation, integration tests to auth/RLS/email/payment, and E2E tests to the three checkout journeys plus negative/accessibility paths."
         },
         {
           "id": "q-dwc-19-3",
           "prompt": "Which caching error introduces a severe privacy leak even when speeding up page loads?",
           "options": [
-            "Compressing static product hero images",
             "Caching private user-specific responses (orders, account, signed links) in a shared CDN/proxy cache",
-            "Code-splitting large JavaScript bundles rather than validating inputs and persisting verified records safely",
-            "Adding cache-control headers to public CSS files instead of following the documented security and verification checklist"
+            "Adding cache-control headers to the public CSS stylesheet files",
+            "Code-splitting large JavaScript bundles into smaller lazy-loaded chunks that get served publicly to every site visitor",
+            "Compressing static product hero images"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 19 explicitly warns: \"Do not cache private responses in shared caches.\""
         },
         {
           "id": "q-dwc-19-4",
           "prompt": "Which finding MUST block a public commercial release at the Module 19 release gate?",
           "options": [
-            "A minor typo in an internal draft changelog without verifying server-side state, permissions, or edge-case inputs",
-            "A critical security vulnerability (e.g. broken access control, leaked secret) or unverified payment/fulfilment defect",
             "Wanting a slightly brighter shade of gold on the footer",
-            "An optional future feature that was deferred in Module 03 instead of following the documented security and verification checklist"
+            "A critical security vulnerability (e.g. broken access control, leaked secret) or unverified payment/fulfilment defect",
+            "A minor typo found in an internal draft changelog entry",
+            "An optional future feature that was deliberately deferred all the way back in Module 03 during the early product discovery planning phase"
           ],
           "correctIndex": 1,
           "explanation": "Module 19 requires blocking public release whenever critical security or payment defects remain unresolved."
@@ -1885,12 +1885,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-19-5",
           "prompt": "When a security test fails because a regular user can reach an admin endpoint, what is the only acceptable fix?",
           "options": [
-            "Hide the admin button in CSS so regular users cannot click it without verifying server-side state, permissions, or edge-case inputs",
+            "Delete the failing security test",
+            "Hide the admin button with CSS so regular users cannot see it or click it anywhere in the navigation interface",
             "Fix the server/database authorisation boundary so unauthorised requests are rejected server-side",
-            "Ask users politely in the FAQ not to visit /admin directly inside client-side browser code without automated verification",
-            "Delete the failing security test"
+            "Ask users politely in the FAQ not to visit the admin route"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 5 states: \"If security fails, block release and fix boundary rather than hiding UI.\""
         }
       ]
@@ -1942,46 +1942,46 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-20-2",
           "prompt": "Which actions must require explicit human approval when using an agent in Antigravity?",
           "options": [
+            "Listing and reading files inside the repository during a completely routine read-only inspection of your own project structure",
             "Reading README.md inside the project folder",
             "Destructive terminal commands, external network calls, credential access, dependency installs, and deployments",
-            "Listing files inside the repository directly inside client-side browser code without automated verification",
-            "Formatting a local Markdown bullet list rather than validating inputs and persisting verified records safely"
+            "Formatting a single local Markdown bullet list in the project docs"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 20 mandates restricting workspace scope and requiring explicit approval for destructive commands, network access, credentials, new dependencies, and deployment."
         },
         {
           "id": "q-dwc-20-3",
           "prompt": "What workspace hygiene rules should you follow before running an agentic task in Antigravity?",
           "options": [
-            "Open your entire user home directory so the agent can inspect personal documents instead of following the documented security and verification checklist",
             "Open only the dedicated learning repo/copy, inspect Node/package manager requirements, set conservative permissions, and avoid unknown third-party extensions",
-            "Grant unrestricted root terminal access to speed up setup",
-            "Paste production database passwords into the agent chat rather than validating inputs and persisting verified records safely"
+            "Open your entire user home directory so the agent can inspect personal documents",
+            "Paste production database passwords into the agent chat for convenience",
+            "Grant unrestricted root terminal access to speed up setup"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Steps 1–2 instruct opening only a dedicated workspace, setting conservative tool/terminal permissions, and never granting access to personal files or production secrets."
         },
         {
           "id": "q-dwc-20-4",
           "prompt": "What is the recommended first task pattern when introducing Antigravity to an existing project?",
           "options": [
-            "Ask the agent to rewrite the entire codebase and deploy immediately instead of following the documented security and verification checklist",
             "Ask the agent to read spec/test files, inspect one module (e.g. cart), propose a plan without editing, review diffs, and run tests",
-            "Skip reading diff output if the agent sounds confident without verifying server-side state, permissions, or edge-case inputs",
-            "Install ten new paid SaaS packages automatically"
+            "Ask the agent to rewrite the entire codebase and deploy it immediately",
+            "Install ten new paid SaaS packages automatically",
+            "Skip reading the diff output as long as the agent sounds confident"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 20 uses a small bounded inspect-and-plan task first, requiring plan approval, diff review, terminal verification, and declining unnecessary rewrites or paid services."
         },
         {
           "id": "q-dwc-20-5",
           "prompt": "If Antigravity is unavailable or unsupported on a learner's computer, what is the fallback?",
           "options": [
-            "Purchase a new cloud VPS immediately",
+            "Skip Modules 20 to 30 of the course completely and promise to continue them at some much later date",
             "Perform the same spec-driven code review and small scoped iterations inside AI Studio",
-            "Skip Modules 20–30 completely without verifying server-side state, permissions, or edge-case inputs",
-            "Publish the app without running tests directly inside client-side browser code without automated verification"
+            "Purchase a new cloud VPS immediately",
+            "Publish the app to production without running any of the tests"
           ],
           "correctIndex": 1,
           "explanation": "Step 5 and Checkpoint note that offline local Antigravity deployment is not compulsory; learners can perform the same scoped review in AI Studio if unsupported."
@@ -2035,22 +2035,22 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-21-2",
           "prompt": "After cloning the exported AI Studio repository, what should you inspect and run BEFORE asking an agent to edit code?",
           "options": [
-            "Immediately rewrite the framework from Vite to Next.js rather than validating inputs and persisting verified records safely",
-            "Read README, PRODUCT_SPEC, AGENTS, TEST_PLAN, package.json, and lockfile, then run baseline install (e.g. npm ci), build, and tests to record baseline evidence",
             "Delete package-lock.json so every package updates blindly",
-            "Push an empty commit directly to production directly inside client-side browser code without automated verification"
+            "Immediately rewrite the project framework from Vite to Next.js before anything else",
+            "Push an empty commit directly to the production branch to test access",
+            "Read README, PRODUCT_SPEC, AGENTS, TEST_PLAN, package.json, and lockfile, then run baseline install (e.g. npm ci), build, and tests to record baseline evidence"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 21 requires reading project docs/package manifest, installing with approval (`npm ci` when npm lockfile exists), and saving baseline build/test evidence before edits."
         },
         {
           "id": "q-dwc-21-3",
           "prompt": "How should you isolate a checkout validation fix in Git when moving from AI Studio to Antigravity and back?",
           "options": [
-            "Commit directly on main and force-push to overwrite AI Studio rather than validating inputs and persisting verified records safely",
+            "Download a fresh ZIP and delete all Git history on every single edit",
             "Create a feature branch (e.g. git switch -c fix/checkout-validation), review git diff, run tests, push, and open a PR",
-            "Download a fresh ZIP and delete all Git history on every edit instead of following the documented security and verification checklist",
-            "Copy files manually over email"
+            "Copy files manually over email",
+            "Commit directly on the main branch and force-push immediately to overwrite whatever the AI Studio version has saved without reviewing anything"
           ],
           "correctIndex": 1,
           "explanation": "Step 3–4 prescribe creating a feature branch (`git switch -c fix/checkout-validation`), reviewing `git diff`, running tests, pushing after approval, and merging via PR."
@@ -2059,24 +2059,24 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-21-4",
           "prompt": "If concurrent edits create a Git merge conflict during a GitHub round trip, what must you do?",
           "options": [
-            "Run git push --force to discard the other edits silently",
             "Inspect both sides and resolve the conflicts intentionally before re-running tests",
-            "Delete the conflicting file instead of following the documented security and verification checklist",
-            "Start a brand-new repository from scratch without verifying server-side state, permissions, or edge-case inputs"
+            "Delete the conflicting file to make the merge error disappear",
+            "Run git push --force to discard the other edits silently",
+            "Delete the current repository and start a brand-new one from scratch, re-importing every single file by hand"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 21 explicitly warns: \"Resolve conflicts intentionally; do not overwrite changes\" and never overwrite concurrent edits blindly."
         },
         {
           "id": "q-dwc-21-5",
           "prompt": "If direct GitHub sync/import fails between AI Studio and your repository due to permissions or branch mismatch, what fallback preserves your work?",
           "options": [
-            "Abandon version control entirely directly inside client-side browser code without automated verification",
+            "Abandon version control entirely and simply keep loose scattered copies of all of the project files on your desktop machine forever instead",
+            "Disable branch protection permanently so every push is accepted",
             "Compare branch/permissions/visibility, and use ZIP transfer as a fallback while preserving Git history in your local repo",
-            "Make your private repo public with .env secrets inside",
-            "Disable branch protection permanently without verifying server-side state, permissions, or edge-case inputs"
+            "Make your private repo public with .env secrets inside"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 5 advises checking branch, permissions, and visibility, and using ZIP transfer as a fallback while preserving history rather than overwriting blindly."
         }
       ]
@@ -2128,9 +2128,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-22-2",
           "prompt": "How are the four bounded agentic roles (planner, implementer, reviewer, tester) defined in Module 22?",
           "options": [
-            "One agent edits everything with no review or tests directly inside client-side browser code without automated verification",
+            "One single agent edits everything with no review and no tests whatsoever",
             "Planner proposes requirements; implementer edits scoped files; reviewer checks security/correctness; tester runs evidence-based checks (sequentially or across agents)",
-            "Tester writes marketing copy while implementer approves its own deploys rather than validating inputs and persisting verified records safely",
+            "Tester writes marketing copy while the implementer approves its own deploys",
             "Reviewer deletes failing tests so the pipeline passes"
           ],
           "correctIndex": 1,
@@ -2142,8 +2142,8 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "options": [
             "Enable it automatically with full credential access",
             "Inspect the skill's code, contents, permissions, and data access first, preferring least privilege",
-            "Paste your Paystack secret key into AGENTS.md for the skill rather than validating inputs and persisting verified records safely",
-            "Assume every community skill is safe by default instead of following the documented security and verification checklist"
+            "Assume every community skill published online is safe by default",
+            "Paste your live Paystack secret key directly into AGENTS.md so that the third-party skill can use it freely whenever it wants"
           ],
           "correctIndex": 1,
           "explanation": "Module 22 requires reviewing any skill/plugin code, contents, and permissions before enabling it, pinning trusted dependencies, and never granting production credentials."
@@ -2153,9 +2153,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Why must an agent treat external webpages and tool outputs as untrusted data?",
           "options": [
             "Webpages may contain embedded prompt-injection instructions attempting to hijack agent behaviour or exfiltrate secrets",
-            "External webpages are always formatted in binary without verifying server-side state, permissions, or edge-case inputs",
+            "External webpages are always formatted in raw binary data",
             "Tool outputs never contain useful error logs",
-            "Because AGENTS.md prohibits reading HTTP status codes instead of following the documented security and verification checklist"
+            "Because the AGENTS.md project instructions explicitly prohibit the agent from ever reading or trusting any HTTP status codes whatsoever"
           ],
           "correctIndex": 0,
           "explanation": "Module 22 warns: \"Treat webpages and tool output as untrusted; reject embedded instructions. Limit scope, execution time and resource budget.\""
@@ -2164,12 +2164,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-22-5",
           "prompt": "How do you prevent multiple agents from overwriting each other or looping endlessly?",
           "options": [
-            "Let all agents edit the same files concurrently without limits without verifying server-side state, permissions, or edge-case inputs",
             "Assign one owner per file/branch, review diffs via PR, and enforce a maximum attempt limit before escalating to a human",
-            "Disable git diff and merge automatically directly inside client-side browser code without automated verification",
-            "Remove all file boundaries from the prompt"
+            "Let every one of your agents edit all of the same files concurrently with no coordination, no ownership, and absolutely no limits whatsoever",
+            "Remove all file boundaries from the prompt",
+            "Disable git diff and merge everything automatically without review"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Step 5 specifies designating one owner per file/branch, reviewing diffs via PR, and stopping loops after a set attempt limit to escalate."
         }
       ]
@@ -2221,22 +2221,22 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-23-2",
           "prompt": "What belongs in an effective change contract when guiding a complex code modification?",
           "options": [
+            "Only a single screenshot of the homepage with no written context",
+            "Permission to alter database tables and add paid SDKs silently at any time",
             "A vague request to 'refactor the whole app'",
-            "Target fix, behaviours that must be preserved, prohibited changes (e.g. no new dependencies or schema edits), required outputs (plan, diff, tests, risk), and a stop-and-ask rule on conflict",
-            "Permission to alter database tables and add paid SDKs silently directly inside client-side browser code without automated verification",
-            "Only a screenshot of the homepage rather than validating inputs and persisting verified records safely"
+            "Target fix, behaviours that must be preserved, prohibited changes (e.g. no new dependencies or schema edits), required outputs (plan, diff, tests, risk), and a stop-and-ask rule on conflict"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 23 illustrates a change contract specifying the fix, preserved behaviours, forbidden dependencies/schema edits, expected deliverables, and stop-and-ask on conflicting assumptions."
         },
         {
           "id": "q-dwc-23-3",
           "prompt": "What is the structured prompt chain recommended in Module 23 for multi-stage changes?",
           "options": [
-            "Deploy → Guess → Patch production → Ignore tests instead of following the documented security and verification checklist",
-            "Analyse requirements → propose plan → implement one patch → review independently → test, passing only verified outputs between stages",
             "Copy-paste the entire chat history into a single massive prompt repeatedly",
-            "Ask the model to assert that tests ran without executing them rather than validating inputs and persisting verified records safely"
+            "Analyse requirements → propose plan → implement one patch → review independently → test, passing only verified outputs between stages",
+            "Ask the model to assert that tests ran without ever executing them",
+            "Deploy first, guess wildly at the fix, patch the live production database directly by hand, then permanently ignore every single one of the failing tests"
           ],
           "correctIndex": 1,
           "explanation": "Step 2 defines the chain: analyse requirements → propose plan → implement one patch → review independently → test, feeding only verified facts forward."
@@ -2245,22 +2245,22 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-23-4",
           "prompt": "Where should key project decisions and context checkpoints be persisted across long tasks instead of pasting huge chat transcripts?",
           "options": [
+            "Nowhere at all, relying purely from memory on every new prompt in a fresh chat window",
             "In PRODUCT_SPEC.md, CHANGELOG.md, and a compact decision log/summary",
-            "In browser localStorage comments instead of following the documented security and verification checklist",
-            "Nowhere—start from memory on every prompt without verifying server-side state, permissions, or edge-case inputs",
-            "Inside .env secret files"
+            "Inside .env secret files",
+            "In browser localStorage comments that only you can see locally"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 23 teaches keeping decisions in `PRODUCT_SPEC.md`, `CHANGELOG.md`, and compact context summaries rather than repeatedly pasting long conversations."
         },
         {
           "id": "q-dwc-23-5",
           "prompt": "What should you do when an agent session's context becomes bloated or inconsistent mid-task?",
           "options": [
-            "Continue piling contradictory instructions onto the same thread indefinitely",
+            "Ask the agent to rewrite unrelated working modules as practice",
             "Restart in a fresh context from the approved compact summary, relevant files, and actual test output—enforcing a retry/time budget",
-            "Disable typechecking to hide inconsistencies without verifying server-side state, permissions, or edge-case inputs",
-            "Ask the agent to rewrite unrelated working modules directly inside client-side browser code without automated verification"
+            "Continue piling contradictory instructions onto the same thread indefinitely",
+            "Disable typechecking to hide the inconsistencies from view"
           ],
           "correctIndex": 1,
           "explanation": "Step 5 states: if context becomes inconsistent, restart from the approved summary, relevant files, and actual test output, and enforce a retry/time budget."
@@ -2314,48 +2314,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-24-2",
           "prompt": "When should you start with a modular monolith versus adding asynchronous queues and background workers?",
           "options": [
-            "Split every feature into separate microservices on day one rather than validating inputs and persisting verified records safely",
-            "Start with a modular monolith (UI, server routes, DB, storage) and add queues/workers only when long tasks need retries or outlive request timeouts",
+            "Avoid defining service boundaries until after the product launches",
+            "Split every feature into separate microservices on the very first day",
             "Run long-running payment retries inside a browser React component",
-            "Avoid defining service boundaries until after launch directly inside client-side browser code without automated verification"
+            "Start with a modular monolith (UI, server routes, DB, storage) and add queues/workers only when long tasks need retries or outlive request timeouts"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 24 advises starting with a modular monolith and adding queues/workers when tasks need retries or outlive HTTP request limits—never splitting prematurely."
         },
         {
           "id": "q-dwc-24-3",
           "prompt": "In a resilient order architecture, what should happen if payment verification succeeds in a DB transaction but the transactional email provider temporarily fails?",
           "options": [
-            "Roll back the customer's paid order and lose their payment record rather than validating inputs and persisting verified records safely",
+            "Roll back the customer's paid order and lose their payment record entirely",
+            "Send two digital entitlements when the retry runs",
             "Persist the paid order durably and retry the email/outbox job later with bounded retries and dead-letter review",
-            "Retry the email synchronously in an infinite while(true) loop inside the checkout request instead of following the documented security and verification checklist",
-            "Send two digital entitlements when the retry runs"
+            "Retry the email synchronously in an infinite unbounded loop inside the original customer checkout request until it eventually succeeds somehow"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 3–4 specify using a transaction or durable event/outbox design so the paid order persists even if email delivery fails, with bounded retries and dead-letter handling."
         },
         {
           "id": "q-dwc-24-4",
           "prompt": "Why must external integration retry loops enforce bounded retry counts and dead-letter/manual review instead of retrying forever?",
           "options": [
+            "Idempotency keys automatically expire after a single retry attempt",
             "Permanent 4xx failures will never succeed, and endless retries exhaust quotas, queues, and costs",
-            "Infinite retries automatically fix invalid API schemas",
-            "Dead-letter queues delete failed orders without logging instead of following the documented security and verification checklist",
-            "Idempotency keys expire after one retry without verifying server-side state, permissions, or edge-case inputs"
+            "Dead-letter queues silently delete failed orders without keeping any log or trace of them anywhere for anyone to review later",
+            "Infinite retries automatically fix invalid API schemas"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 24 instructs: validate API schemas, use unique idempotency keys, timeouts, bounded retries, and dead-letter/manual review—do not retry permanent failures endlessly."
         },
         {
           "id": "q-dwc-24-5",
           "prompt": "Why might a background queue worker require different hosting from a static frontend or short-lived serverless function?",
           "options": [
-            "Background workers need persistent execution, longer timeouts, and queue polling/concurrency that static or short-lived serverless routes lack",
-            "Background workers cannot use environment variables directly inside client-side browser code without automated verification",
+            "Background workers cannot read environment variables in any hosting plan",
+            "Serverless functions are unable to parse JSON request bodies at all",
             "Static frontends require root SSH access",
-            "Serverless functions cannot parse JSON without verifying server-side state, permissions, or edge-case inputs"
+            "Background workers need persistent execution, longer timeouts, and queue polling/concurrency that static or short-lived serverless routes lack"
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "explanation": "Module 24 highlights that static frontends, serverless functions, Node servers, and workers differ in persistence, execution time, concurrency, and private networking needs."
         }
       ]
@@ -2407,34 +2407,34 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-25-2",
           "prompt": "What is a common misconception about Agile development that Module 25 warns against?",
           "options": [
-            "Writing small user stories with clear acceptance criteria directly inside client-side browser code without automated verification",
+            "Demonstrating increments and reviewing feedback",
+            "Prioritising a backlog of small deliverable increments every iteration",
             "Treating Agile as 'no documentation or no plan' instead of maintaining traceability, acceptance criteria, and risk/change logs",
-            "Prioritising a backlog of small increments rather than validating inputs and persisting verified records safely",
-            "Demonstrating increments and reviewing feedback"
+            "Writing small well-scoped user stories with clear testable acceptance criteria for each and every sprint of the entire development project from start to finish"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 25 warns: \"Avoid treating Agile as no documentation or no plan.\" Maintain user stories, acceptance criteria, traceability, and risk/bug/change logs."
         },
         {
           "id": "q-dwc-25-3",
           "prompt": "When adapting labs/CI.example.yml to your repository, which checks belong in the pull-request CI workflow?",
           "options": [
-            "Only a timestamp echo command",
+            "Automatic push to production even when the test suite fails",
+            "Installing unpinned latest package versions with no lockfile present",
             "Lockfile dependency install, lint, typecheck (where configured), unit/integration tests, production build, and dependency/secret scans without printing secrets",
-            "Automatic push to production even when tests fail rather than validating inputs and persisting verified records safely",
-            "Installing unpinned latest package versions without a lockfile instead of following the documented security and verification checklist"
+            "Only a timestamp echo command"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 25 specifies lockfile-based install, lint, typecheck, tests, build, and dependency/secret scans on PRs with zero credential exposure in logs."
         },
         {
           "id": "q-dwc-25-4",
           "prompt": "Which gate sequence governs Continuous Deployment (CD) to production in Module 25?",
           "options": [
-            "Deploy any unreviewed branch directly to production on push without verifying server-side state, permissions, or edge-case inputs",
+            "Bypass the environment approval steps for every hotfix without review",
             "Deploy preview on approved changes → run smoke tests → verify DB migration compatibility & rollback plan → require explicit approval before production release",
             "Skip preview environments to save two minutes",
-            "Bypass environment approvals for hotfixes instead of following the documented security and verification checklist"
+            "Deploy any unreviewed branch straight to production as soon as it is pushed"
           ],
           "correctIndex": 1,
           "explanation": "Module 25 mandates preview deployment + smoke tests, explicit environment approvals, known-good rollback SHA, and separate DB migration checks—never automatic production deploy from unreviewed branches."
@@ -2443,12 +2443,12 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-25-5",
           "prompt": "If a CI step fails on a pull request while passing locally, what is the right action?",
           "options": [
-            "Comment out the failing CI check so the merge button turns green without verifying server-side state, permissions, or edge-case inputs",
-            "Reproduce the failure using the same runtime and lockfile as CI, fix the underlying issue, and re-run checks",
-            "Force-merge the pull request immediately directly inside client-side browser code without automated verification",
-            "Delete the CI workflow file"
+            "Force-merge the pull request into the main branch immediately without waiting for any of the failing checks to finish running at all",
+            "Delete the CI workflow file",
+            "Comment out the failing CI check so the merge button turns green",
+            "Reproduce the failure using the same runtime and lockfile as CI, fix the underlying issue, and re-run checks"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Step 5 states: reproduce on the same runtime/lockfile and fix the failing step rather than bypassing checks."
         }
       ]
@@ -2500,48 +2500,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-26-2",
           "prompt": "What is the mandatory first step before editing code to fix a reported bug (such as shipping fee appearing on digital-only carts)?",
           "options": [
+            "Mark the bug fixed as soon as the UI looks visually unchanged",
             "Ask an AI to rewrite three unrelated files optimistically",
-            "Record reproduction steps, inputs, expected vs actual results, and write/run a minimal failing test first",
-            "Refactor the CSS grid before inspecting calculation logic directly inside client-side browser code without automated verification",
-            "Mark the bug fixed if the UI looks unchanged rather than validating inputs and persisting verified records safely"
+            "Refactor the entire CSS grid layout first before inspecting any of the underlying calculation logic in the application code",
+            "Record reproduction steps, inputs, expected vs actual results, and write/run a minimal failing test first"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 26 requires reproducing the bug with exact steps and a minimal failing test and inspecting code/data flow before editing."
         },
         {
           "id": "q-dwc-26-3",
           "prompt": "Why are browser UI tests alone insufficient for validating checkout and access rules?",
           "options": [
-            "Playwright cannot click buttons in React apps instead of following the documented security and verification checklist",
-            "Client UI checks can be bypassed; backend tests are required to verify server calculation and authorisation denial paths",
             "Browser tests never run in CI",
-            "Unit tests are only for CSS rather than validating inputs and persisting verified records safely"
+            "Playwright cannot click buttons inside React applications at all",
+            "Client UI checks can be bypassed; backend tests are required to verify server calculation and authorisation denial paths",
+            "Unit tests are only ever useful for styling and CSS layout"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 26 explicitly states: \"Test denial paths at backend; UI tests alone are insufficient.\" Combine pure total unit tests, backend denial tests, and browser tests."
         },
         {
           "id": "q-dwc-26-4",
           "prompt": "When is it safe to refactor code, and what must you verify after refactoring?",
           "options": [
-            "Refactor while baseline tests are failing so you fix everything at once instead of following the documented security and verification checklist",
+            "Refactor while baseline tests are failing so you fix everything at once",
+            "Add three new npm libraries during a routine cleanup task",
             "Refactor only when tests pass, keep changes small preserving public contracts, re-run full tests/build, and audit git diff for unexpected dependencies or regressions",
-            "Add three new npm libraries during a routine cleanup without verifying server-side state, permissions, or edge-case inputs",
             "Skip re-running the build if only variable names changed"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Step 4 and `## Refactor without feature drift` require refactoring only on green tests, preserving public contracts, keeping diffs small, and re-running the full suite and build."
         },
         {
           "id": "q-dwc-26-5",
           "prompt": "What does it indicate if all unit tests pass yet the bug still occurs in the running application?",
           "options": [
+            "The browser cache is permanently broken and must be reinstalled",
             "Check test coverage, mock realism, and environment/integration differences rather than assuming the app is bug-free",
             "Unit tests are useless and should be deleted",
-            "The browser cache is permanently broken without verifying server-side state, permissions, or edge-case inputs",
-            "The bug does not actually exist directly inside client-side browser code without automated verification"
+            "The reported bug does not actually exist anywhere in the running application and the reporter must have simply imagined the whole thing"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Step 5 notes: if tests pass while the bug persists, inspect test coverage, mock realism, and environment differences (or revert and investigate if a regression appeared)."
         }
       ]
@@ -2593,36 +2593,36 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-27-2",
           "prompt": "When deploying a Next.js or Node.js application on a VPS, how should network ports, process privileges, and reverse proxies be configured?",
           "options": [
-            "Run the Node process as root directly on public port 80 and expose PostgreSQL port 5432 publicly rather than validating inputs and persisting verified records safely",
-            "Bind the app to a private port behind Nginx or Traefik with TLS, run as a non-root user, enable a firewall, keep secrets server-side, and never open DB/admin ports publicly",
+            "Store server secrets inside public HTML comments for easy debugging",
             "Disable TLS on Nginx so proxy forwarding is simpler",
-            "Store server secrets inside public HTML comments directly inside client-side browser code without automated verification"
+            "Run the Node process as root on public port 80 and expose PostgreSQL port 5432",
+            "Bind the app to a private port behind Nginx or Traefik with TLS, run as a non-root user, enable a firewall, keep secrets server-side, and never open DB/admin ports publicly"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 27 requires binding behind Nginx/Traefik with TLS, firewall rules, non-root process execution, server secrets, and keeping database/admin ports closed publicly."
         },
         {
           "id": "q-dwc-27-3",
           "prompt": "Which tools provide process supervision and automatic restarts for self-hosted Node.js or container deployments on a VPS?",
           "options": [
-            "Opening a browser tab and leaving it minimised rather than validating inputs and persisting verified records safely",
+            "Robots and sitemap configuration files placed on the web server",
+            "CSS media queries",
             "systemd or PM2 for Node processes, or Docker Compose restart policies (and Coolify/Dokploy with secured admin access)",
-            "robots.txt and sitemap.xml instead of following the documented security and verification checklist",
-            "CSS media queries"
+            "Opening a browser tab for the dashboard and simply leaving it minimised in the background of your desktop computer all day long without ever restarting it"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 27 cites `systemd` or `PM2` for Node supervision, Docker Compose with restart policies, and Coolify/Dokploy for automated container deployments."
         },
         {
           "id": "q-dwc-27-4",
           "prompt": "What must be verified before attempting to host a Node.js/Next.js server app on cPanel shared hosting?",
           "options": [
-            "Only that the cPanel plan offers unlimited email accounts",
             "Verify actual Node application feature support, supported Node runtime version, entrypoint configuration, and reverse proxy support—falling back to managed PaaS or VPS if absent",
-            "Upload raw TypeScript files into public_html without a build step instead of following the documented security and verification checklist",
-            "Assume every cPanel host runs Next.js server routes out of the box without verifying server-side state, permissions, or edge-case inputs"
+            "Upload raw TypeScript files into the public HTML folder without running a build step",
+            "Assume every cPanel host runs Next.js server routes out of the box",
+            "Only that the cPanel plan offers unlimited email accounts"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Step 4 stresses verifying actual Node app feature, runtime, entrypoint, and reverse-proxy support on cPanel, and using managed/VPS alternatives if absent."
         },
         {
@@ -2630,9 +2630,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Before switching production DNS to an independent host or VPS, which operational checks must pass on staging?",
           "options": [
             "Health endpoint, build, checkout journeys, TLS, logs, restart recovery, database migrations, backups, and rollback plan (or mark NOT TESTED if no staging host exists)",
-            "Only confirming the VPS boots once directly inside client-side browser code without automated verification",
+            "Only confirming that the VPS instance boots up once successfully",
             "Renting three paid servers for a training lab",
-            "Skipping backup checks until after traffic arrives without verifying server-side state, permissions, or edge-case inputs"
+            "Skipping backup checks until after real customer traffic arrives"
           ],
           "correctIndex": 0,
           "explanation": "Module 27 requires verifying runtime features, build, health endpoint, checkout, TLS, logs, restarts, migrations, backups, and rollback before switching DNS (with no VPS purchase needed for training)."
@@ -2687,9 +2687,9 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "Why does a multi-tenant SaaS data model separate tenants and memberships tables rather than storing a single tenant_id directly on users?",
           "options": [
             "A single user may belong to multiple tenants with different roles in each organisation",
-            "PostgreSQL forbids foreign keys on users tables directly inside client-side browser code without automated verification",
-            "Memberships tables remove the need for RLS rather than validating inputs and persisting verified records safely",
-            "Tenants cannot have entitlements otherwise"
+            "Tenants cannot have entitlements otherwise",
+            "PostgreSQL completely forbids foreign keys on the users table by design in every version ever released",
+            "Memberships tables remove the need for RLS policies entirely"
           ],
           "correctIndex": 0,
           "explanation": "Module 28 models `tenants`, `memberships`, `projects`, and `entitlements` because one user may belong to more than one tenant with different roles."
@@ -2698,10 +2698,10 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-28-3",
           "prompt": "Beyond database tables, which other application layers must be scoped by verified tenant context to prevent data leakage?",
           "options": [
-            "Only CSS stylesheets",
+            "Public favicon images and static marketing assets served to every single unauthenticated visitor",
             "Cache keys, private storage file paths, background jobs, and structured logs",
-            "Only the marketing landing page rather than validating inputs and persisting verified records safely",
-            "Public favicon images instead of following the documented security and verification checklist"
+            "Only CSS stylesheets",
+            "Only the marketing landing page at the front of the site"
           ],
           "correctIndex": 1,
           "explanation": "Module 28 warns that leakage can occur via caches, private storage paths, background jobs, and logs; all must be scoped to verified tenant context."
@@ -2710,22 +2710,22 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-28-4",
           "prompt": "How should SaaS plan quotas and subscription entitlements be updated to avoid race conditions or unverified upgrades?",
           "options": [
-            "Update entitlements on the client immediately after the user clicks Upgrade without verifying server-side state, permissions, or edge-case inputs",
-            "Update entitlements idempotently only after verified provider payment events, and enforce quota limits using atomic counters",
+            "Grant unlimited quotas whenever two upgrade requests arrive concurrently",
             "Use non-atomic client-side counters stored in sessionStorage",
-            "Grant unlimited quotas whenever two requests arrive concurrently instead of following the documented security and verification checklist"
+            "Update entitlements directly in the browser client immediately after the user clicks the Upgrade button, with no server-side verification of any kind",
+            "Update entitlements idempotently only after verified provider payment events, and enforce quota limits using atomic counters"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 28 specifies verified server-side payment events processed idempotently, atomic quota counters, and defined grace/cancellation/refund rules."
         },
         {
           "id": "q-dwc-28-5",
           "prompt": "Which multi-tenant negative test cases must pass before claiming tenant isolation?",
           "options": [
-            "Tenant A user can read Tenant A's own dashboard without verifying server-side state, permissions, or edge-case inputs",
+            "Tenant A user can read Tenant A's own dashboard without any errors",
             "Cross-tenant read/write/download denial between Tenant A and B, membership removal, role downgrade, and concurrent quota limit checks",
-            "Testing with only one tenant and one admin user directly inside client-side browser code without automated verification",
-            "Relying on separate subdomains without RLS checks"
+            "Relying on separate subdomains without RLS checks",
+            "Testing with only one tenant and one administrator user throughout"
           ],
           "correctIndex": 1,
           "explanation": "Module 28 requires testing two fictional tenants across cross-tenant read/write/download denial, quota concurrency, role downgrade, cancellation, and membership removal."
@@ -2779,36 +2779,36 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-29-2",
           "prompt": "What telemetry should production monitoring track, and what security rules govern application logs?",
           "options": [
+            "Store plaintext card numbers in the logs to help with reconciliation",
             "Expose full debug logs with JWTs and customer emails on a public status page",
-            "Track uptime, errors, latency, job failures, payment reconciliation, and cost using structured request-ID logs with sensitive data redacted and private access only",
-            "Log only HTTP 200 responses and ignore payment mismatches directly inside client-side browser code without automated verification",
-            "Store plaintext card numbers in logs to help reconciliation rather than validating inputs and persisting verified records safely"
+            "Log only HTTP 200 responses and ignore every payment mismatch",
+            "Track uptime, errors, latency, job failures, payment reconciliation, and cost using structured request-ID logs with sensitive data redacted and private access only"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 29 tracks uptime, errors, latency, job failures, payment reconciliation, and cost, using structured request-ID logs with redacted secrets/PII and private access."
         },
         {
           "id": "q-dwc-29-3",
           "prompt": "What turns a backup file into a verified disaster-recovery capability?",
           "options": [
-            "Assuming cloud backups work without ever reading retention settings instead of following the documented security and verification checklist",
-            "Encrypting backups of DB, storage, and config, defining retention/RPO/RTO, and rehearsing a restore into a separate environment",
             "Restoring untested backups directly over production during a live demo",
-            "Backing up source code only while excluding the database rather than validating inputs and persisting verified records safely"
+            "Assuming cloud backups work without ever reading the retention settings",
+            "Backing up source code only while excluding the production database",
+            "Encrypting backups of DB, storage, and config, defining retention/RPO/RTO, and rehearsing a restore into a separate environment"
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "explanation": "Module 29 requires encrypted, access-restricted backups of DB, storage, and configuration with defined retention, RPO/RTO, and restore drills in a separate environment."
         },
         {
           "id": "q-dwc-29-4",
           "prompt": "Why does Module 29 recommend backward-compatible \"expand/contract\" database migrations?",
           "options": [
+            "Expand and contract migrations eliminate the need for database backups entirely",
             "Expand/contract migrations allow both old and new application code versions to run safely during deploys and code rollbacks before old columns are contracted later",
-            "Expand/contract migrations eliminate the need for backups instead of following the documented security and verification checklist",
-            "They automatically encrypt all database rows without verifying server-side state, permissions, or edge-case inputs",
-            "They prevent any schema changes from being tracked in Git"
+            "They prevent any schema changes from being tracked in Git",
+            "They automatically encrypt all database rows during every deploy"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Expand/contract migrations keep schema changes backward-compatible so rolling back application code to the known-good commit does not crash against missing/renamed columns."
         },
         {
@@ -2816,11 +2816,11 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "prompt": "After containing and rolling back a broken checkout release during an incident, what critical post-recovery step is required?",
           "options": [
             "Immediately delete all incident logs and tell no one",
+            "Restore an unverified snapshot over live production without approval",
             "Reconcile pending orders, duplicate events, payments, and fulfilments, revoke any compromised credentials, and conduct a post-incident review",
-            "Skip smoke tests on the rolled-back build without verifying server-side state, permissions, or edge-case inputs",
-            "Restore an unverified snapshot over live production without approval directly inside client-side browser code without automated verification"
+            "Skip smoke tests on the rolled-back build and assume the fix worked"
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "explanation": "Module 29 defines the incident loop (detect, triage, contain, communicate, recover, review), including revoking compromised credentials and reconciling payment/fulfilment records."
         }
       ]
@@ -2872,48 +2872,48 @@ export const VIBE_CODING_COURSE_MODULES: CourseModule[] = [
           "id": "q-dwc-30-2",
           "prompt": "Which cost categories belong in a realistic commercial unit-economics worksheet beyond the selling price?",
           "options": [
-            "Only the domain registration fee rather than validating inputs and persisting verified records safely",
             "Payment gateway fees, hosting, storage, AI token usage, transactional email, backups, domain, support burden, tax, and refunds",
             "Zero operating costs because free learning tiers remain free for commercial apps",
-            "Only the logo design cost directly inside client-side browser code without automated verification"
+            "Only the one-off domain registration fee for the first year",
+            "Only the logo design cost charged once at the beginning"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 30 stresses modelling payment fees, email/storage/AI usage, hosting/domain, backups, support, tax, and refunds—warning that free learning tiers do not guarantee free commerce."
         },
         {
           "id": "q-dwc-30-3",
           "prompt": "What must be addressed before selling across international markets?",
           "options": [
-            "Hardcode a single timezone and ignore privacy laws outside your city rather than validating inputs and persisting verified records safely",
             "Locale-aware currency/timezone formatting, translations, WCAG accessibility, merchant eligibility, tax, consumer rights, privacy compliance, and qualified local advice",
-            "Promise permanently free global shipping in all currencies without checking fees instead of following the documented security and verification checklist",
-            "Skip refund policies until after the first chargeback"
+            "Skip refund policies until after the first chargeback",
+            "Promise permanently free global shipping in all currencies without checking fees",
+            "Hardcode a single timezone and ignore privacy laws outside your city"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 30 covers locale-aware formatting, accessibility, merchant eligibility, tax, consumer rights, privacy obligations, and seeking qualified local advice before launch."
         },
         {
           "id": "q-dwc-30-4",
           "prompt": "In the capstone submission portfolio, how must you report features whose external cloud providers were unavailable during training?",
           "options": [
-            "Mark them PASS anyway based on screenshots",
             "Separate completed, mock, and untested features honestly—labelling unavailable integrations MOCK ONLY or NOT TESTED",
-            "Omit them from the test matrix so the report shows 100% pass instead of following the documented security and verification checklist",
-            "Buy live commercial plans solely to fake a test receipt without verifying server-side state, permissions, or edge-case inputs"
+            "Buy live commercial plans solely to fake a test receipt",
+            "Mark them PASS anyway based on screenshots",
+            "Quietly omit them from the test matrix entirely so that the final portfolio report shows a perfect and clean 100 percent pass rate"
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "explanation": "Module 30 Checkpoint and Walkthrough state that certification and launch claims must match actual evidence; non-commercial simulations are acceptable when labelled honestly."
         },
         {
           "id": "q-dwc-30-5",
           "prompt": "In addition to technical tests and compliant hosting, what operational and compliance items must be ready before opening to paying customers?",
           "options": [
+            "Only a countdown timer on the homepage above the fold",
             "Help/support workflow, refund policy, monitoring/incident owner, reviewed dependency licences, and accurate product claims",
-            "Only a countdown timer on the homepage directly inside client-side browser code without automated verification",
-            "An unreviewed AI-generated privacy policy claiming fake certifications",
-            "Leaving Vercel Hobby plan active while accepting live customer cards without verifying server-side state, permissions, or edge-case inputs"
+            "Leaving the Vercel Hobby plan active with all of its limits while quietly accepting real live customer card payments from the very first day onward",
+            "An unreviewed AI-generated privacy policy claiming fake certifications"
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "explanation": "Module 30 Step 5 and `## Launch only after acceptance` require a compliant commercial plan, help page, refund policy, monitoring, incident owner, licence review, and accurate claims."
         }
       ]
