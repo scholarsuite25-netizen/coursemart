@@ -127,6 +127,7 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
   const [certificateOpen, setCertificateOpen] = useState(false);
   const [autoOpenedCert, setAutoOpenedCert] = useState(false);
   const [theaterMode, setTheaterMode] = useState(false);
+  const [readerTheme, setReaderTheme] = useState<'dark' | 'light'>('dark');
 
   // Interactive Quiz modal state
   const [activeQuizModule, setActiveQuizModule] = useState<CourseModule | null>(null);
@@ -1052,7 +1053,16 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReaderTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+                            }
+                            className="px-3 py-2 rounded-lg text-xs font-bold border border-slate-600 bg-slate-800/80 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                          >
+                            {readerTheme === 'dark' ? 'Light Reader' : 'Dark Reader'}
+                          </button>
                           <button
                             type="button"
                             onClick={() => toggleLectureComplete(product.id, activeLecture.id)}
@@ -1091,9 +1101,19 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                       </div>
 
                       {/* Lesson Article Body */}
-                      <div className="space-y-4 text-slate-200 text-sm sm:text-base leading-relaxed">
+                      <div
+                        className={`space-y-4 text-sm sm:text-base leading-relaxed transition-colors ${
+                          readerTheme === 'light'
+                            ? 'bg-white text-slate-800 p-5 sm:p-7 rounded-xl border border-slate-200'
+                            : 'text-slate-200'
+                        }`}
+                      >
                         {activeLecture.textContent ? (
-                          <MarkdownContent content={activeLecture.textContent} hideQuizSpoiler />
+                          <MarkdownContent
+                            content={activeLecture.textContent}
+                            variant={readerTheme}
+                            hideQuizSpoiler
+                          />
                         ) : (
                           <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                             {activeLecture.summary}
@@ -1591,67 +1611,52 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                 <h3 className="font-display text-base font-bold text-slate-900">
                   Lecture Downloads
                 </h3>
-                {activeLecture && VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId] && (() => {
-                  const enrich = VIBE_CODING_MODULE_ENRICHMENT[activeLecture.moduleId];
-                  return (
-                    <div className="space-y-4">
-                      {enrich.sequencingNote && (
-                        <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
-                          <strong className="font-bold">Study Path Tip:</strong> {enrich.sequencingNote}
-                        </div>
-                      )}
-                      <div className="p-5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
-                        <h4 className="font-display text-sm font-bold text-slate-900">
-                          Beginner Plain-English Guide &amp; Glossary
-                        </h4>
-                        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
-                          {enrich.beginnerAnalogy}
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                          {enrich.glossary.map((g) => (
-                            <div key={g.term} className="p-2.5 rounded-lg bg-white border border-amber-200/80 text-xs">
-                              <p className="font-bold text-slate-900">{g.term}</p>
-                              <p className="text-slate-600 mt-0.5">{g.plainEnglish}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
-                        <h4 className="font-display text-sm font-bold text-slate-900">
-                          How This Transfers to Any Niche Web App
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
-                            <p className="font-bold text-emerald-900 mb-1">Booking / Clinic App</p>
-                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.bookingApp}</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
-                            <p className="font-bold text-emerald-900 mb-1">B2B SaaS Dashboard</p>
-                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.saasApp}</p>
-                          </div>
-                          <div className="p-3 rounded-lg bg-white border border-emerald-200">
-                            <p className="font-bold text-emerald-900 mb-1">Service Marketplace</p>
-                            <p className="text-slate-700 leading-relaxed">{enrich.nicheTransfer.marketplaceApp}</p>
-                          </div>
-                        </div>
-                      </div>
-                      {enrich.labFiles.length > 0 && (
-                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                          <p className="font-bold text-slate-900">
-                            Mapped Lab Files in the 23-File Companion ZIP
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {enrich.labFiles.map((lf) => (
-                              <code key={lf} className="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-800">
-                                {lf}
-                              </code>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                {product.id === 'prod-course-dwc-ai-vibe-coding' && (
+                  <div className="p-4 border border-emerald-200 rounded-lg bg-emerald-50/70 space-y-3">
+                    <div>
+                      <h4 className="font-display text-sm font-bold text-slate-900">
+                        Any-Niche Starter Templates (Booking, SaaS &amp; Marketplace)
+                      </h4>
+                      <p className="text-xs text-slate-700 mt-0.5">
+                        Use these niche-neutral templates alongside the 23-file ZIP to build a robust web app in any domain.
+                      </p>
                     </div>
-                  );
-                })()}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {[
+                        {
+                          file: 'PRODUCT_SPEC_TEMPLATE.md',
+                          desc: '1-page niche spec + RBAC + invariants',
+                          body: `# Product Spec Template (Any Niche)\n\n## 1. Niche & Target Users\n- App Name:\n- Niche (Booking / B2B SaaS / Marketplace / Custom):\n- Roles (e.g., Guest, Member, Provider/Vendor, Admin):\n\n## 2. Core Data Tables (Minor-Unit Pricing)\n- Primary entity:\n- Ownership column (user_id / workspace_id):\n- Server-enforced invariants (no double-booking, no negative totals, RLS):\n\n## 3. Verification Checklist\n- [ ] Unauthenticated private route returns 401/gate\n- [ ] Cross-user read/write blocked by RLS (403)\n- [ ] Server recomputes totals & quotas independently\n`,
+                        },
+                        {
+                          file: 'SUPABASE_CRUD_SAAS_PATTERNS.sql',
+                          desc: 'SELECT, INSERT, UPDATE, DELETE + multi-tenant RLS',
+                          body: `-- Niche-Neutral Multi-Tenant & CRUD RLS Patterns\ncreate table if not exists public.workspaces (\n  id uuid primary key default gen_random_uuid(),\n  owner_id uuid not null references auth.users(id),\n  name text not null,\n  created_at timestamptz not null default now()\n);\n\nalter table public.workspaces enable row level security;\n\ncreate policy "owners_read_own_workspaces" on public.workspaces\n  for select using (auth.uid() = owner_id);\n\ncreate policy "owners_insert_own_workspaces" on public.workspaces\n  for insert with check (auth.uid() = owner_id);\n\ncreate policy "owners_update_own_workspaces" on public.workspaces\n  for update using (auth.uid() = owner_id) with check (auth.uid() = owner_id);\n\ncreate policy "owners_delete_own_workspaces" on public.workspaces\n  for delete using (auth.uid() = owner_id);\n`,
+                        },
+                        {
+                          file: 'ANY_NICHE_LAUNCH_CHECKLIST.md',
+                          desc: 'Pre-launch security, testing & ops gate',
+                          body: `# Any-Niche Launch Readiness Checklist\n\n1. Auth & RBAC: Session verified on server; zero client-only role checks.\n2. Pricing & Quotas: Calculated in integer minor units (kobo/cents) on server.\n3. Webhooks: Raw-body HMAC verified + idempotent order/booking activation.\n4. Privacy & Legal: Privacy notice, Terms, Refund policy, and Support route live.\n5. Automated Tests: Offline unit + E2E tests pass with zero live API spend.\n`,
+                        },
+                      ].map((tpl) => (
+                        <button
+                          key={tpl.file}
+                          type="button"
+                          onClick={() => {
+                            triggerFileDownload(tpl.file, tpl.body, 'text/plain;charset=utf-8');
+                            showToast(`Downloaded ${tpl.file}`);
+                          }}
+                          className="text-left p-3 rounded-lg bg-white border border-emerald-200 hover:border-emerald-400 transition-colors cursor-pointer space-y-1"
+                        >
+                          <p className="font-mono text-[11px] font-bold text-emerald-900 truncate">
+                            {tpl.file}
+                          </p>
+                          <p className="text-[11px] text-slate-600">{tpl.desc}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {product.id === 'prod-course-dwc-ai-vibe-coding' && (
                   <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-[#d4af37]/50 rounded-lg bg-[#0a192f] text-white">
                     <div className="flex items-center gap-3">
@@ -2130,8 +2135,17 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                 const quizUnlocked = isModuleQuizUnlocked(modules, mIdx, completedIds, quizScoresByModule);
                 const requiredPass = Math.max(mod.quiz?.passingScore ?? CERTIFICATE_PASS_MARK, CERTIFICATE_PASS_MARK);
 
+                const showSectionHeader =
+                  Boolean(mod.sectionTitle) &&
+                  (mIdx === 0 || modules[mIdx - 1]?.sectionTitle !== mod.sectionTitle);
+
                 return (
                   <div key={mod.id} className={modUnlocked ? '' : 'opacity-70'}>
+                    {showSectionHeader && (
+                      <div className="px-4 py-2 bg-[#0a192f] text-[#f5c451] text-[10px] font-bold uppercase tracking-wider">
+                        {mod.sectionTitle}
+                      </div>
+                    )}
                     <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 space-y-2">
                       <div className="flex items-start gap-2.5">
                         <span
@@ -2161,6 +2175,11 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                               {modStats.completedCount}/{modStats.totalCount}
                             </span>
                           </div>
+                          {mod.isUngraded && (
+                            <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-semibold">
+                              Ungraded · Read &amp; Mark Complete
+                            </span>
+                          )}
                           <div className="mt-1.5 h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
                             <div
                               className={`h-full transition-all duration-300 ${modDone ? 'bg-emerald-600' : 'bg-[#5624d0]'
