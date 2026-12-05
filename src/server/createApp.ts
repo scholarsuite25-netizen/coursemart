@@ -101,6 +101,7 @@ import {
 import { normalizeCatalogProduct } from '../data/catalogAuthority.ts';
 import {
   calculateExtendedCartTotals,
+  isMembershipCurrentlyActive,
   isTierSufficient,
   migrateLegacyTier,
   migrateUserMemberships,
@@ -1421,7 +1422,7 @@ export function createApiApp() {
         if (resolvedItems.length > 0) {
           const memberships = await getEffectiveMemberships();
           const activeMem = memberships.find(
-            (m) => m && m.userId === effectiveUserId && m.status === 'active'
+            (m) => m && m.userId === effectiveUserId && isMembershipCurrentlyActive(m)
           );
           const userTier = activeMem ? migrateLegacyTier(activeMem.planId) : 'free';
           const serverTotals = calculateExtendedCartTotals(
@@ -3542,7 +3543,15 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
         if (m && m.id) pool.set(m.id, m);
       }
     }
-    return migrateUserMemberships(Array.from(pool.values()));
+    // Self-heal the demo/preview membership so the paid-member experience can
+    // always be demonstrated, while real memberships still expire normally.
+    return migrateUserMemberships(Array.from(pool.values())).map((m) => {
+      if (!m || m.id !== 'mem-demo-1' || m.status !== 'active') return m;
+      const expires = m.renewsAt ? new Date(m.renewsAt).getTime() : NaN;
+      return Number.isFinite(expires) && expires <= Date.now()
+        ? { ...m, renewsAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() }
+        : m;
+    });
   };
 
   /**
@@ -3637,7 +3646,7 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
         if (!isEntitled) {
           const memberships = await getEffectiveMemberships();
           const activeMembership = memberships.find(
-            (m) => m && m.userId === userId && m.status === 'active'
+            (m) => m && m.userId === userId && isMembershipCurrentlyActive(m)
           );
 
           if (activeMembership) {
@@ -3933,7 +3942,7 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
 
     const memberships = await getEffectiveMemberships();
     const activeMembership = memberships.find(
-      (m) => m && m.userId === userId && m.status === 'active'
+      (m) => m && m.userId === userId && isMembershipCurrentlyActive(m)
     );
     if (activeMembership && migrateLegacyTier(activeMembership.planId) === 'paid' && !product.isPremium) {
       return {

@@ -640,7 +640,15 @@ export const storageService = {
   getUserMemberships: (): UserMembership[] => {
     const raw = readStorage(STORAGE_KEYS.USER_MEMBERSHIPS, SEED_USER_MEMBERSHIPS);
     const migrated = migrateUserMemberships(raw);
-    return migrated;
+    // Self-heal cached demo memberships: the demo student preview must always
+    // show an active paid membership even if an older local copy has expired.
+    return migrated.map((m) => {
+      if (!m || m.id !== 'mem-demo-1' || m.status !== 'active') return m;
+      const expires = m.renewsAt ? new Date(m.renewsAt).getTime() : NaN;
+      return Number.isFinite(expires) && expires <= Date.now()
+        ? { ...m, renewsAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() }
+        : m;
+    });
   },
   saveUserMemberships: (list: UserMembership[]): void => {
     const migrated = migrateUserMemberships(list);

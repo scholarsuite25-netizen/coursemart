@@ -701,9 +701,26 @@ export function isTierSufficient(
   return rank[normalizedUser] >= rank[normalizedReq];
 }
 
+/**
+ * A membership grants entitlements only while it is active AND unexpired.
+ * Memberships without a renewsAt (legacy records) stay active. The paid
+ * 1-year pass advertises expiry, so a past renewsAt must revoke access.
+ */
+export function isMembershipCurrentlyActive(
+  membership: (UserMembership | { status?: string; renewsAt?: string | null }) | null | undefined,
+  now: Date = new Date()
+): boolean {
+  if (!membership || membership.status !== 'active') return false;
+  const renewsAt = membership.renewsAt;
+  if (!renewsAt) return true;
+  const expires = new Date(renewsAt).getTime();
+  if (!Number.isFinite(expires)) return true;
+  return expires > now.getTime();
+}
+
 export function isUnlockedByMembership(
   product: (Product | { price?: number; isPremium?: boolean; includedInMembershipTier?: any }) | null | undefined,
-  membership: (UserMembership | { status?: string; planId?: any }) | null | undefined
+  membership: (UserMembership | { status?: string; planId?: any; renewsAt?: string | null }) | null | undefined
 ): boolean {
   if (!product) return false;
 
@@ -712,8 +729,8 @@ export function isUnlockedByMembership(
     return true;
   }
 
-  // 2. Active membership is required for paid items
-  if (!membership || membership.status !== 'active') {
+  // 2. An active, unexpired membership is required for paid items
+  if (!membership || !isMembershipCurrentlyActive(membership)) {
     return false;
   }
 

@@ -2774,11 +2774,13 @@ export const SEED_USER_MEMBERSHIPS: UserMembership[] = [
     id: 'mem-demo-1',
     userId: 'user-student-1',
     planId: 'paid',
-    billingCycle: 'monthly',
+    billingCycle: 'annual',
     status: 'active',
     paymentMethod: 'card',
     startedAt: '2026-11-01T09:00:00Z',
-    renewsAt: '2026-12-01T09:00:00Z',
+    // Demo/preview account: keep it renewed so the paid-member experience can
+    // always be demonstrated. Real memberships still expire per renewsAt.
+    renewsAt: '2027-11-01T09:00:00Z',
   },
 ];
 

@@ -70,6 +70,7 @@ import {
   generateLicenseKey,
   gradeModuleQuiz,
   isLectureUnlocked,
+  isMembershipCurrentlyActive,
   isTierSufficient,
   isUnlockedByMembership as checkUnlockedByMembership,
   migrateLegacyTier,
@@ -1269,7 +1270,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const activeUserMembership = useMemo(() => {
     if (!currentUser) return null;
     const found = userMemberships.find(
-      (m) => m.userId === currentUser.id && m.status === 'active'
+      (m) => m.userId === currentUser.id && isMembershipCurrentlyActive(m)
     );
     if (!found) return null;
     return {
@@ -1814,7 +1815,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const paymentMethod: PaymentMethod = options?.paymentMethod ?? 'paystack';
 
       const userMem = userMemberships.find(
-        (m) => m.userId === activeUser.id && m.status === 'active'
+        (m) => m.userId === activeUser.id && isMembershipCurrentlyActive(m)
       );
       const userTier: MembershipTierId = userMem ? migrateLegacyTier(userMem.planId) : 'free';
 

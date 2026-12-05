@@ -16,6 +16,7 @@ import {
   getCountdownSecondsRemaining,
   getCourseProgressSummary,
   getDiscountPercent,
+  isMembershipCurrentlyActive,
   isUnlockedByMembership,
   toggleModuleLecturesCompletion,
   validateAuthForm,
@@ -551,6 +552,30 @@ test('attributeAffiliateReferral applies custom affiliate commission rate when c
   );
   assert.equal(res.attributed, true);
   assert.equal(res.commissionAmount, 14000); // 35% of 40000
+});
+
+test('isMembershipCurrentlyActive enforces renewsAt expiry while keeping legacy memberships active', () => {
+  const now = new Date('2026-12-05T00:00:00Z');
+  const base = { status: 'active' as const, planId: 'paid' as const };
+  assert.equal(isMembershipCurrentlyActive({ ...base }, now), true);
+  assert.equal(
+    isMembershipCurrentlyActive({ ...base, renewsAt: '2027-11-01T09:00:00Z' }, now),
+    true
+  );
+  assert.equal(
+    isMembershipCurrentlyActive({ ...base, renewsAt: '2026-12-01T09:00:00Z' }, now),
+    false
+  );
+  assert.equal(
+    isMembershipCurrentlyActive({ status: 'cancelled', renewsAt: '2027-01-01' }, now),
+    false
+  );
+  // Expired membership must not unlock products
+  const standard = { id: 'p', price: 10000, isPremium: false };
+  assert.equal(
+    isUnlockedByMembership(standard, { ...base, renewsAt: '2026-01-01' },),
+    false
+  );
 });
 
 test('isUnlockedByMembership unlocks standard non-premium items for paid/legacy paid members', () => {
