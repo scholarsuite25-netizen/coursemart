@@ -35,7 +35,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import type { CourseModule } from '../../types/marketplace';
+import type { CourseModule, CourseSubmission } from '../../types/marketplace';
 import {
   CERTIFICATE_PASS_MARK,
   calculateModuleProgress,
@@ -111,8 +111,13 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'transcript' | 'resources' | 'notes' | 'qa' | 'announcements'
+    'overview' | 'transcript' | 'resources' | 'notes' | 'assignments' | 'qa' | 'announcements'
   >('overview');
+  const [submissions, setSubmissions] = useState<CourseSubmission[]>([]);
+  const [submissionTitle, setSubmissionTitle] = useState('');
+  const [submissionUrl, setSubmissionUrl] = useState('');
+  const [submissionNotes, setSubmissionNotes] = useState('');
+  const [submittingAssignment, setSubmittingAssignment] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
   const [pinnedNoteText, setPinnedNoteText] = useState('');
   const [questionDraft, setQuestionDraft] = useState('');
@@ -635,6 +640,113 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
       orders[q.id] = shuffleQuestionOptionIndices(q.options.length);
     }
     return orders;
+  };
+
+  // Load learner project/assignment submissions from server (with localStorage fallback)
+  useEffect(() => {
+    if (!currentUser || !productId) return;
+    let cancelled = false;
+    const storageKey = 'cm_db_course_submissions_v1';
+    try {
+      const cached = JSON.parse(localStorage.getItem(storageKey) || '[]') as CourseSubmission[];
+      if (Array.isArray(cached)) {
+        setSubmissions(
+          cached.filter((s) => s.productId === productId && s.userId === currentUser.id)
+        );
+      }
+    } catch {
+      // ignore invalid cache
+    }
+    fetch(`/api/courses/${productId}/submissions`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; submissions?: CourseSubmission[] } | null) => {
+        if (!cancelled && data?.ok && Array.isArray(data.submissions)) {
+          setSubmissions(data.submissions);
+        }
+      })
+      .catch(() => {
+        // Offline / local mode uses cached submissions
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser, productId]);
+
+  const handleSubmitAssignment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || !product) return;
+    const title = submissionTitle.trim();
+    const notes = submissionNotes.trim();
+    const url = submissionUrl.trim();
+    if (!title || !notes) {
+      showToast('Please enter both a project title and submission notes.');
+      return;
+    }
+    if (url && !/^https?:\/\//i.test(url)) {
+      showToast('Project link must start with https:// or http://.');
+      return;
+    }
+    setSubmittingAssignment(true);
+    try {
+      const res = await fetch(`/api/courses/${product.id}/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          notes,
+          submissionUrl: url || undefined,
+          moduleId: modules.find((m) => m.lectures.some((l) => l.id === activeLecture?.id))?.id,
+          userName: currentUser.name,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { ok?: boolean; submission?: CourseSubmission };
+        if (data.submission) {
+          setSubmissions((prev) => [data.submission!, ...prev]);
+          setSubmissionTitle('');
+          setSubmissionUrl('');
+          setSubmissionNotes('');
+          showToast('Project submitted for instructor review!');
+          return;
+        }
+      }
+      if (res.status === 401 || res.status === 403) {
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        showToast(errData.error || 'Enrollment required to submit assignments.');
+        return;
+      }
+    } catch {
+      // Fallback to localStorage only when server is unreachable (offline test/dev)
+    } finally {
+      setSubmittingAssignment(false);
+    }
+    const now = new Date().toISOString();
+    const localSub: CourseSubmission = {
+      id: `sub-local-${Date.now()}`,
+      productId: product.id,
+      moduleId: modules.find((m) => m.lectures.some((l) => l.id === activeLecture?.id))?.id,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userEmail: currentUser.email,
+      title,
+      ...(url ? { submissionUrl: url } : {}),
+      notes,
+      status: 'submitted',
+      createdAt: now,
+      updatedAt: now,
+    };
+    setSubmissions((prev) => [localSub, ...prev]);
+    try {
+      const storageKey = 'cm_db_course_submissions_v1';
+      const existing = JSON.parse(localStorage.getItem(storageKey) || '[]') as CourseSubmission[];
+      localStorage.setItem(storageKey, JSON.stringify([localSub, ...(Array.isArray(existing) ? existing : [])]));
+    } catch {
+      // ignore storage quota errors
+    }
+    setSubmissionTitle('');
+    setSubmissionUrl('');
+    setSubmissionNotes('');
+    showToast('Project saved locally for review.');
   };
 
   const handleOpenModuleQuiz = (mod: CourseModule) => {
@@ -1232,6 +1344,10 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                     id: 'notes',
                     label: `Notes (${activeTimestampedNotes.length})`,
                   },
+                  {
+                    id: 'assignments',
+                    label: `Assignments (${submissions.length})`,
+                  },
                   { id: 'qa', label: `Q&A (${progress?.questions.length ?? 0})` },
                   {
                     id: 'announcements',
@@ -1591,6 +1707,126 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                     ))
                   )}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'assignments' && activeLecture && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="font-display text-base font-bold text-slate-900">
+                    Project &amp; Assignment Submissions
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Submit your practical walkthrough, repository link, or capstone evidence for instructor review.
+                  </p>
+                </div>
+
+                <form
+                  onSubmit={handleSubmitAssignment}
+                  className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="assignment-title" className="block text-xs font-bold text-slate-700 mb-1">
+                        Project / Assignment Title
+                      </label>
+                      <input
+                        id="assignment-title"
+                        type="text"
+                        value={submissionTitle}
+                        onChange={(e) => setSubmissionTitle(e.target.value)}
+                        placeholder="e.g., Module 02B Checkout Bug Fix & Tests"
+                        className="w-full h-9 px-3 text-sm bg-white border border-slate-300 rounded-md"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="assignment-url" className="block text-xs font-bold text-slate-700 mb-1">
+                        Repository / Demo URL (optional)
+                      </label>
+                      <input
+                        id="assignment-url"
+                        type="url"
+                        value={submissionUrl}
+                        onChange={(e) => setSubmissionUrl(e.target.value)}
+                        placeholder="https://github.com/your-handle/dwc-demo-store"
+                        className="w-full h-9 px-3 text-sm bg-white border border-slate-300 rounded-md"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="assignment-notes" className="block text-xs font-bold text-slate-700 mb-1">
+                      Implementation Summary &amp; Test Evidence
+                    </label>
+                    <textarea
+                      id="assignment-notes"
+                      rows={3}
+                      value={submissionNotes}
+                      onChange={(e) => setSubmissionNotes(e.target.value)}
+                      placeholder="Describe what you built, test results (PASS/FAIL), and any questions for your instructor..."
+                      className="w-full p-3 text-sm bg-white border border-slate-300 rounded-md"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={submittingAssignment}
+                    className="px-4 py-2 text-xs font-bold text-white bg-[#0a192f] hover:bg-[#112240] rounded-md disabled:opacity-60 cursor-pointer"
+                  >
+                    {submittingAssignment ? 'Submitting...' : 'Submit Assignment'}
+                  </button>
+                </form>
+
+                {submissions.length === 0 ? (
+                  <p className="text-sm text-slate-500">
+                    No project submissions yet for this course.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {submissions.map((sub) => (
+                      <div
+                        key={sub.id}
+                        className="p-4 border border-slate-200 rounded-xl bg-white space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="font-display text-sm font-bold text-slate-900">
+                            {sub.title}
+                          </h4>
+                          <span
+                            className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                              sub.status === 'reviewed'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : sub.status === 'needs-revision'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {sub.status.replace('-', ' ')}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 whitespace-pre-line">{sub.notes}</p>
+                        {sub.submissionUrl && (
+                          <a
+                            href={sub.submissionUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block text-xs font-semibold text-[#5624d0] hover:underline"
+                          >
+                            {sub.submissionUrl}
+                          </a>
+                        )}
+                        {sub.instructorFeedback && (
+                          <div className="mt-2 p-3 rounded-lg bg-[#0a192f]/5 border border-[#d4af37]/40 text-xs text-slate-800 space-y-1">
+                            <p className="font-bold text-[#0a192f]">
+                              Instructor Feedback {sub.reviewedBy ? `· ${sub.reviewedBy}` : ''}
+                            </p>
+                            <p>{sub.instructorFeedback}</p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

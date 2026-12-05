@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   DollarSign,
@@ -12,7 +12,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import type { BlogPost, Product } from '../../types/marketplace';
+import type { BlogPost, CourseSubmission, Product } from '../../types/marketplace';
 import { formatNaira } from '../../utils/currency';
 import { formatProductTypeLabel } from '../../utils/theme';
 import { ProductEditorModal } from '../admin/ProductEditorModal';
@@ -35,12 +35,67 @@ export function InstructorStudioPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null | undefined>(undefined);
   const [isYouTubeModalOpen, setIsYouTubeModalOpen] = useState(false);
+  const [submissions, setSubmissions] = useState<CourseSubmission[]>([]);
+  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({});
+  const [savingSubmissionId, setSavingSubmissionId] = useState<string | null>(null);
 
   const instructorProducts = useMemo(() => {
     if (!currentUser) return [];
     if (currentUser.role === 'admin') return products;
     return products.filter((p) => p.instructorId === currentUser.id);
   }, [products, currentUser]);
+
+  useEffect(() => {
+    if (!currentUser || (currentUser.role !== 'instructor' && currentUser.role !== 'admin')) return;
+    const courseIds = instructorProducts.filter((p) => p.type === 'course').map((p) => p.id);
+    if (courseIds.length === 0) return;
+    let cancelled = false;
+    Promise.all(
+      courseIds.slice(0, 15).map((cid) =>
+        fetch(`/api/courses/${cid}/submissions`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d: { submissions?: CourseSubmission[] } | null) => d?.submissions ?? [])
+          .catch(() => [] as CourseSubmission[])
+      )
+    ).then((batches) => {
+      if (!cancelled) {
+        setSubmissions(batches.flat());
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser, instructorProducts]);
+
+  const handleReviewSubmission = async (
+    sub: CourseSubmission,
+    nextStatus: 'reviewed' | 'needs-revision'
+  ) => {
+    if (!currentUser) return;
+    setSavingSubmissionId(sub.id);
+    const feedback = (feedbackDrafts[sub.id] ?? sub.instructorFeedback ?? '').trim();
+    try {
+      const res = await fetch(`/api/courses/${sub.productId}/submissions/${sub.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: nextStatus,
+          instructorFeedback: feedback,
+          reviewedBy: currentUser.name,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { submission?: CourseSubmission };
+        if (data.submission) {
+          setSubmissions((prev) =>
+            prev.map((item) => (item.id === sub.id ? data.submission! : item))
+          );
+        }
+      }
+    } finally {
+      setSavingSubmissionId(null);
+    }
+  };
 
   const instructorBlogs = useMemo(() => {
     if (!currentUser) return [];
@@ -313,6 +368,83 @@ export function InstructorStudioPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* Learner Project & Assignment Submissions */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-xl font-bold text-slate-900">
+            Learner Assignment Submissions ({submissions.length})
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Review learner project work and send structured instructor feedback.
+          </p>
+        </div>
+        {submissions.length === 0 ? (
+          <div className="p-6 border border-slate-200 rounded-lg bg-slate-50 text-sm text-slate-500">
+            No learner project submissions waiting for review.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {submissions.map((sub) => (
+              <div
+                key={sub.id}
+                className="p-5 border border-slate-200 rounded-lg bg-white space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-sm font-bold text-slate-900">{sub.title}</h3>
+                    <p className="text-xs text-slate-500">
+                      Submitted by {sub.userName} ({sub.userEmail || sub.userId}) · Course:{' '}
+                      {products.find((p) => p.id === sub.productId)?.title || sub.productId}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                    {sub.status.replace('-', ' ')}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-700 whitespace-pre-line">{sub.notes}</p>
+                {sub.submissionUrl && (
+                  <a
+                    href={sub.submissionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-xs font-semibold text-[#5624d0] hover:underline"
+                  >
+                    {sub.submissionUrl}
+                  </a>
+                )}
+                <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+                  <input
+                    type="text"
+                    value={feedbackDrafts[sub.id] ?? sub.instructorFeedback ?? ''}
+                    onChange={(e) =>
+                      setFeedbackDrafts((prev) => ({ ...prev, [sub.id]: e.target.value }))
+                    }
+                    placeholder="Enter instructor feedback..."
+                    className="flex-1 h-9 px-3 text-xs border border-slate-300 rounded-md"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingSubmissionId === sub.id}
+                    onClick={() => handleReviewSubmission(sub, 'reviewed')}
+                    className="px-3.5 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-md cursor-pointer disabled:opacity-50"
+                  >
+                    Approve &amp; Send Feedback
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingSubmissionId === sub.id}
+                    onClick={() => handleReviewSubmission(sub, 'needs-revision')}
+                    className="px-3.5 py-2 text-xs font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-md cursor-pointer disabled:opacity-50"
+                  >
+                    Request Revision
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {editingProduct !== undefined && (

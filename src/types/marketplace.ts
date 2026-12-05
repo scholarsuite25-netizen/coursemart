@@ -236,6 +236,7 @@ export interface Product {
     modules: CourseModule[];
     announcements?: CourseAnnouncement[];
     promoHighlights?: string[];
+    prerequisites?: string[];
   };
   ebookData?: {
     pages: number;
@@ -1034,8 +1035,26 @@ export interface GroupMembershipSeat {
   /** Email or name if unassigned. */
   label?: string;
   assignedAt?: string;
-  /** Always true while the group is active — mirrors N25 "member" paid state. */
+  /** Always true while the group is active — grants Paid Member access. */
   isActive?: boolean;
+}
+
+export interface CourseSubmission {
+  id: string;
+  productId: string;
+  moduleId?: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  title: string;
+  submissionUrl?: string;
+  notes: string;
+  status: 'submitted' | 'reviewed' | 'needs-revision';
+  instructorFeedback?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 

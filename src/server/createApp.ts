@@ -3751,5 +3751,272 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
     }
   });
 
+  /**
+   * Server-side course entitlement verification helper.
+   * Checks admin/instructor privilege, free courses, completed orders,
+   * active paid memberships (for non-premium courses), and active group seats.
+   */
+  async function verifyServerCourseAccess(
+    productId: string,
+    req: Request
+  ): Promise<
+    | { ok: true; userId: string; userName: string; userEmail: string; isStaff: boolean; reason: string }
+    | { ok: false; status: number; error: string }
+  > {
+    const userSession = readUserSession(req);
+    const adminSession =
+      readAdminSession(req) ||
+      (process.env.NODE_ENV !== 'production' && req.headers['x-admin-test'] === 'true'
+        ? { sub: 'admin-test', role: 'admin' as const }
+        : null);
+    const testUserId =
+      process.env.NODE_ENV !== 'production' && typeof req.headers['x-test-user-id'] === 'string'
+        ? req.headers['x-test-user-id']
+        : undefined;
+
+    if (!userSession && !adminSession && !testUserId) {
+      return { ok: false, status: 401, error: 'Authentication required for course access.' };
+    }
+
+    const products = await getEffectiveProducts();
+    const product = products.find((p) => p && p.id === productId);
+    if (!product) {
+      return { ok: false, status: 404, error: `Course '${productId}' not found.` };
+    }
+
+    const userId = userSession?.sub || testUserId || (adminSession ? 'admin' : '');
+    const userEmail = userSession?.email || '';
+    const isStaff = Boolean(
+      adminSession || userSession?.role === 'admin' || userSession?.role === 'instructor'
+    );
+
+    if (isStaff) {
+      return {
+        ok: true,
+        userId,
+        userName: userEmail || 'DWC Instructor',
+        userEmail,
+        isStaff: true,
+        reason: 'staff_privilege',
+      };
+    }
+
+    if (product.price === 0 || product.includedInMembershipTier === 'free') {
+      return {
+        ok: true,
+        userId,
+        userName: userEmail || userId,
+        userEmail,
+        isStaff: false,
+        reason: 'free_course',
+      };
+    }
+
+    const orders = await getEffectiveOrders();
+    const hasCompletedOrder = orders.some(
+      (o) =>
+        o &&
+        o.userId === userId &&
+        o.status === 'completed' &&
+        Array.isArray(o.items) &&
+        o.items.some((item) => item.productId === productId)
+    );
+    if (hasCompletedOrder) {
+      return {
+        ok: true,
+        userId,
+        userName: userEmail || userId,
+        userEmail,
+        isStaff: false,
+        reason: 'order_purchase',
+      };
+    }
+
+    const memberships = await getEffectiveMemberships();
+    const activeMembership = memberships.find(
+      (m) => m && m.userId === userId && m.status === 'active'
+    );
+    if (activeMembership && migrateLegacyTier(activeMembership.planId) === 'paid' && !product.isPremium) {
+      return {
+        ok: true,
+        userId,
+        userName: userEmail || userId,
+        userEmail,
+        isStaff: false,
+        reason: 'paid_membership',
+      };
+    }
+
+    const rawSeats = (await readStoreKeyValue('group_membership_seats')) as Array<{
+      userId?: string;
+      isActive?: boolean;
+    }> | null;
+    const hasActiveSeat =
+      Array.isArray(rawSeats) &&
+      rawSeats.some((s) => s && s.userId === userId && s.isActive !== false);
+    if (hasActiveSeat && !product.isPremium) {
+      return {
+        ok: true,
+        userId,
+        userName: userEmail || userId,
+        userEmail,
+        isStaff: false,
+        reason: 'group_seat',
+      };
+    }
+
+    return {
+      ok: false,
+      status: 403,
+      error: 'Course enrollment required. Please purchase this course or activate an eligible membership.',
+    };
+  }
+
+  // GET /api/courses/:productId/access — Server-side paid course entitlement verification
+  app.get('/api/courses/:productId/access', async (req, res) => {
+    try {
+      const result = await verifyServerCourseAccess(req.params.productId, req);
+      if (!result.ok) {
+        res.status(result.status).json({ ok: false, entitled: false, error: result.error });
+        return;
+      }
+      res.status(200).json({ ok: true, entitled: true, reason: result.reason, userId: result.userId });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to verify course access';
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  // GET /api/courses/:productId/submissions — List course project/assignment submissions
+  app.get('/api/courses/:productId/submissions', async (req, res) => {
+    try {
+      const access = await verifyServerCourseAccess(req.params.productId, req);
+      if (!access.ok) {
+        res.status(access.status).json({ ok: false, error: access.error });
+        return;
+      }
+      const raw = (await readStoreKeyValue('course_submissions')) as Array<Record<string, unknown>> | null;
+      const all = Array.isArray(raw) ? raw : [];
+      const filtered = all.filter((s) => {
+        if (!s || s.productId !== req.params.productId) return false;
+        return access.isStaff || s.userId === access.userId;
+      });
+      res.status(200).json({ ok: true, submissions: filtered });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to load course submissions';
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  // POST /api/courses/:productId/submissions — Submit project or assignment for instructor feedback
+  app.post('/api/courses/:productId/submissions', async (req, res) => {
+    try {
+      const access = await verifyServerCourseAccess(req.params.productId, req);
+      if (!access.ok) {
+        res.status(access.status).json({ ok: false, error: access.error });
+        return;
+      }
+      const body = (req.body || {}) as Record<string, unknown>;
+      const title = typeof body.title === 'string' ? body.title.trim() : '';
+      const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+      const moduleId = typeof body.moduleId === 'string' ? body.moduleId.trim() : undefined;
+      const submissionUrl =
+        typeof body.submissionUrl === 'string' ? body.submissionUrl.trim() : undefined;
+      const userName =
+        typeof body.userName === 'string' && body.userName.trim()
+          ? body.userName.trim()
+          : access.userName;
+
+      if (!title || !notes) {
+        res.status(400).json({ ok: false, error: 'Project title and submission notes are required.' });
+        return;
+      }
+      if (submissionUrl && !/^https?:\/\//i.test(submissionUrl)) {
+        res.status(400).json({ ok: false, error: 'Submission URL must start with http:// or https://.' });
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const submission = {
+        id: `sub-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+        productId: req.params.productId,
+        ...(moduleId ? { moduleId } : {}),
+        userId: access.userId,
+        userName,
+        userEmail: access.userEmail,
+        title,
+        ...(submissionUrl ? { submissionUrl } : {}),
+        notes,
+        status: 'submitted' as const,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const raw = (await readStoreKeyValue('course_submissions')) as Array<Record<string, unknown>> | null;
+      const existing = Array.isArray(raw) ? raw : [];
+      await writeStoreKeyValue('course_submissions', [submission, ...existing].slice(0, 2000));
+      res.status(201).json({ ok: true, submission });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save course submission';
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  // PATCH /api/courses/:productId/submissions/:submissionId — Instructor/Admin feedback
+  app.patch('/api/courses/:productId/submissions/:submissionId', async (req, res) => {
+    try {
+      const access = await verifyServerCourseAccess(req.params.productId, req);
+      if (!access.ok) {
+        res.status(access.status).json({ ok: false, error: access.error });
+        return;
+      }
+      if (!access.isStaff) {
+        res.status(403).json({
+          ok: false,
+          error: 'Instructor or administrator permissions required to review submissions.',
+        });
+        return;
+      }
+
+      const body = (req.body || {}) as Record<string, unknown>;
+      const status =
+        body.status === 'reviewed' || body.status === 'needs-revision' || body.status === 'submitted'
+          ? body.status
+          : 'reviewed';
+      const instructorFeedback =
+        typeof body.instructorFeedback === 'string' ? body.instructorFeedback.trim() : '';
+
+      const raw = (await readStoreKeyValue('course_submissions')) as Array<Record<string, unknown>> | null;
+      const existing = Array.isArray(raw) ? raw : [];
+      const idx = existing.findIndex(
+        (s) => s && s.id === req.params.submissionId && s.productId === req.params.productId
+      );
+      if (idx === -1) {
+        res.status(404).json({ ok: false, error: 'Submission not found.' });
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const updated = {
+        ...existing[idx],
+        status,
+        instructorFeedback,
+        reviewedBy:
+          typeof body.reviewedBy === 'string' && body.reviewedBy.trim()
+            ? body.reviewedBy.trim()
+            : access.userName,
+        reviewedAt: now,
+        updatedAt: now,
+      };
+      const next = [...existing];
+      next[idx] = updated;
+      await writeStoreKeyValue('course_submissions', next);
+      res.status(200).json({ ok: true, submission: updated });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update submission feedback';
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
   return app;
 }

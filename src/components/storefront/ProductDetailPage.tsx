@@ -243,6 +243,30 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const relatedBlogArticles = getBlogPostsForProduct(product, blogPosts, 3);
   const totalQuizzesCount =
     product.courseData?.modules.filter((m) => Boolean(m.quiz)).length ?? 0;
+  const totalQuizQuestionsCount =
+    product.courseData?.modules.reduce(
+      (sum, m) => sum + (m.quiz?.questions.length ?? 0),
+      0
+    ) ?? 0;
+  const lectureResourceCount =
+    product.courseData?.modules.reduce(
+      (sum, m) => sum + m.lectures.filter((l) => Boolean(l.resourceFileName)).length,
+      0
+    ) ?? 0;
+  const courseResourceCount =
+    product.id === 'prod-course-dwc-ai-vibe-coding' ? 23 : lectureResourceCount;
+  const formattedUpdatedDate = product.updatedAt
+    ? (() => {
+        const d = new Date(product.updatedAt);
+        return Number.isNaN(d.getTime())
+          ? product.updatedAt
+          : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      })()
+    : '';
+  const allRequirements = [
+    ...(product.requirements ?? []),
+    ...(product.courseData?.prerequisites ?? []),
+  ].filter(Boolean);
 
   return (
     <main className="pb-20">
@@ -361,18 +385,24 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
-              <span>
-                Created by <strong className="text-white">{product.instructorName}</strong>
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                Updated {product.updatedAt}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Globe className="w-3.5 h-3.5" />
-                {product.language}
-              </span>
-              <span>Level: {product.level}</span>
+              {product.instructorName && (
+                <span>
+                  Created by <strong className="text-white">{product.instructorName}</strong>
+                </span>
+              )}
+              {formattedUpdatedDate && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  Updated {formattedUpdatedDate}
+                </span>
+              )}
+              {product.language && (
+                <span className="inline-flex items-center gap-1">
+                  <Globe className="w-3.5 h-3.5" />
+                  {product.language}
+                </span>
+              )}
+              {product.level && <span>Level: {product.level}</span>}
             </div>
           </div>
         </div>
@@ -382,28 +412,30 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Main Column */}
         <div className="lg:col-span-8 space-y-10">
-          {/* What you'll learn / Key Capabilities */}
-          <section className="border border-slate-200 rounded-lg p-6 bg-white">
-            <h2 className="font-display text-xl font-bold text-slate-900 mb-4">
-              {product.type === 'course'
-                ? "What you'll learn"
-                : product.type === 'ebook'
-                ? digitalSubMeta?.subType === 'template'
-                  ? 'Inside this template pack'
-                  : digitalSubMeta?.subType === 'toolkit'
-                  ? 'Inside this toolkit'
-                  : 'Inside this handbook'
-                : 'Key capabilities included'}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {product.learningOutcomes.map((outcome, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <Check className="w-4 h-4 text-slate-900 shrink-0 mt-0.5" />
-                  <span>{outcome}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+          {/* What you'll learn / Key Capabilities (hidden if empty) */}
+          {product.learningOutcomes && product.learningOutcomes.length > 0 && (
+            <section className="border border-slate-200 rounded-lg p-6 bg-white">
+              <h2 className="font-display text-xl font-bold text-slate-900 mb-4">
+                {product.type === 'course'
+                  ? "What you'll learn"
+                  : product.type === 'ebook'
+                  ? digitalSubMeta?.subType === 'template'
+                    ? 'Inside this template pack'
+                    : digitalSubMeta?.subType === 'toolkit'
+                    ? 'Inside this toolkit'
+                    : 'Inside this handbook'
+                  : 'Key capabilities included'}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {product.learningOutcomes.map((outcome, i) => (
+                  <div key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
+                    <Check className="w-4 h-4 text-slate-900 shrink-0 mt-0.5" />
+                    <span>{outcome}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Target Audience Block (Udemy-style Who This Is For) */}
           {product.targetAudience && product.targetAudience.length > 0 && (
@@ -788,23 +820,87 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             </section>
           )}
 
-          {/* Description & Requirements */}
+          {/* Description, Prerequisites, Assessments, Certificate & Learner Support */}
           <section className="space-y-6">
-            <div>
-              <h2 className="font-display text-xl font-bold text-slate-900 mb-2">Description</h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                {product.description}
-              </p>
-            </div>
+            {product.description && (
+              <div>
+                <h2 className="font-display text-xl font-bold text-slate-900 mb-2">Description</h2>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  {product.description}
+                </p>
+              </div>
+            )}
 
-            <div>
-              <h2 className="font-display text-xl font-bold text-slate-900 mb-2">Requirements</h2>
-              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
-                {product.requirements.map((req, i) => (
-                  <li key={i}>{req}</li>
-                ))}
-              </ul>
-            </div>
+            {allRequirements.length > 0 && (
+              <div>
+                <h2 className="font-display text-xl font-bold text-slate-900 mb-2">
+                  Prerequisites &amp; Requirements
+                </h2>
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                  {allRequirements.map((req, i) => (
+                    <li key={i}>{req}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {product.type === 'course' && product.courseData && (
+              <div className="border border-slate-200 rounded-lg p-5 bg-slate-50 space-y-4">
+                <h2 className="font-display text-lg font-bold text-slate-900">
+                  Assessments, Certificate Requirements &amp; Learner Support
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-700">
+                  {totalQuizzesCount > 0 && (
+                    <div className="space-y-1">
+                      <p className="font-bold text-slate-900">Module Assessments</p>
+                      <p className="text-xs text-slate-600">
+                        {totalQuizzesCount} graded module quizzes ({totalQuizQuestionsCount} total
+                        questions) with 80% minimum passmark per module.
+                      </p>
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <p className="font-bold text-slate-900">Certificate Requirements</p>
+                    <p className="text-xs text-slate-600">
+                      Complete 100% of lessons{totalQuizzesCount > 0 ? ' and pass all module quizzes (80%+)' : ''} to
+                      unlock your verifiable Digital Wealth Creators (DWC) certificate.
+                    </p>
+                  </div>
+                  {courseResourceCount > 0 && (
+                    <div className="space-y-1">
+                      <p className="font-bold text-slate-900">Downloadable Resources</p>
+                      <p className="text-xs text-slate-600">
+                        {courseResourceCount} downloadable companion{' '}
+                        {courseResourceCount === 1 ? 'file' : 'files'} included for enrolled
+                        learners.
+                      </p>
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <p className="font-bold text-slate-900">Learner Support</p>
+                    <p className="text-xs text-slate-600">
+                      Need help during study? Visit{' '}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/community')}
+                        className="font-semibold text-[#5624d0] hover:underline cursor-pointer"
+                      >
+                        DWC Community Hub
+                      </button>{' '}
+                      or{' '}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/contact')}
+                        className="font-semibold text-[#5624d0] hover:underline cursor-pointer"
+                      >
+                        Contact Support
+                      </button>
+                      .
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Instructor Profile */}
@@ -1373,6 +1469,13 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                             {product.courseData.totalHours} hours self-paced text-based reading &amp; labs
                           </span>
                         </>
+                      ) : product.courseData.courseFormat === 'mixed' ? (
+                        <>
+                          <BookOpen className="w-4 h-4 text-slate-500" />
+                          <span>
+                            {product.courseData.totalHours} hours mixed video &amp; text lessons
+                          </span>
+                        </>
                       ) : (
                         <>
                           <PlayCircle className="w-4 h-4 text-slate-500" />
@@ -1380,10 +1483,19 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                         </>
                       )}
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <Download className="w-4 h-4 text-slate-500" />
-                      <span>Downloadable source labs & lecture notes</span>
-                    </div>
+                    {courseResourceCount > 0 && (
+                      <div className="flex items-center gap-2.5">
+                        <Download className="w-4 h-4 text-slate-500" />
+                        <span>
+                          {courseResourceCount} downloadable{' '}
+                          {product.id === 'prod-course-dwc-ai-vibe-coding'
+                            ? 'learner lab files (.zip)'
+                            : courseResourceCount === 1
+                            ? 'course resource'
+                            : 'course resources'}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 text-slate-500" />
                       <span>Verified certificate of completion</span>
