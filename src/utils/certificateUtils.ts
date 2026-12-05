@@ -35,7 +35,7 @@ export interface QrSvgOptions {
   margin?: number;
 }
 
-export const ISSUER_NAME = 'CourseMart & Digital Wealth Creators';
+export const ISSUER_NAME = 'Digital Wealth Creators (DWC)';
 export const ISSUING_AUTHORITY = 'S. B. OMOTOSO (FCIA, MILR, MSc, MNIM)';
 
 /**

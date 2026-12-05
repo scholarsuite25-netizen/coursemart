@@ -180,9 +180,8 @@ export function VerifyCertificatePage({ certificateId }: VerifyCertificatePagePr
             Certificate & Credential Verification
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Verify the authentic accreditation of any Digital Wealth Creators (DWC) digital certificate, issued by{' '}
-            <strong className="text-slate-900 dark:text-white">{ISSUER_NAME}</strong> under the endorsement of{' '}
-            <strong className="text-slate-900 dark:text-white">{ISSUING_AUTHORITY}</strong>.
+            Verify the authenticity of any Digital Wealth Creators (DWC) digital certificate, issued by{' '}
+            <strong className="text-slate-900 dark:text-white">{ISSUER_NAME}</strong>.
           </p>
         </div>
 
@@ -420,8 +419,8 @@ export function VerifyCertificatePage({ certificateId }: VerifyCertificatePagePr
           <div className="flex items-start gap-2.5">
             <GraduationCap className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
             <div>
-              <strong className="block text-slate-900 dark:text-white">Accredited Pedagogy</strong>
-              Awarded only after completing 100% of video curriculum, quizzes, and project assessments.
+              <strong className="block text-slate-900 dark:text-white">Verified Curriculum Completion</strong>
+              Awarded only after completing 100% of course curriculum, quizzes, and project assessments.
             </div>
           </div>
           <div className="flex items-start gap-2.5">

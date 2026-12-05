@@ -41,7 +41,7 @@ export function MembershipPage() {
     showToast,
   } = useStore();
 
-  const [billingCycle, setBillingCycle] = useState<'annual' | 'masterclass'>('annual');
+  const [billingCycle, setBillingCycle] = useState<'annual'>('annual');
   const [checkoutPlan, setCheckoutPlan] = useState<MembershipPlan | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('paystack');
   const [paystackOption, setPaystackOption] = useState<PaystackPaymentOptionId>('all');
@@ -73,9 +73,7 @@ export function MembershipPage() {
   const currentPlanRawPrice =
     !checkoutPlan || checkoutPlan.id === 'free'
       ? 0
-      : billingCycle === 'masterclass'
-        ? (checkoutPlan.masterclassPrice ?? 25000)
-        : checkoutPlan.annualPrice;
+      : checkoutPlan.annualPrice;
 
   const discountAmount = appliedCoupon
     ? appliedCoupon.discountType === 'percent'
@@ -232,8 +230,8 @@ export function MembershipPage() {
     <main className="pb-20 bg-white">
       {/* SEO: canonical, OpenGraph and OfferCatalog + breadcrumb JSON-LD */}
       <SeoHead
-        title="Membership Plans — Free, Standard ₦10k & Master Class ₦25k"
-        description="Compare DWC membership tiers: start free, or unlock the Standard 1-Year Pass (₦10,000) and Master Class 1-Year Pass (₦25,000) with 50% member discounts, full course access and mentorship."
+        title="Membership Plans — Free & 1-Year All-Access Pass (₦20,000)"
+        description="Start free or unlock the 1-Year All-Access Membership (₦20,000 / year) for all standard courses & digital resources on Digital Wealth Creators, plus 50% off premium items."
         canonical={`${DEFAULT_SITE_URL}/membership`}
         ogType="website"
         jsonLd={[
@@ -258,7 +256,7 @@ export function MembershipPage() {
                 DWC Group Membership Pass (15 Seats, ₦75,000)
               </h2>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-                A Group Admin or institution representative registers for a maximum of 15 seats with one lump-sum payment. Every assigned member gets their N25 paid-seat status. Perfect for campuses, cohorts, and teams. Groups can also access Enquiry-help desk services and booked mentorship sessions through the platform.
+                A Group Admin or institution representative registers up to 15 paid member seats with one lump-sum payment of ₦75,000 (₦5,000 per seat). Each assigned member receives Paid Membership access across courses and digital resources, managed via the Group Memberships panel.
               </p>
             </div>
             <button
@@ -277,45 +275,16 @@ export function MembershipPage() {
         <div className="max-w-4xl mx-auto px-4 lg:px-8 py-12 lg:py-16 text-center space-y-5">
           <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#112240] text-[#f5c451] border border-[#d4af37]/40 mx-auto">
             <Crown className="w-3.5 h-3.5" />
-            <span>Digital Wealth Creators · All-Access Tiers</span>
+            <span>Digital Wealth Creators · Simple 1-Year Membership</span>
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight text-balance">
-            Unlock Courses, Digital Tools, and Member-Only Savings.
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white leading-tight text-balance">
+            One Membership: ₦20,000 for 1 Full Year.
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
-            Choose your learning path: start 100% free with open catalog courses, or upgrade to an
-            all-access pass for unrestricted resource downloads, masterclasses, and automatic 50% checkout savings on Premium items.
+            Start free to explore previews, or unlock our single 1-Year All-Access Membership (₦20,000/year) for all standard courses and digital resources on the website, plus 50% off premium items.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
-            {/* Standard ₦10k vs Master Class ₦25k Segmented Switch */}
-            <div
-              role="group"
-              aria-label="Membership options"
-              className="inline-flex items-center p-1 bg-[#112240] border border-[#263d66] rounded-lg shadow-inner"
-            >
-              <button
-                type="button"
-                onClick={() => setBillingCycle('annual')}
-                className={`px-4 py-2 text-xs font-bold rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${billingCycle === 'annual'
-                  ? 'bg-[#d4af37] text-[#0a192f] shadow'
-                  : 'text-slate-200 hover:text-white'
-                  }`}
-              >
-                Standard 1-Year Pass (₦10,000 / yr)
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle('masterclass')}
-                className={`px-4 py-2 text-xs font-bold rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${billingCycle === 'masterclass'
-                  ? 'bg-[#d4af37] text-[#0a192f] shadow'
-                  : 'text-slate-200 hover:text-white'
-                  }`}
-              >
-                Master Class 1-Year Pass (₦25,000 / yr · Online Training)
-              </button>
-            </div>
-
             {!currentUser && (
               <button
                 type="button"
@@ -342,7 +311,7 @@ export function MembershipPage() {
                   Active Membership Pass
                 </p>
                 <h2 className="font-display text-lg font-extrabold text-slate-900">
-                  {activeMembershipPlan.name} · {activeUserMembership.billingCycle === 'annual' ? 'Standard 1-Year' : 'Master Class 1-Year'} Pass
+                  {activeMembershipPlan.name} · 1-Year All-Access Pass
                 </h2>
                 <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
                   Automatic {activeMembershipPlan.storeDiscountPercent}% store discount active · Renews{' '}
@@ -453,70 +422,66 @@ export function MembershipPage() {
             </div>
           </div>
 
-          {/* 2. Standard 1-Year Pass Card (₦10,000 / year) */}
-          <div className="rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-[#0a192f] text-white border-2 border-slate-700 hover:border-[#d4af37]/60 shadow-lg hover:shadow-xl transition-all relative overflow-hidden">
+          {/* 2. Single 1-Year All-Access Pass Card (₦20,000 / year) */}
+          <div className="rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-[#0a192f] via-[#0e2242] to-[#0a192f] text-white border-2 border-[#d4af37] shadow-2xl relative overflow-hidden">
             <div className="space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#112240] text-[#f5c451] border border-[#263d66]">
-                    Self-Paced Pass
+                    1-Year All-Access
                   </span>
                   <h2 className="font-display text-2xl font-black text-white mt-2">
-                    Standard 1-Year
+                    Paid Membership
                   </h2>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-[#112240] text-[#f5c451] flex items-center justify-center font-bold border border-[#d4af37]/30">
+                <div className="w-9 h-9 rounded-full bg-[#d4af37] text-[#0a192f] flex items-center justify-center font-bold shadow">
                   <Crown className="w-4 h-4" />
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Full 1-year access to all resources and catalog courses without masterclass training, plus 50% off Premium products.
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Full 1-year access to all standard courses and digital resources on the website, plus 50% automatic discount on Premium items.
               </p>
 
-              <div className="pt-2 pb-4 border-b border-slate-700/60">
+              <div className="pt-2 pb-4 border-b border-[#d4af37]/30">
                 <div className="flex items-baseline gap-1.5">
                   <span className="font-display text-3xl sm:text-4xl font-black text-[#f5c451] tabular-nums">
-                    ₦10,000
+                    ₦20,000
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-300">
                     / year
                   </span>
                 </div>
                 <p className="text-xs text-amber-300 font-semibold mt-1.5 flex items-center gap-1">
                   <Check className="w-3.5 h-3.5 text-amber-400" />
-                  <span>50% discount on all Premium products</span>
+                  <span>50% automatic discount on all Premium products</span>
                 </p>
               </div>
 
               <ul className="space-y-2.5 text-xs sm:text-sm pt-1">
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-200">100% catalog access to all courses (text & video)</span>
+                  <span className="text-slate-100">1-Year access to all standard courses (text &amp; video)</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-200">All digital resources, eBooks, templates & toolkits</span>
+                  <span className="text-slate-100">All standard digital resources, eBooks, templates &amp; toolkits</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-200">Automatic 50% discount on products labeled Premium</span>
+                  <span className="text-slate-100">Automatic 50% discount on products labeled Premium</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-200">Full Community Chat channels & support forum</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="w-4 h-4 text-slate-500 font-bold shrink-0 mt-0.5 text-center">·</span>
-                  <span className="text-slate-400 italic">Self-paced learning without live masterclasses</span>
+                  <span className="text-slate-100">Full Community Chat channels &amp; Member Prompt Vault</span>
                 </li>
               </ul>
             </div>
 
             <div className="pt-6">
-              {activeUserMembership?.planId === 'paid' && activeUserMembership.billingCycle === 'annual' ? (
-                <div className="w-full py-3 px-4 rounded-xl text-center text-xs font-bold bg-[#112240] text-[#f5c451] border border-[#d4af37]/40 inline-flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#f5c451]" />
+              {activeUserMembership?.planId === 'paid' ? (
+                <div className="w-full py-3 px-4 rounded-xl text-center text-xs font-bold bg-[#d4af37] text-[#0a192f] inline-flex items-center justify-center gap-1.5 shadow">
+                  <CheckCircle2 className="w-4 h-4" />
                   <span>Your Current Active Plan</span>
                 </div>
               ) : (
@@ -527,97 +492,9 @@ export function MembershipPage() {
                     const paidPlan = membershipPlans.find((p) => p.id === 'paid');
                     if (paidPlan) handleOpenSubscribe(paidPlan);
                   }}
-                  className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#112240] text-[#f5c451] border border-[#d4af37]/60 hover:bg-[#1a335e] transition-colors cursor-pointer shadow"
-                >
-                  Subscribe Standard (₦10,000 / yr)
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* 3. VIP Master Class 1-Year Pass Card (₦25,000 / year) */}
-          <div className="rounded-2xl p-6 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-[#0a192f] via-[#0e2242] to-[#0a192f] text-white border-2 border-[#d4af37] shadow-2xl relative overflow-hidden hover:scale-[1.01] transition-transform">
-            <div className="absolute -top-3 right-5">
-              <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-[#f5c451] to-[#d4af37] text-[#0a192f] shadow-md border border-white/20">
-                ⭐ Master Class VIP
-              </span>
-            </div>
-
-            <div className="space-y-4 pt-1">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#f5c451]">
-                    Complete Mastermind
-                  </span>
-                  <h2 className="font-display text-2xl font-black text-white mt-1">
-                    Master Class 1-Year
-                  </h2>
-                </div>
-                <div className="w-9 h-9 rounded-full bg-[#d4af37] text-[#0a192f] flex items-center justify-center font-black shadow">
-                  <Crown className="w-4 h-4" />
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                One year access to all resources and catalog courses PLUS online masterclass training & VIP Prompt Vault.
-              </p>
-
-              <div className="pt-2 pb-4 border-b border-[#d4af37]/30">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="font-display text-3xl sm:text-4xl font-black text-white tabular-nums">
-                    ₦25,000
-                  </span>
-                  <span className="text-xs text-[#f5c451] font-semibold">
-                    / year · All-Inclusive
-                  </span>
-                </div>
-                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#d4af37] text-[#0a192f]">
-                  <Check className="w-3 h-3 text-[#0a192f]" />
-                  <span>Online Master Class Training Included</span>
-                </div>
-              </div>
-
-              <ul className="space-y-2.5 text-xs sm:text-sm pt-1">
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-white font-medium">1-Year online masterclass training workshops</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-100">100% all resources, video & text courses unlocked</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-100">VIP AI Prompt Vault access with verified agents</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-100">Automatic 50% discount on products labeled Premium</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#f5c451] shrink-0 mt-0.5" />
-                  <span className="text-slate-100">Promoter & Facilitator direct support & reviews</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-6">
-              {activeUserMembership?.planId === 'paid' && activeUserMembership.billingCycle === 'masterclass' ? (
-                <div className="w-full py-3 px-4 rounded-xl text-center text-xs font-bold bg-[#d4af37] text-[#0a192f] inline-flex items-center justify-center gap-1.5 shadow">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Your Current VIP Tier</span>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBillingCycle('masterclass');
-                    const paidPlan = membershipPlans.find((p) => p.id === 'paid');
-                    if (paidPlan) handleOpenSubscribe(paidPlan);
-                  }}
                   className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-[#d4af37] hover:bg-[#e5bf45] text-[#0a192f] transition-all cursor-pointer shadow-lg hover:shadow-xl"
                 >
-                  Join Master Class VIP (₦25,000 / yr)
+                  Subscribe 1-Year Pass (₦20,000 / yr)
                 </button>
               )}
             </div>
@@ -669,68 +546,31 @@ export function MembershipPage() {
               </ul>
             </div>
 
-            {/* Standard ₦10k Tier Deep Dive */}
-            <div className="p-6 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+            {/* Paid ₦20k 1-Year All-Access Deep Dive */}
+            <div className="p-6 rounded-xl border border-[#d4af37]/60 bg-amber-50/30 space-y-3 md:col-span-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#112240] text-[#f5c451] flex items-center justify-center font-bold text-sm">
+                <div className="w-8 h-8 rounded-lg bg-[#d4af37] text-[#0a192f] flex items-center justify-center font-bold text-sm">
                   2
                 </div>
                 <h3 className="font-display text-base font-bold text-slate-900">
-                  Standard 1-Year (₦10,000)
+                  Paid Membership — 1-Year All-Access (₦20,000 / year)
                 </h3>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Who it is for:</strong> Self-paced builders, developers, and educators who want all materials without live sessions.
+                <strong>Who it is for:</strong> Builders, creators, and teams who want 1-year access to all standard courses and digital resources on the website, plus 50% off premium items.
               </p>
               <ul className="space-y-1.5 text-xs text-slate-700">
                 <li className="flex items-start gap-1.5">
-                  <span className="text-[#0a192f] font-bold">✔</span>
-                  <span><strong>All Resources Access:</strong> Unrestricted access to all courses, eBooks, templates, and toolkits.</span>
+                  <span className="text-amber-700 font-bold">✔</span>
+                  <span><strong>1-Year All-Access:</strong> Full access to all standard courses (₦10,000 value each) and digital resources (₦5,000 value each) for 12 months.</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="text-[#0a192f] font-bold">✔</span>
+                  <span className="text-amber-700 font-bold">✔</span>
                   <span><strong>50% Premium Discount:</strong> Instant 50% discount on all products labeled Premium at checkout.</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="text-[#0a192f] font-bold">✔</span>
-                  <span><strong>Self-Directed Pace:</strong> Learn when you want without recurring scheduled masterclass obligations.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="text-[#0a192f] font-bold">✔</span>
-                  <span><strong>Immediate ROI:</strong> Buying two premium products saves more than the entire ₦10,000 annual fee.</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* VIP Masterclass ₦25k Tier Deep Dive */}
-            <div className="p-6 rounded-xl border border-[#d4af37]/60 bg-amber-50/30 space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#d4af37] text-[#0a192f] flex items-center justify-center font-bold text-sm">
-                  3
-                </div>
-                <h3 className="font-display text-base font-bold text-slate-900">
-                  Master Class 1-Year (₦25,000)
-                </h3>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                <strong>Who it is for:</strong> Serious creators, tech founders, and leaders who demand hands-on live guidance.
-              </p>
-              <ul className="space-y-1.5 text-xs text-slate-700">
-                <li className="flex items-start gap-1.5">
                   <span className="text-amber-700 font-bold">✔</span>
-                  <span><strong>Online Masterclass Training:</strong> Live virtual workshops, hands-on labs, and expert feedback.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="text-amber-700 font-bold">✔</span>
-                  <span><strong>VIP Prompt Vault:</strong> Exclusive access to production AI prompts, agents, and templates.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="text-amber-700 font-bold">✔</span>
-                  <span><strong>All Resources Included:</strong> Unlocked access to every video course, text guide, and software tool.</span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="text-amber-700 font-bold">✔</span>
-                  <span><strong>50% Premium Discount:</strong> Half-price savings on all premium digital product purchases.</span>
+                  <span><strong>Member Prompt Vault &amp; Community:</strong> Access to AI prompt templates, community channels, and verifiable certificates.</span>
                 </li>
               </ul>
             </div>
@@ -744,61 +584,43 @@ export function MembershipPage() {
               Side-by-Side Entitlement Matrix
             </h2>
             <p className="text-xs text-slate-700 font-medium">
-              Compare features across Free, Standard, and Master Class plans.
+              Compare Free Member and Paid Membership (₦20,000 / year).
             </p>
           </div>
           <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
             <table className="w-full text-left text-xs sm:text-sm whitespace-nowrap leading-none border-collapse">
               <thead className="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-800">
                 <tr>
-                  <th className="px-4 py-2 whitespace-nowrap align-middle">Capability & Entitlement</th>
+                  <th className="px-4 py-2 whitespace-nowrap align-middle">Capability &amp; Entitlement</th>
                   <th className="px-4 py-2 text-slate-900 whitespace-nowrap align-middle">Free Member</th>
-                  <th className="px-4 py-2 text-slate-900 whitespace-nowrap align-middle">Standard 1-Year (₦10k)</th>
-                  <th className="px-4 py-2 text-amber-950 bg-amber-50/70 whitespace-nowrap align-middle">Master Class 1-Year (₦25k)</th>
+                  <th className="px-4 py-2 text-amber-950 bg-amber-50/70 whitespace-nowrap align-middle">Paid Membership (₦20,000 / yr)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 <tr className="hover:bg-slate-50/60 transition-colors">
                   <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Annual Pricing</td>
-                  <td className="px-4 py-2 text-slate-800 font-bold whitespace-nowrap align-middle">₦0 (Forever)</td>
-                  <td className="px-4 py-2 text-slate-950 font-black whitespace-nowrap align-middle">₦10,000 / year</td>
-                  <td className="px-4 py-2 text-amber-950 font-black bg-amber-50/40 whitespace-nowrap align-middle">₦25,000 / year</td>
+                  <td className="px-4 py-2 text-slate-800 font-bold whitespace-nowrap align-middle">₦0</td>
+                  <td className="px-4 py-2 text-amber-950 font-black bg-amber-50/40 whitespace-nowrap align-middle">₦20,000 / 1 year</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Course Formats Included</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Free Text, Video & Multimedia</td>
-                  <td className="px-4 py-2 text-slate-950 font-bold whitespace-nowrap align-middle">100% Courses (Text, Video, Audio, Infographics)</td>
-                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">100% All Courses + Mastermind Labs</td>
-                </tr>
-                <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Online Master Class Training</td>
-                  <td className="px-4 py-2 text-slate-600 font-medium whitespace-nowrap align-middle">Not Included</td>
-                  <td className="px-4 py-2 text-slate-700 font-medium whitespace-nowrap align-middle">Not Included (Self-Paced)</td>
-                  <td className="px-4 py-2 text-emerald-800 font-extrabold bg-amber-50/40 whitespace-nowrap align-middle">✔ Included (1-Year Online Training)</td>
+                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Standard Courses &amp; Resources</td>
+                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Previews &amp; Individual Purchase (₦10k / ₦5k)</td>
+                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">100% Unlocked for 1 Year</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
                   <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Discount on Premium Products</td>
                   <td className="px-4 py-2 text-slate-600 font-medium whitespace-nowrap align-middle">0% (Full Price)</td>
-                  <td className="px-4 py-2 text-emerald-800 font-bold whitespace-nowrap align-middle">50% Automatic Discount</td>
                   <td className="px-4 py-2 text-emerald-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">50% Automatic Discount</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">VIP AI Prompt Vault</td>
+                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Member Prompt Vault</td>
                   <td className="px-4 py-2 text-slate-600 font-medium whitespace-nowrap align-middle">Sample Prompts Only</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Standard Prompts</td>
-                  <td className="px-4 py-2 text-purple-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">✔ Full VIP Access (Photography & Vision)</td>
-                </tr>
-                <tr className="hover:bg-slate-50/60 transition-colors">
-                  <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Downloadable Resources</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Free Deliverables</td>
-                  <td className="px-4 py-2 text-slate-950 font-bold whitespace-nowrap align-middle">All eBooks, Toolkits, Software</td>
-                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">All eBooks, Toolkits, Software</td>
+                  <td className="px-4 py-2 text-purple-800 font-bold bg-amber-50/40 whitespace-nowrap align-middle">✔ Full Access</td>
                 </tr>
                 <tr className="hover:bg-slate-50/60 transition-colors">
                   <td className="px-4 py-2 font-bold text-slate-900 whitespace-nowrap align-middle">Community Support</td>
                   <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Public Channels</td>
-                  <td className="px-4 py-2 text-slate-800 font-medium whitespace-nowrap align-middle">Full Community Channels</td>
-                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">Facilitator Mentorship & S.B.O Hub</td>
+                  <td className="px-4 py-2 text-amber-950 font-bold bg-amber-50/40 whitespace-nowrap align-middle">Full Community Channels</td>
                 </tr>
               </tbody>
             </table>
@@ -834,10 +656,7 @@ export function MembershipPage() {
                 <div>
                   <p className="text-sm font-bold text-slate-900">{checkoutPlan.name}</p>
                   <p className="text-xs text-slate-500">
-                    {billingCycle === 'masterclass'
-                      ? '1-Year Master Class Pass (Includes Online Training)'
-                      : '1-Year Standard Pass (without masterclass training)'} ·{' '}
-                    50% Off Premium Products
+                    1-Year All-Access Membership · 50% Off Premium Products
                   </p>
                 </div>
                 <div className="text-right">
@@ -1011,10 +830,7 @@ export function MembershipPage() {
                       />
                       <a
                         href={buildWhatsAppUrl(
-                          `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I am activating the ${checkoutPlan.name} (${billingCycle === 'masterclass'
-                            ? '₦25,000 1-Year Master Class Pass with Online Training'
-                            : '₦10,000 1-Year Standard Pass without masterclass training'
-                          }) membership via GTB transfer.`
+                          `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I am activating the ${checkoutPlan.name} (₦20,000 1-Year All-Access Pass) membership via GTB transfer.`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"

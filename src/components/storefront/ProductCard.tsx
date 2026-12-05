@@ -1,5 +1,6 @@
 import { Check, Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { getAuthoritativeProductRating } from '../../data/catalogAuthority';
 import type { Product } from '../../types/marketplace';
 import { getDiscountPercent } from '../../utils/commerce';
 import { formatNaira } from '../../utils/currency';
@@ -21,7 +22,9 @@ export function ProductCard({ product }: ProductCardProps) {
     toggleWishlist,
     isOwnedByCurrentUser,
     activeMembershipPlan,
+    reviews,
   } = useStore();
+  const { averageRating, reviewCount } = getAuthoritativeProductRating(product.id, reviews);
 
   const isPaidMember = activeMembershipPlan?.id === 'paid';
   const effectivePrice = product.isPremium && isPaidMember
@@ -62,9 +65,6 @@ export function ProductCard({ product }: ProductCardProps) {
             <span className="truncate font-medium">
               {formatProductTypeLabel(product.type, product.digitalSubType)} · {product.formatLabel}
             </span>
-            {product.bestseller && (
-              <span className="font-semibold text-amber-800 shrink-0">Bestseller</span>
-            )}
           </div>
 
           <button
@@ -82,7 +82,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </p>
 
           <div className="mt-2">
-            <RatingStars rating={product.rating} reviewCount={product.reviewCount} />
+            <RatingStars rating={averageRating} reviewCount={reviewCount} />
           </div>
         </div>
 

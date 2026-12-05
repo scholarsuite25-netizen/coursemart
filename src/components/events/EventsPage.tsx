@@ -367,14 +367,17 @@ export function EventsPage() {
               const seats = getEventSeatStats(ev, eventRegistrations);
               const meta = EVENT_FORMAT_META[ev.format];
               const startDate = new Date(ev.startAt);
+              const tzOption = ev.timezone.includes('WAT') ? 'Africa/Lagos' : undefined;
               const dateLabel = startDate.toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric',
+                ...(tzOption ? { timeZone: tzOption } : {}),
               });
               const timeLabel = startDate.toLocaleTimeString('en-US', {
                 hour: 'numeric',
                 minute: '2-digit',
+                ...(tzOption ? { timeZone: tzOption } : {}),
               });
 
               return (
@@ -614,7 +617,10 @@ export function EventsPage() {
                   <div>
                     <p className="text-slate-500">Session Access</p>
                     <p className="font-bold text-slate-900 text-sm">
-                      {new Date(selectedEvent.startAt).toLocaleString()} ({selectedEvent.timezone})
+                      {new Date(selectedEvent.startAt).toLocaleString('en-US', {
+                        ...(selectedEvent.timezone.includes('WAT') ? { timeZone: 'Africa/Lagos' } : {}),
+                      })}{' '}
+                      ({selectedEvent.timezone})
                     </p>
                     <p className="text-slate-600">{selectedEvent.locationOrLink}</p>
                   </div>

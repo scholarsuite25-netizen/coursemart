@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { getAuthoritativeProductRating } from '../../data/catalogAuthority';
 import type { CourseLecture, EbookChapter } from '../../types/marketplace';
 import {
   getBlogPostsForProduct,
@@ -69,6 +70,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     products,
     blogPosts,
     reviews,
+    orders,
     appearance,
     navigate,
     addToCart,
@@ -88,6 +90,14 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
 
   const accent = getAccentTheme(appearance.accentTheme);
   const product = products.find((p) => p.slug === slug);
+  const authoritativeRating = product
+    ? getAuthoritativeProductRating(product.id, reviews)
+    : { averageRating: 0, reviewCount: 0 };
+  const realBuyerCount = product
+    ? orders.filter(
+        (o) => o.status === 'completed' && o.items.some((i) => i.productId === product.id)
+      ).length
+    : 0;
 
   // Analytics (fires on mount + slug change)
   const trackPageView = useStore().trackPageView;
@@ -327,11 +337,6 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   <span>Premium Resource · 50% Off for Paid Members</span>
                 </span>
               )}
-              {product.bestseller && (
-                <span className="px-2 py-0.5 text-xs font-bold bg-[#d4af37] text-[#0a192f] rounded">
-                  Bestseller
-                </span>
-              )}
               {product.includedInMembershipTier && (
                 <button
                   type="button"
@@ -342,11 +347,17 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   <span>Included in {product.includedInMembershipTier.toUpperCase()} Membership</span>
                 </button>
               )}
-              <RatingStars rating={product.rating} reviewCount={product.reviewCount} onDark />
-              <span className="text-slate-300 tabular-nums">
-                {product.studentsCount.toLocaleString()}{' '}
-                {product.type === 'course' ? 'students' : 'buyers'}
-              </span>
+              <RatingStars
+                rating={authoritativeRating.averageRating}
+                reviewCount={authoritativeRating.reviewCount}
+                onDark
+              />
+              {realBuyerCount > 0 && (
+                <span className="text-slate-300 tabular-nums">
+                  {realBuyerCount.toLocaleString()}{' '}
+                  {product.type === 'course' ? 'enrolled learners' : 'verified buyers'}
+                </span>
+              )}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-300">
@@ -904,11 +915,27 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             {/* 5★–1★ Distribution Histogram */}
             <div className="border border-slate-200 rounded-lg p-5 bg-slate-50 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-3 text-center">
-                <p className="font-display text-4xl font-extrabold text-[#b4690e] tabular-nums">
-                  {product.rating.toFixed(1)}
-                </p>
-                <RatingStars rating={product.rating} compact />
-                <p className="text-xs text-slate-500 mt-1">Student & Buyer Rating</p>
+                {authoritativeRating.reviewCount > 0 ? (
+                  <>
+                    <p className="font-display text-4xl font-extrabold text-[#b4690e] tabular-nums">
+                      {authoritativeRating.averageRating.toFixed(1)}
+                    </p>
+                    <RatingStars
+                      rating={authoritativeRating.averageRating}
+                      reviewCount={authoritativeRating.reviewCount}
+                      compact
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      Based on {authoritativeRating.reviewCount}{' '}
+                      {authoritativeRating.reviewCount === 1 ? 'review' : 'reviews'}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-display text-2xl font-extrabold text-slate-700">—</p>
+                    <p className="text-xs text-slate-500 mt-1">No verified reviews yet</p>
+                  </>
+                )}
               </div>
               <div className="md:col-span-9 space-y-1.5">
                 {ratingBreakdown.map((row) => (

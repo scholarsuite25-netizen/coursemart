@@ -38,6 +38,10 @@ import {
 import { generateProductCoverDataUri } from '../utils/coverGenerator.ts';
 import { ensureFullCourseCurriculum } from './fullCourseCurricula.ts';
 import { VIBE_CODING_COURSE_PRODUCT } from './vibeCodingCourse.ts';
+import {
+  MEMBERSHIP_ANNUAL_PRICE,
+  normalizeCatalogProduct,
+} from './catalogAuthority.ts';
 
 export const HERO_BANNER_IMAGE =
   '/src/assets/images/hero_learning_workspace_1794890414767.jpg';
@@ -1764,7 +1768,9 @@ const RAW_SEED_PRODUCTS: Product[] = [
   },
 ];
 
-export const SEED_PRODUCTS: Product[] = RAW_SEED_PRODUCTS.map(ensureFullCourseCurriculum);
+export const SEED_PRODUCTS: Product[] = RAW_SEED_PRODUCTS.map((p) =>
+  normalizeCatalogProduct(ensureFullCourseCurriculum(p))
+);
 
 export const SEED_BLOG_POSTS: BlogPost[] = [
   ...REAL_WEALTH_BLOGS,
@@ -2751,27 +2757,25 @@ export const SEED_MEMBERSHIP_PLANS: MembershipPlan[] = [
   {
     id: 'paid',
     name: 'Paid Member',
-    audienceLabel: 'For professionals, creators & engineering leads',
+    audienceLabel: '1-Year All-Access Pass',
     tagline:
-      'Full platform access, all paid courses & resources included, plus 50% discount on premium products. Choose Standard 1-Year Access (₦10,000 without online training) or Master Class 1-Year Access (₦25,000 with online training included).',
-    monthlyPrice: 1000,
-    annualPrice: 10000,
-    masterclassPrice: 25000,
-    oneTimePrice: 25000,
+      'One simple 1-year membership (₦20,000 / year) giving access to all standard courses & digital resources on the website, plus 50% automatic discount on premium items.',
+    monthlyPrice: 0,
+    annualPrice: MEMBERSHIP_ANNUAL_PRICE,
+    oneTimePrice: MEMBERSHIP_ANNUAL_PRICE,
     includesOnlineTraining: false,
-    includesMasterclassTraining: true,
+    includesMasterclassTraining: false,
     storeDiscountPercent: 50,
-    courseAccessLabel: '100% Catalog Courses unlocked',
-    digitalAccessLabel: 'All paid digital resources + 50% off premium products',
+    courseAccessLabel: 'All standard courses & 1-year access unlocked',
+    digitalAccessLabel: 'All standard digital resources + 50% off premium items',
     supportLevel: 'Priority Mentor Q&A + Direct WhatsApp Desk',
     featured: true,
     perks: [
-      'Instant unlock for all paid courses & digital deliverables across DIGITAL WEALTH CREATORS',
+      '1-Year All-Access Pass for ₦20,000 / year — no confusing sub-tiers',
+      'Instant unlock for all standard courses & digital deliverables across Digital Wealth Creators (DWC)',
       '50% automatic Member Discount on all Premium Products at checkout',
-      'Standard 1-Year Access: ₦10,000 / year (All resources without master class online training)',
-      'Master Class 1-Year Access: ₦25,000 / year (All resources WITH master class online training included)',
       'Full interactive access to Member Prompt Vault & AI templates',
-      'Verifiable certificates, priority mentor Q&A, and cohort office hours',
+      'Verifiable certificates and community discussion channels',
     ],
   },
 ];
@@ -2903,7 +2907,7 @@ export const SEED_EVENTS: CoursemartEvent[] = [
     subtitle:
       'Build, unit-test, and deploy a full-stack React + Supabase + Paystack web application live in one intensive 3-hour studio.',
     description:
-      'A practical hands-on engineering workshop led by Dr. Elena Vance. Instead of fragile AI prompting, you will practice specification-first coding, strict TypeScript domain boundaries, database schema design, and zero-downtime Vercel + Supabase deployment.',
+      'A practical hands-on engineering workshop led by Babatunde Adeyemi. Instead of fragile AI prompting, you will practice specification-first coding, strict TypeScript domain boundaries, database schema design, and zero-downtime Vercel + Supabase deployment.',
     format: 'workshop',
     category: 'Vibe Coding',
     deliveryMode: 'Live Virtual (Zoom / Meet)',
@@ -2911,9 +2915,9 @@ export const SEED_EVENTS: CoursemartEvent[] = [
     startAt: '2026-12-05T15:00:00Z',
     endAt: '2026-12-05T18:00:00Z',
     timezone: 'WAT (UTC+1)',
-    speakerName: 'Dr. Elena Vance',
+    speakerName: 'Babatunde Adeyemi',
     speakerRole: 'Principal Systems Architect',
-    speakerAvatar: INSTRUCTOR_AVATAR,
+    speakerAvatar: '/images/avatars/babatunde-adeyemi.jpg',
     coverImage: BLOG_AI_VIBE_IMAGE,
     price: 0,
     capacity: 120,
@@ -2967,9 +2971,9 @@ export const SEED_EVENTS: CoursemartEvent[] = [
     startAt: '2026-12-12T10:00:00Z',
     endAt: '2026-12-12T13:00:00Z',
     timezone: 'WAT (UTC+1)',
-    speakerName: 'Marcus Sterling',
-    speakerRole: 'Platform Operations Director',
-    speakerAvatar: INSTRUCTOR_AVATAR,
+    speakerName: 'S. B. OMOTOSO, FCIA',
+    speakerRole: 'Founder & Executive Lead',
+    speakerAvatar: '/images/avatars/sb-omotoso.jpg',
     coverImage: BLOG_LEADERSHIP_MENTORSHIP_IMAGE,
     price: 25000,
     capacity: 80,

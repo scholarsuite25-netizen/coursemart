@@ -1,0 +1,101 @@
+import type { Product, ProductReview } from '../types/marketplace';
+
+export const FLAT_COURSE_PRICE = 10000;
+export const FLAT_RESOURCE_PRICE = 5000;
+export const MEMBERSHIP_ANNUAL_PRICE = 20000;
+export const GROUP_PASS_PRODUCT_ID = 'prod-group-membership';
+export const GROUP_PASS_TOTAL_PRICE = 75000;
+export const GROUP_PASS_SEATS = 15;
+export const GROUP_PASS_PER_SEAT_PRICE = GROUP_PASS_TOTAL_PRICE / GROUP_PASS_SEATS; // 5000
+
+export const FLAGSHIP_VIBE_CODING_ID = 'prod-course-dwc-ai-vibe-coding';
+
+/**
+ * Single authoritative normalizer applied to seed and cached catalog products.
+ * Enforces flat-rate pricing (₦10,000 courses, ₦5,000 resources, ₦75,000 15-seat Group Pass),
+ * clears unsupported static bestseller flags, and keeps flagship course format labels accurate.
+ */
+export function normalizeCatalogProduct(product: Product): Product {
+  if (product.id === GROUP_PASS_PRODUCT_ID) {
+    return {
+      ...product,
+      title: `DWC Group Membership Pass (${GROUP_PASS_SEATS} Seats, ₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()})`,
+      subtitle: `One Group Admin pass covering ${GROUP_PASS_SEATS} paid member seats at ₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()} per seat (₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()} total).`,
+      description: `DWC Group Membership Pass: pay ₦${GROUP_PASS_TOTAL_PRICE.toLocaleString()} once for ${GROUP_PASS_SEATS} paid member seats (₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()} per seat). Your Group Admin manages all ${GROUP_PASS_SEATS} seat assignments via the Group Memberships panel, granting each seated member full Paid Membership entitlements.`,
+      instructorName:
+        product.instructorName === 'Marcus Sterling'
+          ? 'S. B. OMOTOSO, FCIA'
+          : product.instructorName,
+      instructorAvatar:
+        product.instructorName === 'Marcus Sterling' || !product.instructorAvatar
+          ? '/images/avatars/sb-omotoso.jpg'
+          : product.instructorAvatar,
+      price: GROUP_PASS_TOTAL_PRICE,
+      originalPrice: Math.max(product.originalPrice || 0, GROUP_PASS_TOTAL_PRICE),
+      formatLabel: `Group Pass (${GROUP_PASS_SEATS} Seats · ₦${GROUP_PASS_PER_SEAT_PRICE.toLocaleString()}/seat)`,
+      bestseller: false,
+    };
+  }
+
+  const flatPrice = product.type === 'course' ? FLAT_COURSE_PRICE : FLAT_RESOURCE_PRICE;
+
+  if (product.id === FLAGSHIP_VIBE_CODING_ID) {
+    return {
+      ...product,
+      price: flatPrice,
+      originalPrice: Math.max(product.originalPrice || 0, flatPrice),
+      formatLabel: 'Self-Paced Text-Based Curriculum · 33 Lessons · 23 Lab Files',
+      bestseller: false,
+      courseData: product.courseData
+        ? {
+            ...product.courseData,
+            courseFormat: 'text',
+          }
+        : product.courseData,
+    };
+  }
+
+  return {
+    ...product,
+    price: flatPrice,
+    originalPrice: Math.max(product.originalPrice || 0, flatPrice),
+    bestseller: false,
+  };
+}
+
+/**
+ * Computes average rating and review count strictly from real stored reviews.
+ * Returns { averageRating: 0, reviewCount: 0 } when no reviews exist.
+ */
+export function getAuthoritativeProductRating(
+  productId: string,
+  reviews: ProductReview[]
+): { averageRating: number; reviewCount: number } {
+  const productReviews = Array.isArray(reviews)
+    ? reviews.filter((r) => r.productId === productId)
+    : [];
+  if (productReviews.length === 0) {
+    return { averageRating: 0, reviewCount: 0 };
+  }
+  const sum = productReviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+  const averageRating = Math.round((sum / productReviews.length) * 10) / 10;
+  return { averageRating, reviewCount: productReviews.length };
+}
+
+/**
+ * Computes live catalogue counts from published products.
+ */
+export function getCatalogCounts(products: Product[]): {
+  totalPublished: number;
+  coursesCount: number;
+  digitalProductsCount: number;
+  softwareCount: number;
+} {
+  const published = products.filter((p) => p.status === 'published');
+  return {
+    totalPublished: published.length,
+    coursesCount: published.filter((p) => p.type === 'course').length,
+    digitalProductsCount: published.filter((p) => p.type === 'ebook').length,
+    softwareCount: published.filter((p) => p.type === 'software').length,
+  };
+}

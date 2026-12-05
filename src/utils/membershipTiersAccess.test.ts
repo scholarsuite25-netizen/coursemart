@@ -114,10 +114,11 @@ describe('Milestone 1: Free & Paid Membership Tiers, Access Control, 50% Discoun
       assert.equal(freePlan.storeDiscountPercent, 0);
 
       const paidPlan = plans.find((p) => p.id === 'paid')!;
-      assert.equal(paidPlan.annualPrice, 10000); // ₦10,000/yr without masterclass training
-      assert.equal(paidPlan.masterclassPrice, 25000); // ₦25,000/yr with master class online training
+      assert.equal(paidPlan.monthlyPrice, 0);
+      assert.equal(paidPlan.annualPrice, 20000); // Single ₦20,000/yr all-access tier
+      assert.equal(paidPlan.masterclassPrice, undefined);
       assert.equal(paidPlan.storeDiscountPercent, 50); // 50% discount on premium products
-      assert.equal(paidPlan.includesMasterclassTraining, true);
+      assert.equal(paidPlan.includesMasterclassTraining, false);
     });
   });
 

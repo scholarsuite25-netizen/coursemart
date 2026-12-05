@@ -97,6 +97,7 @@ import {
   SEED_USER_MEMBERSHIPS,
   SEED_COUPONS,
 } from '../data/seedData.ts';
+import { normalizeCatalogProduct } from '../data/catalogAuthority.ts';
 import {
   isTierSufficient,
   migrateLegacyTier,
@@ -1230,7 +1231,7 @@ export function createApiApp() {
       .map((p) => {
         if (p.id === 'prod-course-dwc-ai-vibe-coding') {
           const seedVibe = SEED_PRODUCTS.find((sp) => sp.id === 'prod-course-dwc-ai-vibe-coding');
-          if (!seedVibe) return p;
+          if (!seedVibe) return normalizeCatalogProduct(p as never);
           const mods = (p as { courseData?: { modules?: unknown[] } }).courseData?.modules;
           const hasValidVibe =
             Array.isArray(mods) &&
@@ -1241,7 +1242,7 @@ export function createApiApp() {
             return seedVibe;
           }
         }
-        return p;
+        return normalizeCatalogProduct(p as never);
       });
   }
 

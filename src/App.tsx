@@ -7,8 +7,7 @@ import { Header } from './components/storefront/Header';
 import { StorefrontPage } from './components/storefront/StorefrontPage';
 import { EnquiryAssistantWidget } from './components/storefront/EnquiryAssistantWidget';
 import { PwaInstallPrompt } from './components/common/PwaInstallPrompt';
-import { TripwireWelcomeModal } from './components/storefront/TripwireWelcomeModal';
-import { ExitIntentModal } from './components/storefront/ExitIntentModal';
+
 import { parseAppRoute } from './utils/catalogAndBlogs';
 
 // Route-level code splitting: only the shell and the default landing page load
@@ -265,8 +264,6 @@ function AppRouter() {
       <PwaInstallPrompt />
 
       <CartDrawer />
-      <TripwireWelcomeModal />
-      <ExitIntentModal />
 
       {toastMessage && (
         <div

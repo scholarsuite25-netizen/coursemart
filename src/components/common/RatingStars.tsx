@@ -13,6 +13,9 @@ export function RatingStars({
   compact = false,
   onDark = false,
 }: RatingStarsProps) {
+  if ((typeof reviewCount === 'number' && reviewCount <= 0) || rating <= 0) {
+    return null;
+  }
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.4;
 

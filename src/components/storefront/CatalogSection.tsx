@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { getCatalogCounts } from '../../data/catalogAuthority';
 import type { DifficultyLevel, ProductFilterState, ProductType } from '../../types/marketplace';
 import { filterAndSortProducts } from '../../utils/commerce';
 import { ProductCard } from './ProductCard';
@@ -18,6 +19,8 @@ export function CatalogSection() {
     () => filterAndSortProducts(products, filters, false),
     [products, filters]
   );
+
+  const catalogCounts = useMemo(() => getCatalogCounts(products), [products]);
 
   const resetFilters = () => {
     setFilters({
@@ -48,8 +51,9 @@ export function CatalogSection() {
             Digital Catalog
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Filter across video courses, digital products (eBooks, templates, toolkits), and
-            licensed software.
+            Filter across text &amp; video courses ({catalogCounts.coursesCount}), digital products
+            ({catalogCounts.digitalProductsCount} eBooks, templates, toolkits), and software (
+            {catalogCounts.softwareCount}).
           </p>
         </div>
 
@@ -92,7 +96,10 @@ export function CatalogSection() {
           </button>
 
           <span className="text-sm font-medium text-slate-600 tabular-nums">
-            Showing <strong className="text-slate-900">{filteredProducts.length}</strong> results
+            Showing <strong className="text-slate-900">{filteredProducts.length}</strong> of{' '}
+            <strong className="text-slate-900">{catalogCounts.totalPublished}</strong> total catalog
+            items ({catalogCounts.coursesCount} courses · {catalogCounts.digitalProductsCount}{' '}
+            digital products · {catalogCounts.softwareCount} software)
           </span>
 
           {hasActiveFilters && (

@@ -307,7 +307,18 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
             </button>
 
             <span className="text-xs font-medium text-slate-600 tabular-nums">
-              <strong className="text-slate-900">{filteredProducts.length}</strong> items
+              <strong className="text-slate-900">{filteredProducts.length}</strong>{' '}
+              {scope.kind === 'courses'
+                ? filteredProducts.length === 1
+                  ? 'published course'
+                  : 'published courses'
+                : scope.kind === 'software'
+                ? filteredProducts.length === 1
+                  ? 'software license'
+                  : 'software licenses'
+                : filteredProducts.length === 1
+                ? 'digital item'
+                : 'digital items'}
             </span>
 
             {hasActiveFilters && (

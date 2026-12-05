@@ -24,7 +24,7 @@ export function StorefrontPage() {
                 Featured Releases
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Highest-rated engineering courses, handbooks, and commercial starter kits.
+                Featured courses, handbooks, templates, and commercial starter kits.
               </p>
             </div>
           </div>
@@ -48,7 +48,7 @@ export function StorefrontPage() {
             <div>
               <PlayCircle className="w-6 h-6 text-[#0a192f] mb-3" />
               <h3 className="font-display text-base font-bold text-slate-900">
-                Structured Video LMS
+                Structured Text &amp; Video LMS
               </h3>
               <p className="text-sm text-slate-600 mt-1 leading-relaxed">
                 Track module completion, save timestamped lecture notes, and earn verified certificates.

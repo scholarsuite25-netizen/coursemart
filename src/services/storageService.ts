@@ -27,6 +27,10 @@ import {
   SEED_GROUP_MEMBERSHIP_SEATS,
 } from '../data/seedData';
 import { REAL_WEALTH_TUTORIALS } from '../data/realWealthContent';
+import {
+  MEMBERSHIP_ANNUAL_PRICE,
+  normalizeCatalogProduct,
+} from '../data/catalogAuthority';
 import type {
   AffiliateConversion,
   AffiliatePayoutRequest,
@@ -492,12 +496,12 @@ export const storageService = {
           }
         }
         if (item && item.includedInMembershipTier && ['starter', 'pro', 'vip', 'enterprise'].includes(item.includedInMembershipTier as string)) {
-          return {
+          return normalizeCatalogProduct({
             ...item,
             includedInMembershipTier: migrateLegacyTier(item.includedInMembershipTier),
-          };
+          });
         }
-        return item;
+        return normalizeCatalogProduct(item);
       });
   },
   saveProducts: (products: Product[]): void => writeStorage(STORAGE_KEYS.PRODUCTS, products),
@@ -620,7 +624,9 @@ export const storageService = {
         (p) =>
           p &&
           p.id === 'paid' &&
-          (p.annualPrice !== 10000 || p.masterclassPrice !== 25000 || !p.includesMasterclassTraining)
+          (p.annualPrice !== MEMBERSHIP_ANNUAL_PRICE ||
+            p.monthlyPrice !== 0 ||
+            Boolean(p.masterclassPrice))
       );
     if (hasLegacyPlans || hasOutdatedPricing || !Array.isArray(raw) || raw.length === 0) {
       writeStorage(STORAGE_KEYS.MEMBERSHIP_PLANS, SEED_MEMBERSHIP_PLANS);
