@@ -19,7 +19,6 @@ export function LoginPage({ mode }: LoginPageProps) {
     confirmPasswordReset,
     registerUser,
     navigate,
-    quickLoginAsRole,
     setIsCartOpen,
   } = useStore();
   const accent = getAccentTheme(appearance.accentTheme);
@@ -309,34 +308,13 @@ export function LoginPage({ mode }: LoginPageProps) {
       const data = (await resp.json()) as { error?: string };
       setFormError(
         data.error ||
-          'Google sign-in is not configured on this deployment. Please use email sign-up or Demo Student below.'
+          'Google sign-in is not configured on this deployment. Please use email sign-up or sign-in.'
       );
     } catch {
       setFormError('Could not reach Google sign-in endpoint right now.');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleAutofillDemo = (role: 'customer' | 'instructor') => {
-    setFieldErrors({});
-    setFormError(null);
-    if (role === 'instructor') {
-      setTab('login');
-      setEmail('instructor@coursemart.io');
-      setPassword('demo1234');
-    } else {
-      setTab('login');
-      setEmail('student@coursemart.io');
-      setPassword('demo1234');
-    }
-  };
-
-  const handleInstantLogin = (role: 'customer' | 'instructor') => {
-    const user = quickLoginAsRole(role);
-    if (!user) return;
-    if (role === 'instructor') redirectAfterAuth('/instructor');
-    else redirectAfterAuth('/library');
   };
 
   if (isAdminMode) {
@@ -873,40 +851,6 @@ export function LoginPage({ mode }: LoginPageProps) {
           )}
         </form>
 
-        {/* Instant Demo Role Switcher (non-production only) */}
-        {!import.meta.env.PROD && (
-          <div className="pt-5 border-t border-slate-200 space-y-3">
-            <p className="text-xs font-bold text-slate-700">Instant Demo Role Switcher</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleInstantLogin('customer')}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold border border-slate-300 rounded-md text-slate-800 hover:bg-slate-50 cursor-pointer"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Demo Student</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleInstantLogin('instructor')}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold border border-slate-300 rounded-md text-slate-800 hover:bg-slate-50 cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-indigo-700" />
-                <span>Demo Instructor</span>
-              </button>
-            </div>
-            <div className="flex items-center justify-between pt-1 text-xs text-slate-500">
-              <button
-                type="button"
-                onClick={() => handleAutofillDemo('customer')}
-                className="hover:text-slate-900 underline cursor-pointer"
-              >
-                Autofill preview student
-              </button>
-              <span className="text-[11px] text-slate-400">Preview role switcher</span>
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );

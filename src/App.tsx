@@ -159,6 +159,7 @@ function AppRouter() {
     initSessionRecording(route);
   }, [route]);
 
+  const isLoginPage = parsed.page === 'login' || parsed.page === 'admin-login';
   const isStandaloneShell =
     parsed.page === 'admin' ||
     parsed.page === 'admin-login' ||
@@ -287,15 +288,15 @@ function AppRouter() {
 
       {!isStandaloneShell && <Footer />}
 
-      {!isStandaloneShell && (
+      {!isStandaloneShell && !isLoginPage && (
         <Suspense fallback={null}>
           <EnquiryAssistantWidget />
         </Suspense>
       )}
 
-      <PwaInstallPrompt />
+      {!isLoginPage && <PwaInstallPrompt />}
 
-      <CookieConsentBanner />
+      {!isLoginPage && <CookieConsentBanner />}
 
       <CartDrawer />
 
