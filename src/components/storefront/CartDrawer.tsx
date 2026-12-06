@@ -72,7 +72,52 @@ export function CartDrawer() {
     licenses: LicenseKey[];
   } | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [verifyFeedback, setVerifyFeedback] = useState<{
+    outcome: 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
+    message: string;
+  } | null>(null);
   const checkoutInFlightRef = useRef(false);
+
+  const getOrCreateCheckoutIdempotencyKey = (userId: string) => {
+    const signature = [
+      userId,
+      paymentMethod,
+      appliedCouponCode || 'none',
+      totals.grandTotal,
+      cart.map((c) => `${c.productId}:${c.variantId || ''}:${c.tierId || ''}`).sort().join(','),
+    ].join('|');
+    const storageKey = 'dwc_checkout_idem_v1';
+    try {
+      const raw = window.sessionStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { signature?: string; key?: string; createdAt?: number };
+        if (
+          parsed.signature === signature &&
+          parsed.key &&
+          typeof parsed.createdAt === 'number' &&
+          Date.now() - parsed.createdAt < 20 * 60_000
+        ) {
+          return parsed.key;
+        }
+      }
+      const nextKey = `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      window.sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({ signature, key: nextKey, createdAt: Date.now() })
+      );
+      return nextKey;
+    } catch {
+      return `idem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+  };
+
+  const clearCheckoutIdempotencyKey = () => {
+    try {
+      window.sessionStorage.removeItem('dwc_checkout_idem_v1');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -139,18 +184,24 @@ export function CartDrawer() {
     // requires no payment. Mark it verified so the order is completed and the
     // items are delivered into the customer's Learning & Digital Library.
     let paystackVerified = totals.grandTotal === 0;
+    setVerifyFeedback(null);
 
     if ((paymentMethod === 'paystack' || paymentMethod === 'card') && totals.grandTotal > 0) {
       setIsProcessingPaystack(true);
+      const idempotencyKey = getOrCreateCheckoutIdempotencyKey(activeUser.id);
       try {
         const resp = await fetch('/api/paystack/initialize', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': idempotencyKey,
+          },
           body: JSON.stringify({
             email: activeUser.email,
             amountNgn: totals.grandTotal,
             channels: resolvePaystackChannels(paystackOption),
-            reference: `CM-${Date.now()}`,
+            idempotencyKey,
+            reference: `CM-${idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}`,
             callbackUrl: typeof window !== 'undefined' ? window.location.origin + '/library?tab=orders' : undefined,
             metadata: {
               paystackOption,
@@ -173,7 +224,9 @@ export function CartDrawer() {
           error?: string;
         };
         if (!resp.ok) {
-          setCheckoutError(data.error || 'Paystack initialization failed.');
+          setCheckoutError(
+            data.error || 'Paystack initialization failed. Please check your details and retry.'
+          );
           setIsProcessingPaystack(false);
           checkoutInFlightRef.current = false;
           return;
@@ -183,7 +236,12 @@ export function CartDrawer() {
           setPaystackAuthUrl(data.authorizationUrl);
         }
       } catch {
-        // Safe offline fallback
+        setCheckoutError(
+          'Network error or timeout connecting to Paystack. Your card was not charged — please retry.'
+        );
+        setIsProcessingPaystack(false);
+        checkoutInFlightRef.current = false;
+        return;
       } finally {
         setIsProcessingPaystack(false);
       }
@@ -205,6 +263,7 @@ export function CartDrawer() {
       setCheckoutError(res.error ?? 'Unable to complete checkout.');
       return;
     }
+    clearCheckoutIdempotencyKey();
     setCompletedReceipt({
       order: res.order,
       licenses: res.generatedLicenses ?? [],
@@ -306,16 +365,23 @@ export function CartDrawer() {
                       disabled={isVerifyingPaystack}
                       onClick={async () => {
                         setIsVerifyingPaystack(true);
+                        setVerifyFeedback(null);
                         const check = await verifyPaystackReference(
                           completedReceipt.order.paymentReference!
                         );
                         setIsVerifyingPaystack(false);
                         if (check.verified) {
+                          setVerifyFeedback(null);
                           setCompletedReceipt((prev) =>
                             prev ? { ...prev, order: { ...prev.order, status: 'completed' } } : prev
                           );
                           setPaystackAuthUrl(null);
                         } else {
+                          const outcome =
+                            check.paymentOutcome && check.paymentOutcome !== 'success'
+                              ? check.paymentOutcome
+                              : 'pending';
+                          setVerifyFeedback({ outcome, message: check.message });
                           showToast(check.message);
                         }
                       }}
@@ -325,9 +391,32 @@ export function CartDrawer() {
                       <span>
                         {isVerifyingPaystack
                           ? 'Checking Paystack Settlement...'
-                          : 'I Completed Payment — Verify Now'}
+                          : verifyFeedback
+                            ? 'Retry Paystack Verification'
+                            : 'I Completed Payment — Verify Now'}
                       </span>
                     </button>
+                  )}
+                  {verifyFeedback && (
+                    <div
+                      role="alert"
+                      className={`p-3 rounded-md border text-xs space-y-1 ${
+                        verifyFeedback.outcome === 'failed' || verifyFeedback.outcome === 'error'
+                          ? 'bg-rose-950/80 border-rose-500/60 text-rose-100'
+                          : 'bg-amber-950/70 border-amber-400/60 text-amber-100'
+                      }`}
+                    >
+                      <p className="font-bold">
+                        {verifyFeedback.outcome === 'failed'
+                          ? 'Payment Declined / Failed'
+                          : verifyFeedback.outcome === 'abandoned'
+                            ? 'Payment Abandoned'
+                            : verifyFeedback.outcome === 'error'
+                              ? 'Verification Network Error'
+                              : 'Payment Pending Confirmation'}
+                      </p>
+                      <p>{verifyFeedback.message}</p>
+                    </div>
                   )}
                 </div>
               ) : (
@@ -352,11 +441,25 @@ export function CartDrawer() {
                         {TINTOL_PAYMENT_DETAILS.bankFullName}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center gap-2">
                       <span className="text-slate-400">Account Number</span>
-                      <span className="font-mono font-extrabold text-sm text-[#f5c451] select-all">
-                        {TINTOL_PAYMENT_DETAILS.accountNumber}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-extrabold text-sm text-[#f5c451] select-all">
+                          {TINTOL_PAYMENT_DETAILS.accountNumber}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopyGtbAccount}
+                          aria-label="Copy GTBank account number"
+                          className="p-1 text-slate-300 hover:text-[#f5c451] bg-[#0a192f] rounded cursor-pointer"
+                        >
+                          {copiedAccount ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Account Name</span>
@@ -395,17 +498,45 @@ export function CartDrawer() {
                 </div>
               )
             ) : (
-              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
                 <div className="flex items-center gap-2.5 text-emerald-800 font-bold text-base">
                   <CheckCircle2 className="w-5 h-5 shrink-0" />
                   <span>Order {completedReceipt.order.id} Confirmed</span>
                 </div>
                 <p className="text-sm text-emerald-900">
-                  Instant access unlocked for {completedReceipt.order.customerName}. Total paid:{' '}
+                  Instant access unlocked for <strong>{completedReceipt.order.customerName}</strong> (
+                  {completedReceipt.order.customerEmail}). Total paid:{' '}
                   <strong className="tabular-nums">
                     {formatNaira(completedReceipt.order.total)}
                   </strong>
                 </p>
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-xs font-bold text-emerald-900">How to access your items:</p>
+                  {completedReceipt.order.items.map((item) => (
+                    <div
+                      key={item.productId}
+                      className="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-md px-3 py-2 text-xs"
+                    >
+                      <span className="font-semibold text-slate-900 truncate">
+                        {item.productTitle}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeDrawer();
+                          navigate(
+                            item.productType === 'course'
+                              ? `/learn/${item.productId}`
+                              : '/library'
+                          );
+                        }}
+                        className="font-bold text-emerald-800 hover:underline shrink-0 cursor-pointer"
+                      >
+                        {item.productType === 'course' ? 'Start Course →' : 'Download →'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -692,37 +823,13 @@ export function CartDrawer() {
 
                   {paymentMethod === 'gtb_whatsapp' && (
                     <div className="bg-[#0a192f] text-white border border-[#d4af37] rounded-lg p-3.5 space-y-2.5 text-xs">
-                      <div className="flex items-center justify-between text-[#f5c451] font-bold">
-                        <span>GTB Bank Transfer Details</span>
-                        <button
-                          type="button"
-                          onClick={handleCopyGtbAccount}
-                          className="inline-flex items-center gap-1 text-[11px] underline cursor-pointer"
-                        >
-                          {copiedAccount ? (
-                            <Check className="w-3 h-3 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3 h-3" />
-                          )}
-                          <span>{copiedAccount ? 'Copied' : 'Copy Acct'}</span>
-                        </button>
-                      </div>
-                      <div className="space-y-1 text-[11px] bg-[#112240] rounded p-2.5">
-                        <p>
-                          <span className="text-slate-400">Bank:</span>{' '}
-                          <strong>{TINTOL_PAYMENT_DETAILS.bankName}</strong>
-                        </p>
-                        <p>
-                          <span className="text-slate-400">Account No:</span>{' '}
-                          <strong className="font-mono text-[#f5c451]">
-                            {TINTOL_PAYMENT_DETAILS.accountNumber}
-                          </strong>
-                        </p>
-                        <p>
-                          <span className="text-slate-400">Account Name:</span>{' '}
-                          <strong>{TINTOL_PAYMENT_DETAILS.accountName}</strong>
-                        </p>
-                      </div>
+                      <p className="font-bold text-[#f5c451]">
+                        Direct Bank Transfer Invoice
+                      </p>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                        Place your order below to generate your invoice and reveal official GTBank
+                        account details for transfer verification.
+                      </p>
                       <div>
                         <label
                           htmlFor="gtb-transfer-ref"
@@ -776,9 +883,20 @@ export function CartDrawer() {
                 </div>
 
                 {checkoutError && (
-                  <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-md p-2.5">
-                    {checkoutError}
-                  </p>
+                  <div
+                    role="alert"
+                    className="text-xs font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-md p-3 space-y-2"
+                  >
+                    <p>{checkoutError}</p>
+                    <button
+                      type="button"
+                      onClick={handleCheckout}
+                      disabled={isProcessingPaystack}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-rose-700 hover:bg-rose-600 text-white rounded cursor-pointer disabled:opacity-60"
+                    >
+                      <span>Retry Payment</span>
+                    </button>
+                  </div>
                 )}
 
                 <div className="space-y-2">

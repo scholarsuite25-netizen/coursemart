@@ -165,6 +165,7 @@ export interface StoreContextValue {
   verifyPaystackReference: (reference: string) => Promise<{
     ok: boolean;
     verified: boolean;
+    paymentOutcome?: 'success' | 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
     message: string;
   }>;
   recordProductDownload: (orderId: string, productId: string) => { ok: boolean; count: number };
@@ -1145,10 +1146,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const verifyPaystackReference = useCallback(
-    async (reference: string) => {
+    async (
+      reference: string
+    ): Promise<{
+      ok: boolean;
+      verified: boolean;
+      paymentOutcome?: 'success' | 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
+      message: string;
+    }> => {
       const cleanRef = reference.trim();
       if (!cleanRef) {
-        return { ok: false, verified: false, message: 'Missing Paystack transaction reference.' };
+        return {
+          ok: false,
+          verified: false,
+          paymentOutcome: 'error',
+          message: 'Missing Paystack transaction reference.',
+        };
       }
       try {
         const resp = await fetch('/api/paystack/verify', {
@@ -1159,6 +1172,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const data = (await resp.json()) as {
           verified?: boolean;
           reference?: string;
+          paymentOutcome?: 'success' | 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
           message?: string;
           error?: string;
         };
@@ -1166,6 +1180,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return {
             ok: false,
             verified: false,
+            paymentOutcome: data.paymentOutcome || 'error',
             message: data.error || 'Could not reach Paystack verification endpoint.',
           };
         }
@@ -1174,16 +1189,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return {
             ok: true,
             verified: true,
+            paymentOutcome: 'success',
             message: data.message || 'Verified via Paystack API',
           };
         }
         return {
           ok: true,
           verified: false,
+          paymentOutcome: data.paymentOutcome || 'pending',
           message: data.message || 'Payment not yet confirmed on Paystack.',
         };
       } catch {
-        return { ok: false, verified: false, message: 'Network error while verifying Paystack payment.' };
+        return {
+          ok: false,
+          verified: false,
+          paymentOutcome: 'error',
+          message: 'Network error while verifying Paystack payment.',
+        };
       }
     },
     [applyVerifiedPaystackReference]

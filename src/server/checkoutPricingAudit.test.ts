@@ -127,4 +127,55 @@ describe('Safe Offline Checkout, Coupon (VIPTEST & WELCOME10) & Server Price Par
     assert.equal(data.configured, false);
     assert.equal(data.currency, 'NGN');
   });
+
+  test('Server POST /api/paystack/initialize enforces idempotencyKey and logs attempts for review', async () => {
+    isolator.reset({});
+    const idemKey = 'idem_test_12345';
+    const first = await fetch(`${baseUrl}/api/paystack/initialize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'idempotency-key': idemKey },
+      body: JSON.stringify({
+        email: 'idem-learner@example.test',
+        reference: 'CM-IDEM-001',
+        idempotencyKey: idemKey,
+        metadata: {
+          items: [{ productId: 'prod-course-dwc-ai-vibe-coding', quantity: 1 }],
+        },
+      }),
+    });
+    assert.equal(first.status, 200);
+    const firstJson = (await first.json()) as { reference?: string; idempotentReplay?: boolean };
+    assert.equal(firstJson.reference, 'CM-IDEM-001');
+    assert.equal(firstJson.idempotentReplay, undefined);
+
+    const replay = await fetch(`${baseUrl}/api/paystack/initialize`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'idempotency-key': idemKey },
+      body: JSON.stringify({
+        email: 'idem-learner@example.test',
+        reference: 'CM-IDEM-002-DIFFERENT',
+        idempotencyKey: idemKey,
+        metadata: {
+          items: [{ productId: 'prod-course-dwc-ai-vibe-coding', quantity: 1 }],
+        },
+      }),
+    });
+    assert.equal(replay.status, 200);
+    const replayJson = (await replay.json()) as { reference?: string; idempotentReplay?: boolean };
+    assert.equal(replayJson.reference, 'CM-IDEM-001');
+    assert.equal(replayJson.idempotentReplay, true);
+
+    const verifyRes = await fetch(`${baseUrl}/api/paystack/verify`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ reference: 'CM-IDEM-001' }),
+    });
+    assert.equal(verifyRes.status, 200);
+    const verifyJson = (await verifyRes.json()) as { paymentOutcome?: string; verified?: boolean };
+    assert.equal(verifyJson.verified, false);
+    assert.equal(verifyJson.paymentOutcome, 'unconfigured');
+
+    const unauthLogs = await fetch(`${baseUrl}/api/admin/payment-logs`);
+    assert.equal(unauthLogs.status, 401);
+  });
 });

@@ -364,6 +364,59 @@ function writeLocalRuntimeStore(data: Record<string, unknown>): void {
   }
 }
 
+export interface PaymentAuditEntry {
+  id: string;
+  timestamp: string;
+  stage: 'initialize' | 'webhook' | 'verify';
+  outcome: 'success' | 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
+  reference: string;
+  email?: string;
+  amountNgn?: number;
+  channels?: string[];
+  gatewayStatus?: string;
+  message: string;
+  idempotencyKey?: string;
+}
+
+function classifyPaystackVerifyOutcome(
+  verified: boolean,
+  gatewayStatus?: string,
+  configured = true
+): { paymentOutcome: PaymentAuditEntry['outcome']; defaultMessage: string } {
+  if (!configured) {
+    return {
+      paymentOutcome: 'unconfigured',
+      defaultMessage: 'Live Paystack verification requires PAYSTACK_SECRET_KEY in .env.',
+    };
+  }
+  if (verified) {
+    return {
+      paymentOutcome: 'success',
+      defaultMessage: 'Verified via Paystack API',
+    };
+  }
+  const normalized = (gatewayStatus || '').toLowerCase();
+  if (normalized === 'abandoned') {
+    return {
+      paymentOutcome: 'abandoned',
+      defaultMessage:
+        'Payment was abandoned before completion. You can resume checkout or try another payment channel.',
+    };
+  }
+  if (normalized === 'failed' || normalized === 'reversed') {
+    return {
+      paymentOutcome: 'failed',
+      defaultMessage:
+        'Payment failed or was declined by your bank/card issuer. Please retry with another card or channel.',
+    };
+  }
+  return {
+    paymentOutcome: 'pending',
+    defaultMessage:
+      'Payment is still pending confirmation from Paystack. Wait a moment and click Verify Now again.',
+  };
+}
+
 async function recordVerifiedPaystackRef(reference: string, meta: Record<string, unknown>) {
   const localData = readLocalRuntimeStore();
   const existing = (localData.verified_paystack_refs as Record<string, unknown>) || {};
@@ -1369,8 +1422,31 @@ export function createApiApp() {
       res.status(429).json({ error: 'Too many payment attempts. Wait a minute.' });
       return;
     }
-    const { email, amountNgn, amountUsd, reference, callbackUrl, metadata, channels } =
+    const { email, amountNgn, amountUsd, reference, callbackUrl, metadata, channels, idempotencyKey } =
       req.body ?? {};
+    const headerIdemKey = req.header('idempotency-key');
+    const rawIdemKey =
+      typeof idempotencyKey === 'string' && idempotencyKey.trim()
+        ? idempotencyKey.trim()
+        : typeof headerIdemKey === 'string' && headerIdemKey.trim()
+          ? headerIdemKey.trim()
+          : '';
+    const safeIdemKey = rawIdemKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+
+    if (safeIdemKey) {
+      const cached = (await readStoreKeyValue(`paystack_idem:${safeIdemKey}`)) as
+        | { createdAtMs?: number; payload?: Record<string, unknown> }
+        | null;
+      if (
+        cached &&
+        cached.payload &&
+        typeof cached.createdAtMs === 'number' &&
+        Date.now() - cached.createdAtMs < 30 * 60_000
+      ) {
+        res.status(200).json({ ...cached.payload, idempotentReplay: true });
+        return;
+      }
+    }
     const secretKey = process.env.PAYSTACK_SECRET_KEY;
     let rawAmount = typeof amountNgn === 'number' ? amountNgn : amountUsd;
     let authoritativeAmount = false;
@@ -1481,7 +1557,7 @@ export function createApiApp() {
     }
 
     if (!secretKey) {
-      res.status(200).json({
+      const unconfiguredPayload = {
         mode: 'unconfigured',
         configured: false,
         currency: 'NGN',
@@ -1489,7 +1565,24 @@ export function createApiApp() {
         reference: reference || `PSK-TEST-${Date.now()}`,
         message:
           'PAYSTACK_SECRET_KEY is not configured in .env. Running in transparent local preview test mode — configure PAYSTACK_SECRET_KEY & PAYSTACK_PUBLIC_KEY in .env/Vercel for live Paystack NGN charges.',
+      };
+      if (safeIdemKey) {
+        await writeStoreKeyValue(`paystack_idem:${safeIdemKey}`, {
+          createdAtMs: Date.now(),
+          payload: unconfiguredPayload,
+        });
+      }
+      await appendPaymentAuditLog({
+        stage: 'initialize',
+        outcome: 'unconfigured',
+        reference: String(unconfiguredPayload.reference),
+        email: String(email).trim(),
+        amountNgn: rawAmount,
+        channels: safeChannels,
+        message: unconfiguredPayload.message,
+        ...(safeIdemKey ? { idempotencyKey: safeIdemKey } : {}),
       });
+      res.status(200).json(unconfiguredPayload);
       return;
     }
 
@@ -1519,7 +1612,19 @@ export function createApiApp() {
         data?: { authorization_url?: string; access_code?: string; reference?: string };
       };
       if (!response.ok || !json.status) {
-        res.status(502).json({ error: json.message || 'Paystack initialization failed.' });
+        const failMsg = json.message || 'Paystack initialization failed.';
+        await appendPaymentAuditLog({
+          stage: 'initialize',
+          outcome: 'failed',
+          reference: String(reference || 'unknown'),
+          email: String(email).trim(),
+          amountNgn: rawAmount,
+          channels: safeChannels,
+          gatewayStatus: 'init_failed',
+          message: failMsg,
+          ...(safeIdemKey ? { idempotencyKey: safeIdemKey } : {}),
+        });
+        res.status(502).json({ error: failMsg });
         return;
       }
       const finalReference = json.data?.reference || reference;
@@ -1530,7 +1635,7 @@ export function createApiApp() {
           buildExpectedRefRecord(Math.round(rawAmount * 100), 'NGN', String(email))
         );
       }
-      res.json({
+      const livePayload = {
         mode: 'live',
         configured: true,
         currency: 'NGN',
@@ -1538,9 +1643,37 @@ export function createApiApp() {
         authorizationUrl: json.data?.authorization_url,
         accessCode: json.data?.access_code,
         reference: finalReference,
+      };
+      if (safeIdemKey) {
+        await writeStoreKeyValue(`paystack_idem:${safeIdemKey}`, {
+          createdAtMs: Date.now(),
+          payload: livePayload,
+        });
+      }
+      await appendPaymentAuditLog({
+        stage: 'initialize',
+        outcome: 'pending',
+        reference: String(finalReference || 'unknown'),
+        email: String(email).trim(),
+        amountNgn: rawAmount,
+        channels: safeChannels,
+        gatewayStatus: 'initialized',
+        message: 'Paystack transaction initialized.',
+        ...(safeIdemKey ? { idempotencyKey: safeIdemKey } : {}),
       });
+      res.json(livePayload);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Paystack request error';
+      await appendPaymentAuditLog({
+        stage: 'initialize',
+        outcome: 'error',
+        reference: String(reference || 'unknown'),
+        email: String(email).trim(),
+        amountNgn: rawAmount,
+        channels: safeChannels,
+        message: msg,
+        ...(safeIdemKey ? { idempotencyKey: safeIdemKey } : {}),
+      });
       res.status(500).json({ error: msg });
     }
   });
@@ -1577,6 +1710,24 @@ export function createApiApp() {
           channel: eventPayload.data.channel || 'unknown',
           status: eventPayload.data.status || 'success',
         });
+        await appendPaymentAuditLog({
+          stage: 'webhook',
+          outcome: 'success',
+          reference: ref,
+          amountNgn: typeof actualAmount === 'number' ? Math.round(actualAmount / 100) : undefined,
+          channels: eventPayload.data.channel ? [eventPayload.data.channel] : undefined,
+          gatewayStatus: eventPayload.data.status || 'success',
+          message: 'Paystack webhook charge.success verified.',
+        });
+      } else {
+        await appendPaymentAuditLog({
+          stage: 'webhook',
+          outcome: 'failed',
+          reference: ref,
+          amountNgn: typeof actualAmount === 'number' ? Math.round(actualAmount / 100) : undefined,
+          gatewayStatus: 'amount_mismatch',
+          message: 'Paystack webhook amount mismatch — flagged for manual review.',
+        });
       }
       // Amount mismatch: acknowledge to stop Paystack retries, but never mark
       // the reference as verified. Verification will flag it for manual review.
@@ -1597,10 +1748,17 @@ export function createApiApp() {
     const cleanRef = reference.trim();
 
     if (!secretKey) {
+      await appendPaymentAuditLog({
+        stage: 'verify',
+        outcome: 'unconfigured',
+        reference: cleanRef,
+        message: 'Live Paystack verification requires PAYSTACK_SECRET_KEY in .env.',
+      });
       res.status(200).json({
         verified: false,
         configured: false,
         mode: 'unconfigured',
+        paymentOutcome: 'unconfigured',
         reference: cleanRef,
         message: 'Live Paystack verification requires PAYSTACK_SECRET_KEY in .env.',
       });
@@ -1629,18 +1787,33 @@ export function createApiApp() {
         webhookConfirmed,
         expectedAmountKobo,
       });
+      const gatewayStatus = json.data?.status || (webhookConfirmed ? 'success' : 'failed');
+      const classified = classifyPaystackVerifyOutcome(outcome.verified, gatewayStatus, true);
       const message = outcome.verified
         ? outcome.message
         : json.data?.status === 'success'
           ? outcome.message
-          : json.message || outcome.message;
+          : classified.paymentOutcome === 'abandoned' || classified.paymentOutcome === 'failed'
+            ? classified.defaultMessage
+            : json.message || outcome.message;
+      await appendPaymentAuditLog({
+        stage: 'verify',
+        outcome: classified.paymentOutcome,
+        reference: json.data?.reference || cleanRef,
+        amountNgn:
+          typeof json.data?.amount === 'number' ? Math.round(json.data.amount / 100) : undefined,
+        channels: json.data?.channel ? [json.data.channel] : undefined,
+        gatewayStatus,
+        message,
+      });
       res.json({
         verified: outcome.verified,
         configured: true,
         mode: 'live',
+        paymentOutcome: classified.paymentOutcome,
         reference: json.data?.reference || cleanRef,
         channel: json.data?.channel,
-        gatewayStatus: json.data?.status || (webhookConfirmed ? 'success' : 'failed'),
+        gatewayStatus,
         message,
       });
     } catch (err: unknown) {
@@ -1650,10 +1823,18 @@ export function createApiApp() {
         gatewayUnreachable: true,
       });
       if (outcome.verified) {
+        await appendPaymentAuditLog({
+          stage: 'verify',
+          outcome: 'success',
+          reference: cleanRef,
+          gatewayStatus: 'success',
+          message: outcome.message,
+        });
         res.json({
           verified: true,
           configured: true,
           mode: 'live',
+          paymentOutcome: 'success',
           reference: cleanRef,
           gatewayStatus: 'success',
           message: outcome.message,
@@ -1661,8 +1842,22 @@ export function createApiApp() {
         return;
       }
       const msg = err instanceof Error ? err.message : 'Paystack verification error';
-      res.status(500).json({ error: msg });
+      await appendPaymentAuditLog({
+        stage: 'verify',
+        outcome: 'error',
+        reference: cleanRef,
+        gatewayStatus: 'network_error',
+        message: msg,
+      });
+      res.status(500).json({ error: msg, paymentOutcome: 'error' });
     }
+  });
+
+  app.get('/api/admin/payment-logs', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('payment_audit_logs');
+    const logs: PaymentAuditEntry[] = Array.isArray(raw) ? raw : [];
+    res.json({ ok: true, logs });
   });
 
   // Safe single-recipient event registration confirmation dispatch
@@ -2340,6 +2535,26 @@ Requirements:
       } catch {
         // Non-fatal fallback to local runtime store
       }
+    }
+  }
+
+  async function appendPaymentAuditLog(
+    entry: Omit<PaymentAuditEntry, 'id' | 'timestamp'>
+  ): Promise<void> {
+    try {
+      const existing = await readStoreKeyValue('payment_audit_logs');
+      const list: PaymentAuditEntry[] = Array.isArray(existing) ? existing : [];
+      const next: PaymentAuditEntry[] = [
+        {
+          id: `paylog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          timestamp: new Date().toISOString(),
+          ...entry,
+        },
+        ...list,
+      ].slice(0, 200);
+      await writeStoreKeyValue('payment_audit_logs', next);
+    } catch {
+      // Non-fatal: payment flow must not fail if audit log persistence fails
     }
   }
 
