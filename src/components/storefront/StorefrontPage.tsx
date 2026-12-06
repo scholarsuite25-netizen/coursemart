@@ -2,6 +2,7 @@ import { BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { CatalogSection } from './CatalogSection';
 import { HeroBanner } from './HeroBanner';
+import { LearningPathsSection } from './LearningPathsSection';
 import { ProductCard } from './ProductCard';
 
 export function StorefrontPage() {
@@ -101,6 +102,7 @@ export function StorefrontPage() {
   return (
     <main>
       <HeroBanner />
+      <LearningPathsSection />
       {appearance.sectionOrder.map((sectionKey) => renderSection(sectionKey))}
     </main>
   );
