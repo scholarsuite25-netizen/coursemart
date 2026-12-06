@@ -178,6 +178,9 @@ function AppRouter() {
     case 'product':
       content = <ProductDetailPage slug={parsed.slug} />;
       break;
+    case 'catalog':
+      content = <CatalogLandingPage scope={{ kind: 'all' }} />;
+      break;
     case 'courses':
       content = <CatalogLandingPage scope={{ kind: 'courses' }} />;
       break;

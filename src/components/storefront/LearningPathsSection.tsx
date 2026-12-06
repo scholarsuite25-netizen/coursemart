@@ -70,7 +70,7 @@ function summarizePathProducts(matched: Product[]) {
 }
 
 export function LearningPathsSection() {
-  const { products, setFilters } = useStore();
+  const { products, setFilters, navigate } = useStore();
 
   const paths = useMemo(() => {
     const published = products.filter((p) => p.status === 'published');
@@ -95,7 +95,7 @@ export function LearningPathsSection() {
       category: filterCategory,
       search: '',
     }));
-    document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
+    navigate('/catalog');
   };
 
   return (

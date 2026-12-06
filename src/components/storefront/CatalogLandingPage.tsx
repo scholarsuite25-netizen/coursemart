@@ -31,9 +31,11 @@ interface CatalogLandingPageProps {
 }
 
 export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
-  const { products, blogPosts, navigate } = useStore();
+  const { products, blogPosts, filters, navigate } = useStore();
 
-  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [categoryFilter, setCategoryFilter] = useState<string>(
+    scope.kind === 'all' && filters.category ? filters.category : 'All'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [minRating, setMinRating] = useState<number>(0);
   const [priceFilter, setPriceFilter] = useState<ProductFilterState['priceFilter']>('all');
@@ -42,6 +44,15 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const pageMeta = useMemo(() => {
+    if (scope.kind === 'all') {
+      return {
+        eyebrow: 'Complete DWC Marketplace',
+        title: 'Full Digital Catalog',
+        description:
+          'Browse every published course, eBook, template, toolkit, and licensed software product across Digital Wealth Creators (DWC).',
+        breadcrumb: [{ label: 'Home', route: '/' }, { label: 'Full Catalog' }],
+      };
+    }
     if (scope.kind === 'courses') {
       return {
         eyebrow: 'Multimedia Learning Management System',

@@ -1,5 +1,6 @@
 import { Award, BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { dedupeProductsById } from '../../data/catalogAuthority';
 import { CatalogSection } from './CatalogSection';
 import { HeroBanner } from './HeroBanner';
 import { InstructorsSection } from './InstructorsSection';
@@ -10,9 +11,11 @@ import { ProductCard } from './ProductCard';
 export function StorefrontPage() {
   const { appearance, products, navigate } = useStore();
 
-  const featuredProducts = products
-    .filter((p) => p.status === 'published' && p.featured)
-    .slice(0, 3);
+  const publishedProducts = dedupeProductsById(
+    products.filter((p) => p.status === 'published')
+  );
+  const featuredProducts = publishedProducts.filter((p) => p.featured).slice(0, 3);
+  const featuredProductIds = featuredProducts.map((p) => p.id);
 
   const renderSection = (key: 'featured' | 'catalog' | 'trust') => {
     if (key === 'featured' && appearance.showFeaturedSection && featuredProducts.length > 0) {
@@ -39,7 +42,7 @@ export function StorefrontPage() {
     }
 
     if (key === 'catalog' && appearance.showCatalogSection) {
-      return <CatalogSection key="catalog" />;
+      return <CatalogSection key="catalog" excludeProductIds={featuredProductIds} />;
     }
 
     if (key === 'trust') {

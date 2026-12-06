@@ -16,6 +16,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const {
+    appearance,
     navigate,
     addToCart,
     cart,
@@ -31,10 +32,19 @@ export function ProductCard({ product }: ProductCardProps) {
   const effectivePrice =
     product.isPremium && isPaidMember ? Math.round(product.price * 0.5) : product.price;
 
+  const hasActiveTimeBoundPromo = Boolean(
+    appearance.announcementEnabled &&
+      appearance.announcementCoupon &&
+      appearance.announcementEndsAt &&
+      new Date(appearance.announcementEndsAt).getTime() > Date.now()
+  );
+
   const inCart = cart.some((c) => c.productId === product.id);
   const isWishlisted = wishlist.includes(product.id);
   const isOwned = isOwnedByCurrentUser(product.id);
-  const discountPct = getDiscountPercent(product.price, product.originalPrice);
+  const discountPct = hasActiveTimeBoundPromo
+    ? getDiscountPercent(product.price, product.originalPrice)
+    : 0;
 
   const badgeInfo = product.featured
     ? { variant: 'featured' as const, label: 'Featured' }
@@ -126,15 +136,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 </span>
               ) : null}
             </div>
-            {product.isPremium && !isPaidMember && (
-              <p
-                style={{ color: 'var(--color-text-muted)' }}
-                className="text-[11px] font-medium mt-0.5"
-              >
-                Members: {formatNaira(Math.round(product.price * 0.5))}
-              </p>
-            )}
-            {product.isPremium && isPaidMember && (
+            {hasActiveTimeBoundPromo && discountPct > 0 && (
               <span
                 style={{
                   color: 'var(--color-success)',
@@ -142,7 +144,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 }}
                 className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded mt-0.5"
               >
-                50% Member Rate
+                {discountPct}% Limited Promo
               </span>
             )}
           </div>

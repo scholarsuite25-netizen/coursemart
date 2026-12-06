@@ -98,6 +98,17 @@ export function getAuthoritativeProductRating(
   return { averageRating, reviewCount: productReviews.length };
 }
 
+export function dedupeProductsById(products: Product[]): Product[] {
+  const seen = new Set<string>();
+  const out: Product[] = [];
+  for (const p of Array.isArray(products) ? products : []) {
+    if (!p?.id || seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out;
+}
+
 /**
  * Computes live catalogue counts from published products.
  */
@@ -107,7 +118,7 @@ export function getCatalogCounts(products: Product[]): {
   digitalProductsCount: number;
   softwareCount: number;
 } {
-  const published = products.filter((p) => p.status === 'published');
+  const published = dedupeProductsById(products).filter((p) => p.status === 'published');
   return {
     totalPublished: published.length,
     coursesCount: published.filter((p) => p.type === 'course').length,

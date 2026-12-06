@@ -175,6 +175,7 @@ export function slugifyText(input: string): string {
 }
 
 export type CatalogPageScope =
+  | { kind: 'all' }
   | { kind: 'courses' }
   | { kind: 'digital-hub' }
   | { kind: 'digital-sub'; subType: DigitalResourceSubType }
@@ -190,7 +191,9 @@ export function filterProductsForCatalogPage(
     {
       ...filters,
       type:
-        scope.kind === 'courses'
+        scope.kind === 'all'
+          ? 'all'
+          : scope.kind === 'courses'
           ? 'course'
           : scope.kind === 'software'
           ? 'software'
@@ -297,6 +300,7 @@ export function getBlogPostsForProduct(
 
 export type ParsedAppRoute =
   | { page: 'home' }
+  | { page: 'catalog' }
   | { page: 'courses' }
   | { page: 'digital-hub' }
   | { page: 'digital-sub'; subType: DigitalResourceSubType; slug: string }
@@ -440,7 +444,10 @@ export function parseAppRoute(route: string): ParsedAppRoute {
   if (cleanPath.startsWith('/product/')) {
     return { page: 'product', slug: cleanPath.replace('/product/', '') };
   }
-  if (cleanPath === '/courses' || cleanPath === '/catalog' || cleanPath === '/paths') {
+  if (cleanPath === '/catalog') {
+    return { page: 'catalog' };
+  }
+  if (cleanPath === '/courses' || cleanPath === '/paths') {
     return { page: 'courses' };
   }
   if (cleanPath === '/software') return { page: 'software' };
