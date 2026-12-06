@@ -49,6 +49,8 @@ export function Header() {
     route,
     theme,
     toggleTheme,
+    displayCurrency,
+    setDisplayCurrency,
   } = useStore();
 
   const [productsMenuOpen, setProductsMenuOpen] = useState(false);
@@ -429,6 +431,17 @@ export function Header() {
               </div>
             )}
           </div>
+
+          {/* NGN / USD Display Currency Toggle */}
+          <button
+            type="button"
+            onClick={() => setDisplayCurrency(displayCurrency === 'NGN' ? 'USD' : 'NGN')}
+            aria-label={`Switch display currency (currently ${displayCurrency})`}
+            title="Toggle NGN / USD price display (checkout settles in NGN)"
+            className="h-8 px-2 text-[11px] font-bold text-[#f5c451] border border-[#233554] bg-[#112240] hover:border-[#d4af37] rounded-md transition-colors cursor-pointer shrink-0 tabular-nums"
+          >
+            {displayCurrency === 'USD' ? 'USD $' : 'NGN ₦'}
+          </button>
 
           {/* 1-Click Theme Toggle */}
           <button

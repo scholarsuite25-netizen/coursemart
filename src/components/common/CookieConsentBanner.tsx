@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Cookie, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { initSessionRecording } from '../../utils/sessionRecording';
 
 const COOKIE_CONSENT_KEY = 'dwc_cookie_consent_v1';
 
@@ -38,6 +39,9 @@ export function CookieConsentBanner() {
       // Ignore storage errors in private browsing
     }
     setVisible(false);
+    if (analytics && typeof window !== 'undefined') {
+      initSessionRecording(window.location.pathname);
+    }
   };
 
   if (!visible) return null;
@@ -70,7 +74,7 @@ export function CookieConsentBanner() {
           </div>
           <p className="dwc-caption leading-relaxed">
             We use essential storage for your cart, course progress, and dark mode, plus optional
-            analytics cookies under NDPA 2023.{' '}
+            analytics, session recording, and heatmap cookies under NDPA 2023.{' '}
             <button
               type="button"
               onClick={() => navigate('/privacy')}

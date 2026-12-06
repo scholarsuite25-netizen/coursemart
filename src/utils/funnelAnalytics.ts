@@ -12,7 +12,12 @@ export type FunnelEventName =
   | 'payment_success'
   | 'payment_failed'
   | 'signup_started'
-  | 'signup_completed';
+  | 'signup_completed'
+  | 'order_bump_shown'
+  | 'order_bump_accepted'
+  | 'post_purchase_upsell_shown'
+  | 'post_purchase_upsell_accepted'
+  | 'chat_initiated';
 
 export interface FunnelEventPayload {
   event: FunnelEventName;

@@ -294,6 +294,23 @@ export function MembershipComparisonSection() {
         </div>
         </div>
       )}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+        <span>Transparent terms before you subscribe or buy:</span>
+        <button
+          type="button"
+          onClick={() => navigate('/privacy')}
+          className="font-semibold text-[#0a192f] underline hover:text-[#5624d0] cursor-pointer"
+        >
+          Privacy Policy (NDPA 2023)
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/refund-policy')}
+          className="font-semibold text-[#0a192f] underline hover:text-[#5624d0] cursor-pointer"
+        >
+          Refund Policy
+        </button>
+      </div>
     </section>
   );
 }

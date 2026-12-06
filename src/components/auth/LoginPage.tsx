@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { ArrowLeft, KeyRound, Mail, RefreshCw, ShieldCheck, UserCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { validateAuthForm } from '../../utils/commerce';
-import { sanitizePlainText } from '../../utils/sanitize';
+import { getClientDeviceFingerprint, isDisposableEmailDomain, sanitizePlainText } from '../../utils/sanitize';
 import { getAccentTheme } from '../../utils/theme';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 
@@ -170,6 +170,24 @@ export function LoginPage({ mode }: LoginPageProps) {
         return;
       }
       trackFunnelEvent('signup_completed', { role: registerRole });
+      try {
+        const refCode =
+          window.localStorage.getItem('dwc_user_referral_code') ||
+          new URLSearchParams(window.location.search).get('uref');
+        if (refCode) {
+          fetch('/api/referrals/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              referrerCode: refCode,
+              referredEmail: email.trim().toLowerCase(),
+              referredName: cleanName,
+            }),
+          }).catch(() => {});
+        }
+      } catch {
+        // Non-fatal
+      }
       redirectAfterAuth(registerRole === 'instructor' ? '/instructor' : '/library');
       return;
     }
@@ -229,6 +247,27 @@ export function LoginPage({ mode }: LoginPageProps) {
     }
 
     if (tab === 'register') {
+      if (isDisposableEmailDomain(email)) {
+        setFormError('Disposable or temporary email domains are not allowed. Please use a permanent email address.');
+        return;
+      }
+      try {
+        const guardResp = await fetch('/api/auth/signup-guard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            deviceFingerprint: getClientDeviceFingerprint(),
+          }),
+        });
+        if (!guardResp.ok) {
+          const guardErr = (await guardResp.json().catch(() => ({}))) as { error?: string };
+          setFormError(guardErr.error || 'Too many signup attempts from this device or IP. Please try again later.');
+          return;
+        }
+      } catch {
+        // Offline fallback
+      }
       trackFunnelEvent('signup_started', { role: registerRole });
       // Trigger OTP verification before finalizing registration
       await sendOtpCode(email, name);

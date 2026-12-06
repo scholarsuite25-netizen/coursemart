@@ -209,6 +209,37 @@ export function AdminDashboardPage() {
     clicked: number;
     converted: number;
   } | null>(null);
+  const [retentionSummary, setRetentionSummary] = useState<{
+    activeEnrollments: number;
+    totalSent: number;
+    opened: number;
+    clicked: number;
+    converted: number;
+  } | null>(null);
+  const [fraudLogs, setFraudLogs] = useState<
+    Array<{
+      id: string;
+      type: string;
+      orderId: string;
+      email: string;
+      cardLast4?: string;
+      reason: string;
+      status: string;
+      timestamp: string;
+    }>
+  >([]);
+  const [reconciliationReport, setReconciliationReport] = useState<{
+    checkedAt: string;
+    paidOrdersChecked: number;
+    settlementsChecked: number;
+    mismatchCount: number;
+    mismatches: Array<{ kind: string; orderId?: string; reference: string; amountNgn: number; email?: string }>;
+  } | null>(null);
+  const [uptimeStatus, setUptimeStatus] = useState<{
+    checkedAt: string;
+    allHealthy: boolean;
+    results: Array<{ name: string; url: string; ok: boolean; status: number; latencyMs: number }>;
+  } | null>(null);
 
   useEffect(() => {
     if (!adminSessionVerified || activeTab !== 'dashboard') return;
@@ -254,6 +285,38 @@ export function AdminDashboardPage() {
       .then((data: { ok?: boolean; summary?: typeof abandonedSummary } | null) => {
         if (data?.ok && data.summary) {
           setAbandonedSummary(data.summary);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/admin/retention')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; summary?: typeof retentionSummary } | null) => {
+        if (data?.ok && data.summary) {
+          setRetentionSummary(data.summary);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/admin/fraud-logs')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; logs?: typeof fraudLogs } | null) => {
+        if (data?.ok && Array.isArray(data.logs)) {
+          setFraudLogs(data.logs);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/admin/reconciliation')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; latest?: typeof reconciliationReport } | null) => {
+        if (data?.ok && data.latest) {
+          setReconciliationReport(data.latest);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/admin/uptime')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; latest?: typeof uptimeStatus } | null) => {
+        if (data?.ok && data.latest) {
+          setUptimeStatus(data.latest);
         }
       })
       .catch(() => {});
@@ -1096,6 +1159,24 @@ export function AdminDashboardPage() {
                       <span className="text-slate-500">Signup Completed:</span>{' '}
                       <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
                     </div>
+                    <div>
+                      <span className="text-slate-500">Order Bump Accept:</span>{' '}
+                      <strong className="text-[#0a192f] tabular-nums">
+                        {funnelReport?.counts.order_bump_accepted ?? 0}/{funnelReport?.counts.order_bump_shown ?? 0}{' '}
+                        ({funnelReport?.counts.order_bump_shown
+                          ? Math.round(((funnelReport.counts.order_bump_accepted ?? 0) / funnelReport.counts.order_bump_shown) * 100)
+                          : 0}%)
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Post-Purchase Upsell:</span>{' '}
+                      <strong className="text-[#0a192f] tabular-nums">
+                        {funnelReport?.counts.post_purchase_upsell_accepted ?? 0}/{funnelReport?.counts.post_purchase_upsell_shown ?? 0}{' '}
+                        ({funnelReport?.counts.post_purchase_upsell_shown
+                          ? Math.round(((funnelReport.counts.post_purchase_upsell_accepted ?? 0) / funnelReport.counts.post_purchase_upsell_shown) * 100)
+                          : 0}%)
+                      </strong>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -1240,6 +1321,248 @@ export function AdminDashboardPage() {
                       {abandonedSummary?.convertedCarts ?? 0}
                     </p>
                   </div>
+                </div>
+              </section>
+
+              {/* Post-Purchase Retention & Cross-Sell Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Post-Purchase Retention &amp; Cross-Sell (Welcome · 7d Path · 14d Re-engage · 30/60/90d Win-Back)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Stops automatically when the learner logs in, resumes progress, or completes the course.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/retention/process', { method: 'POST' });
+                      const data = (await resp.json()) as { sentCount?: number };
+                      showToast(`Retention check complete: ${data.sentCount ?? 0} message(s) sent.`);
+                      const refresh = await fetch('/api/admin/retention');
+                      const rJson = (await refresh.json()) as { summary?: typeof retentionSummary };
+                      if (rJson.summary) setRetentionSummary(rJson.summary);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Retention Check Now
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Active Enrollments</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.activeEnrollments ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Messages Sent</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.totalSent ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Opened</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.opened ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Clicked</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.clicked ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Converted</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {retentionSummary?.converted ?? 0}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Fraud, Declined Payments & Chargebacks */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7]">
+                  <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                    Fraud Holds, Declined Payments &amp; Chargebacks
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Logs velocity holds, Paystack declined payments, and chargeback disputes with order ID, email, card last 4 digits, and timestamp.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Type</th>
+                        <th className="px-3 py-2 font-semibold">Order / Ref</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Card Last 4</th>
+                        <th className="px-3 py-2 font-semibold">Reason</th>
+                        <th className="px-3 py-2 font-semibold">Timestamp</th>
+                        <th className="px-3 py-2 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fraudLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-5 text-center text-slate-500">
+                            No declined payments, fraud holds, or chargebacks recorded.
+                          </td>
+                        </tr>
+                      ) : (
+                        fraudLogs.slice(0, 20).map((f) => (
+                          <tr key={f.id}>
+                            <td className="px-3 py-2 font-semibold uppercase text-[10px]">{f.type}</td>
+                            <td className="px-3 py-2 font-mono text-[11px]">{f.orderId}</td>
+                            <td className="px-3 py-2">{f.email}</td>
+                            <td className="px-3 py-2 font-mono">{f.cardLast4 ? `•••• ${f.cardLast4}` : '—'}</td>
+                            <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{f.reason}</td>
+                            <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{f.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                            <td className="px-3 py-2 text-right">
+                              {f.status !== 'resolved' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/fraud-logs/${f.id}/resolve`, { method: 'POST' });
+                                    setFraudLogs((prev) =>
+                                      prev.map((x) => (x.id === f.id ? { ...x, status: 'resolved' } : x))
+                                    );
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#2271b1] rounded cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-emerald-700 font-semibold">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Payment Reconciliation Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Paystack Settlement Reconciliation Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Cross-checks Paystack settlement records against completed admin orders and flags mismatches.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/admin/reconciliation/run', { method: 'POST' });
+                      const d = (await resp.json()) as { report?: typeof reconciliationReport };
+                      if (d.report) {
+                        setReconciliationReport(d.report);
+                        showToast(`Reconciliation complete: ${d.report.mismatchCount} mismatch(es) found.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Reconciliation Now
+                  </button>
+                </div>
+                <div className="p-4 space-y-3 text-xs">
+                  {reconciliationReport ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-3 tabular-nums">
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Paid Orders Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.paidOrdersChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Settlements Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.settlementsChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Mismatches Flagged</p>
+                          <p
+                            className={`font-display text-lg font-extrabold ${
+                              reconciliationReport.mismatchCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {reconciliationReport.mismatchCount}
+                          </p>
+                        </div>
+                      </div>
+                      {reconciliationReport.mismatches.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded p-3">
+                          {reconciliationReport.mismatches.slice(0, 10).map((m, i) => (
+                            <li key={`${m.reference}-${i}`}>
+                              <strong>{m.kind}</strong> · Ref: <span className="font-mono">{m.reference}</span>
+                              {m.orderId ? ` · Order: ${m.orderId}` : ''} · {formatNaira(m.amountNgn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Reconciliation Now" to generate today&apos;s report.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Uptime Monitoring & Alerting */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Uptime Monitoring (Homepage, Checkout &amp; Webhook)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Monitor <code className="font-mono">/api/uptime/health</code> in UptimeRobot/Better Uptime; alerts email &amp; webhook immediately on failure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/uptime/check', { method: 'POST' });
+                      const d = (await resp.json()) as { record?: typeof uptimeStatus };
+                      if (d.record) {
+                        setUptimeStatus(d.record);
+                        showToast(d.record.allHealthy ? 'All endpoints healthy.' : 'Downtime detected — alert dispatched!');
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Uptime Probe
+                  </button>
+                </div>
+                <div className="p-4 text-xs">
+                  {uptimeStatus ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {uptimeStatus.results.map((r) => (
+                        <div key={r.name} className="p-3 rounded-sm border border-slate-200 bg-slate-50 flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-slate-900">{r.name}</p>
+                            <p className="text-[11px] text-slate-500">{r.latencyMs}ms · HTTP {r.status}</p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                              r.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.ok ? 'UP' : 'DOWN'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Uptime Probe" to test Homepage, Checkout, and Webhook health.</p>
+                  )}
                 </div>
               </section>
             </div>
@@ -1591,6 +1914,188 @@ export function AdminDashboardPage() {
                   </table>
                 )}
               </section>
+
+              {/* Fraud, Declined Payments & Chargebacks */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7]">
+                  <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                    Fraud Holds, Declined Payments &amp; Chargebacks
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Logs velocity holds, Paystack declined payments, and chargeback disputes with order ID, email, card last 4 digits, and timestamp.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Type</th>
+                        <th className="px-3 py-2 font-semibold">Order / Ref</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Card Last 4</th>
+                        <th className="px-3 py-2 font-semibold">Reason</th>
+                        <th className="px-3 py-2 font-semibold">Timestamp</th>
+                        <th className="px-3 py-2 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fraudLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-5 text-center text-slate-500">
+                            No declined payments, fraud holds, or chargebacks recorded.
+                          </td>
+                        </tr>
+                      ) : (
+                        fraudLogs.slice(0, 20).map((f) => (
+                          <tr key={f.id}>
+                            <td className="px-3 py-2 font-semibold uppercase text-[10px]">{f.type}</td>
+                            <td className="px-3 py-2 font-mono text-[11px]">{f.orderId}</td>
+                            <td className="px-3 py-2">{f.email}</td>
+                            <td className="px-3 py-2 font-mono">{f.cardLast4 ? `•••• ${f.cardLast4}` : '—'}</td>
+                            <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{f.reason}</td>
+                            <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{f.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                            <td className="px-3 py-2 text-right">
+                              {f.status !== 'resolved' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/fraud-logs/${f.id}/resolve`, { method: 'POST' });
+                                    setFraudLogs((prev) =>
+                                      prev.map((x) => (x.id === f.id ? { ...x, status: 'resolved' } : x))
+                                    );
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#2271b1] rounded cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-emerald-700 font-semibold">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Payment Reconciliation Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Paystack Settlement Reconciliation Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Cross-checks Paystack settlement records against completed admin orders and flags mismatches.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/admin/reconciliation/run', { method: 'POST' });
+                      const d = (await resp.json()) as { report?: typeof reconciliationReport };
+                      if (d.report) {
+                        setReconciliationReport(d.report);
+                        showToast(`Reconciliation complete: ${d.report.mismatchCount} mismatch(es) found.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Reconciliation Now
+                  </button>
+                </div>
+                <div className="p-4 space-y-3 text-xs">
+                  {reconciliationReport ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-3 tabular-nums">
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Paid Orders Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.paidOrdersChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Settlements Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.settlementsChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Mismatches Flagged</p>
+                          <p
+                            className={`font-display text-lg font-extrabold ${
+                              reconciliationReport.mismatchCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {reconciliationReport.mismatchCount}
+                          </p>
+                        </div>
+                      </div>
+                      {reconciliationReport.mismatches.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded p-3">
+                          {reconciliationReport.mismatches.slice(0, 10).map((m, i) => (
+                            <li key={`${m.reference}-${i}`}>
+                              <strong>{m.kind}</strong> · Ref: <span className="font-mono">{m.reference}</span>
+                              {m.orderId ? ` · Order: ${m.orderId}` : ''} · {formatNaira(m.amountNgn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Reconciliation Now" to generate today&apos;s report.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Uptime Monitoring & Alerting */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Uptime Monitoring (Homepage, Checkout &amp; Webhook)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Monitor <code className="font-mono">/api/uptime/health</code> in UptimeRobot/Better Uptime; alerts email &amp; webhook immediately on failure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/uptime/check', { method: 'POST' });
+                      const d = (await resp.json()) as { record?: typeof uptimeStatus };
+                      if (d.record) {
+                        setUptimeStatus(d.record);
+                        showToast(d.record.allHealthy ? 'All endpoints healthy.' : 'Downtime detected — alert dispatched!');
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Uptime Probe
+                  </button>
+                </div>
+                <div className="p-4 text-xs">
+                  {uptimeStatus ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {uptimeStatus.results.map((r) => (
+                        <div key={r.name} className="p-3 rounded-sm border border-slate-200 bg-slate-50 flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-slate-900">{r.name}</p>
+                            <p className="text-[11px] text-slate-500">{r.latencyMs}ms · HTTP {r.status}</p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                              r.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.ok ? 'UP' : 'DOWN'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Uptime Probe" to test Homepage, Checkout, and Webhook health.</p>
+                  )}
+                </div>
+              </section>
             </div>
           )}
 
@@ -1778,6 +2283,188 @@ export function AdminDashboardPage() {
                     ))}
                   </tbody>
                 </table>
+              </section>
+
+              {/* Fraud, Declined Payments & Chargebacks */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7]">
+                  <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                    Fraud Holds, Declined Payments &amp; Chargebacks
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Logs velocity holds, Paystack declined payments, and chargeback disputes with order ID, email, card last 4 digits, and timestamp.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Type</th>
+                        <th className="px-3 py-2 font-semibold">Order / Ref</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Card Last 4</th>
+                        <th className="px-3 py-2 font-semibold">Reason</th>
+                        <th className="px-3 py-2 font-semibold">Timestamp</th>
+                        <th className="px-3 py-2 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fraudLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-5 text-center text-slate-500">
+                            No declined payments, fraud holds, or chargebacks recorded.
+                          </td>
+                        </tr>
+                      ) : (
+                        fraudLogs.slice(0, 20).map((f) => (
+                          <tr key={f.id}>
+                            <td className="px-3 py-2 font-semibold uppercase text-[10px]">{f.type}</td>
+                            <td className="px-3 py-2 font-mono text-[11px]">{f.orderId}</td>
+                            <td className="px-3 py-2">{f.email}</td>
+                            <td className="px-3 py-2 font-mono">{f.cardLast4 ? `•••• ${f.cardLast4}` : '—'}</td>
+                            <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{f.reason}</td>
+                            <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{f.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                            <td className="px-3 py-2 text-right">
+                              {f.status !== 'resolved' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/fraud-logs/${f.id}/resolve`, { method: 'POST' });
+                                    setFraudLogs((prev) =>
+                                      prev.map((x) => (x.id === f.id ? { ...x, status: 'resolved' } : x))
+                                    );
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#2271b1] rounded cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-emerald-700 font-semibold">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Payment Reconciliation Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Paystack Settlement Reconciliation Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Cross-checks Paystack settlement records against completed admin orders and flags mismatches.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/admin/reconciliation/run', { method: 'POST' });
+                      const d = (await resp.json()) as { report?: typeof reconciliationReport };
+                      if (d.report) {
+                        setReconciliationReport(d.report);
+                        showToast(`Reconciliation complete: ${d.report.mismatchCount} mismatch(es) found.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Reconciliation Now
+                  </button>
+                </div>
+                <div className="p-4 space-y-3 text-xs">
+                  {reconciliationReport ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-3 tabular-nums">
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Paid Orders Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.paidOrdersChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Settlements Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.settlementsChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Mismatches Flagged</p>
+                          <p
+                            className={`font-display text-lg font-extrabold ${
+                              reconciliationReport.mismatchCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {reconciliationReport.mismatchCount}
+                          </p>
+                        </div>
+                      </div>
+                      {reconciliationReport.mismatches.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded p-3">
+                          {reconciliationReport.mismatches.slice(0, 10).map((m, i) => (
+                            <li key={`${m.reference}-${i}`}>
+                              <strong>{m.kind}</strong> · Ref: <span className="font-mono">{m.reference}</span>
+                              {m.orderId ? ` · Order: ${m.orderId}` : ''} · {formatNaira(m.amountNgn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Reconciliation Now" to generate today&apos;s report.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Uptime Monitoring & Alerting */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Uptime Monitoring (Homepage, Checkout &amp; Webhook)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Monitor <code className="font-mono">/api/uptime/health</code> in UptimeRobot/Better Uptime; alerts email &amp; webhook immediately on failure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/uptime/check', { method: 'POST' });
+                      const d = (await resp.json()) as { record?: typeof uptimeStatus };
+                      if (d.record) {
+                        setUptimeStatus(d.record);
+                        showToast(d.record.allHealthy ? 'All endpoints healthy.' : 'Downtime detected — alert dispatched!');
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Uptime Probe
+                  </button>
+                </div>
+                <div className="p-4 text-xs">
+                  {uptimeStatus ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {uptimeStatus.results.map((r) => (
+                        <div key={r.name} className="p-3 rounded-sm border border-slate-200 bg-slate-50 flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-slate-900">{r.name}</p>
+                            <p className="text-[11px] text-slate-500">{r.latencyMs}ms · HTTP {r.status}</p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                              r.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.ok ? 'UP' : 'DOWN'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Uptime Probe" to test Homepage, Checkout, and Webhook health.</p>
+                  )}
+                </div>
               </section>
             </div>
           )}
@@ -2790,6 +3477,248 @@ export function AdminDashboardPage() {
                   </table>
                 </div>
               </section>
+
+              {/* Post-Purchase Retention & Cross-Sell Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Post-Purchase Retention &amp; Cross-Sell (Welcome · 7d Path · 14d Re-engage · 30/60/90d Win-Back)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Stops automatically when the learner logs in, resumes progress, or completes the course.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/retention/process', { method: 'POST' });
+                      const data = (await resp.json()) as { sentCount?: number };
+                      showToast(`Retention check complete: ${data.sentCount ?? 0} message(s) sent.`);
+                      const refresh = await fetch('/api/admin/retention');
+                      const rJson = (await refresh.json()) as { summary?: typeof retentionSummary };
+                      if (rJson.summary) setRetentionSummary(rJson.summary);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Retention Check Now
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Active Enrollments</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.activeEnrollments ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Messages Sent</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.totalSent ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Opened</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.opened ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Clicked</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.clicked ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Converted</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {retentionSummary?.converted ?? 0}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Fraud, Declined Payments & Chargebacks */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7]">
+                  <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                    Fraud Holds, Declined Payments &amp; Chargebacks
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Logs velocity holds, Paystack declined payments, and chargeback disputes with order ID, email, card last 4 digits, and timestamp.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Type</th>
+                        <th className="px-3 py-2 font-semibold">Order / Ref</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Card Last 4</th>
+                        <th className="px-3 py-2 font-semibold">Reason</th>
+                        <th className="px-3 py-2 font-semibold">Timestamp</th>
+                        <th className="px-3 py-2 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fraudLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-5 text-center text-slate-500">
+                            No declined payments, fraud holds, or chargebacks recorded.
+                          </td>
+                        </tr>
+                      ) : (
+                        fraudLogs.slice(0, 20).map((f) => (
+                          <tr key={f.id}>
+                            <td className="px-3 py-2 font-semibold uppercase text-[10px]">{f.type}</td>
+                            <td className="px-3 py-2 font-mono text-[11px]">{f.orderId}</td>
+                            <td className="px-3 py-2">{f.email}</td>
+                            <td className="px-3 py-2 font-mono">{f.cardLast4 ? `•••• ${f.cardLast4}` : '—'}</td>
+                            <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{f.reason}</td>
+                            <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{f.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                            <td className="px-3 py-2 text-right">
+                              {f.status !== 'resolved' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/fraud-logs/${f.id}/resolve`, { method: 'POST' });
+                                    setFraudLogs((prev) =>
+                                      prev.map((x) => (x.id === f.id ? { ...x, status: 'resolved' } : x))
+                                    );
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#2271b1] rounded cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-emerald-700 font-semibold">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Payment Reconciliation Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Paystack Settlement Reconciliation Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Cross-checks Paystack settlement records against completed admin orders and flags mismatches.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/admin/reconciliation/run', { method: 'POST' });
+                      const d = (await resp.json()) as { report?: typeof reconciliationReport };
+                      if (d.report) {
+                        setReconciliationReport(d.report);
+                        showToast(`Reconciliation complete: ${d.report.mismatchCount} mismatch(es) found.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Reconciliation Now
+                  </button>
+                </div>
+                <div className="p-4 space-y-3 text-xs">
+                  {reconciliationReport ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-3 tabular-nums">
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Paid Orders Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.paidOrdersChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Settlements Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.settlementsChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Mismatches Flagged</p>
+                          <p
+                            className={`font-display text-lg font-extrabold ${
+                              reconciliationReport.mismatchCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {reconciliationReport.mismatchCount}
+                          </p>
+                        </div>
+                      </div>
+                      {reconciliationReport.mismatches.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded p-3">
+                          {reconciliationReport.mismatches.slice(0, 10).map((m, i) => (
+                            <li key={`${m.reference}-${i}`}>
+                              <strong>{m.kind}</strong> · Ref: <span className="font-mono">{m.reference}</span>
+                              {m.orderId ? ` · Order: ${m.orderId}` : ''} · {formatNaira(m.amountNgn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Reconciliation Now" to generate today&apos;s report.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Uptime Monitoring & Alerting */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Uptime Monitoring (Homepage, Checkout &amp; Webhook)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Monitor <code className="font-mono">/api/uptime/health</code> in UptimeRobot/Better Uptime; alerts email &amp; webhook immediately on failure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/uptime/check', { method: 'POST' });
+                      const d = (await resp.json()) as { record?: typeof uptimeStatus };
+                      if (d.record) {
+                        setUptimeStatus(d.record);
+                        showToast(d.record.allHealthy ? 'All endpoints healthy.' : 'Downtime detected — alert dispatched!');
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Uptime Probe
+                  </button>
+                </div>
+                <div className="p-4 text-xs">
+                  {uptimeStatus ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {uptimeStatus.results.map((r) => (
+                        <div key={r.name} className="p-3 rounded-sm border border-slate-200 bg-slate-50 flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-slate-900">{r.name}</p>
+                            <p className="text-[11px] text-slate-500">{r.latencyMs}ms · HTTP {r.status}</p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                              r.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.ok ? 'UP' : 'DOWN'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Uptime Probe" to test Homepage, Checkout, and Webhook health.</p>
+                  )}
+                </div>
+              </section>
             </div>
           )}
 
@@ -3099,6 +4028,24 @@ export function AdminDashboardPage() {
                       <span className="text-slate-500">Signup Completed:</span>{' '}
                       <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
                     </div>
+                    <div>
+                      <span className="text-slate-500">Order Bump Accept:</span>{' '}
+                      <strong className="text-[#0a192f] tabular-nums">
+                        {funnelReport?.counts.order_bump_accepted ?? 0}/{funnelReport?.counts.order_bump_shown ?? 0}{' '}
+                        ({funnelReport?.counts.order_bump_shown
+                          ? Math.round(((funnelReport.counts.order_bump_accepted ?? 0) / funnelReport.counts.order_bump_shown) * 100)
+                          : 0}%)
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Post-Purchase Upsell:</span>{' '}
+                      <strong className="text-[#0a192f] tabular-nums">
+                        {funnelReport?.counts.post_purchase_upsell_accepted ?? 0}/{funnelReport?.counts.post_purchase_upsell_shown ?? 0}{' '}
+                        ({funnelReport?.counts.post_purchase_upsell_shown
+                          ? Math.round(((funnelReport.counts.post_purchase_upsell_accepted ?? 0) / funnelReport.counts.post_purchase_upsell_shown) * 100)
+                          : 0}%)
+                      </strong>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -3243,6 +4190,248 @@ export function AdminDashboardPage() {
                       {abandonedSummary?.convertedCarts ?? 0}
                     </p>
                   </div>
+                </div>
+              </section>
+
+              {/* Post-Purchase Retention & Cross-Sell Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Post-Purchase Retention &amp; Cross-Sell (Welcome · 7d Path · 14d Re-engage · 30/60/90d Win-Back)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Stops automatically when the learner logs in, resumes progress, or completes the course.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/retention/process', { method: 'POST' });
+                      const data = (await resp.json()) as { sentCount?: number };
+                      showToast(`Retention check complete: ${data.sentCount ?? 0} message(s) sent.`);
+                      const refresh = await fetch('/api/admin/retention');
+                      const rJson = (await refresh.json()) as { summary?: typeof retentionSummary };
+                      if (rJson.summary) setRetentionSummary(rJson.summary);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Retention Check Now
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Active Enrollments</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.activeEnrollments ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Messages Sent</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.totalSent ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Opened</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.opened ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Clicked</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {retentionSummary?.clicked ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Converted</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {retentionSummary?.converted ?? 0}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Fraud, Declined Payments & Chargebacks */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7]">
+                  <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                    Fraud Holds, Declined Payments &amp; Chargebacks
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Logs velocity holds, Paystack declined payments, and chargeback disputes with order ID, email, card last 4 digits, and timestamp.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">Type</th>
+                        <th className="px-3 py-2 font-semibold">Order / Ref</th>
+                        <th className="px-3 py-2 font-semibold">Email</th>
+                        <th className="px-3 py-2 font-semibold">Card Last 4</th>
+                        <th className="px-3 py-2 font-semibold">Reason</th>
+                        <th className="px-3 py-2 font-semibold">Timestamp</th>
+                        <th className="px-3 py-2 font-semibold text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {fraudLogs.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-5 text-center text-slate-500">
+                            No declined payments, fraud holds, or chargebacks recorded.
+                          </td>
+                        </tr>
+                      ) : (
+                        fraudLogs.slice(0, 20).map((f) => (
+                          <tr key={f.id}>
+                            <td className="px-3 py-2 font-semibold uppercase text-[10px]">{f.type}</td>
+                            <td className="px-3 py-2 font-mono text-[11px]">{f.orderId}</td>
+                            <td className="px-3 py-2">{f.email}</td>
+                            <td className="px-3 py-2 font-mono">{f.cardLast4 ? `•••• ${f.cardLast4}` : '—'}</td>
+                            <td className="px-3 py-2 text-slate-600 max-w-xs truncate">{f.reason}</td>
+                            <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{f.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                            <td className="px-3 py-2 text-right">
+                              {f.status !== 'resolved' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/fraud-logs/${f.id}/resolve`, { method: 'POST' });
+                                    setFraudLogs((prev) =>
+                                      prev.map((x) => (x.id === f.id ? { ...x, status: 'resolved' } : x))
+                                    );
+                                  }}
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#2271b1] rounded cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-emerald-700 font-semibold">Resolved</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Payment Reconciliation Automation */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Paystack Settlement Reconciliation Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Cross-checks Paystack settlement records against completed admin orders and flags mismatches.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/admin/reconciliation/run', { method: 'POST' });
+                      const d = (await resp.json()) as { report?: typeof reconciliationReport };
+                      if (d.report) {
+                        setReconciliationReport(d.report);
+                        showToast(`Reconciliation complete: ${d.report.mismatchCount} mismatch(es) found.`);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Reconciliation Now
+                  </button>
+                </div>
+                <div className="p-4 space-y-3 text-xs">
+                  {reconciliationReport ? (
+                    <>
+                      <div className="grid grid-cols-3 gap-3 tabular-nums">
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Paid Orders Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.paidOrdersChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Settlements Checked</p>
+                          <p className="font-display text-lg font-extrabold">{reconciliationReport.settlementsChecked}</p>
+                        </div>
+                        <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                          <p className="text-[11px] text-slate-500">Mismatches Flagged</p>
+                          <p
+                            className={`font-display text-lg font-extrabold ${
+                              reconciliationReport.mismatchCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+                            }`}
+                          >
+                            {reconciliationReport.mismatchCount}
+                          </p>
+                        </div>
+                      </div>
+                      {reconciliationReport.mismatches.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded p-3">
+                          {reconciliationReport.mismatches.slice(0, 10).map((m, i) => (
+                            <li key={`${m.reference}-${i}`}>
+                              <strong>{m.kind}</strong> · Ref: <span className="font-mono">{m.reference}</span>
+                              {m.orderId ? ` · Order: ${m.orderId}` : ''} · {formatNaira(m.amountNgn)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Reconciliation Now" to generate today&apos;s report.</p>
+                  )}
+                </div>
+              </section>
+
+              {/* Uptime Monitoring & Alerting */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Uptime Monitoring (Homepage, Checkout &amp; Webhook)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Monitor <code className="font-mono">/api/uptime/health</code> in UptimeRobot/Better Uptime; alerts email &amp; webhook immediately on failure.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/uptime/check', { method: 'POST' });
+                      const d = (await resp.json()) as { record?: typeof uptimeStatus };
+                      if (d.record) {
+                        setUptimeStatus(d.record);
+                        showToast(d.record.allHealthy ? 'All endpoints healthy.' : 'Downtime detected — alert dispatched!');
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Uptime Probe
+                  </button>
+                </div>
+                <div className="p-4 text-xs">
+                  {uptimeStatus ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {uptimeStatus.results.map((r) => (
+                        <div key={r.name} className="p-3 rounded-sm border border-slate-200 bg-slate-50 flex items-center justify-between">
+                          <div>
+                            <p className="font-bold text-slate-900">{r.name}</p>
+                            <p className="text-[11px] text-slate-500">{r.latencyMs}ms · HTTP {r.status}</p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                              r.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}
+                          >
+                            {r.ok ? 'UP' : 'DOWN'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-slate-500">Click "Run Uptime Probe" to test Homepage, Checkout, and Webhook health.</p>
+                  )}
                 </div>
               </section>
             </div>

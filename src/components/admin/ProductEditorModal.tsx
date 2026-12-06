@@ -79,6 +79,26 @@ export function ProductEditorModal({
     Boolean(initialProduct?.bundleItems && initialProduct.bundleItems.length >= 2)
   );
   const [bundleItems, setBundleItems] = useState<string[]>(initialProduct?.bundleItems ?? []);
+  const [orderBumpProductId, setOrderBumpProductId] = useState(
+    initialProduct?.orderBumpProductId ?? ''
+  );
+  const [orderBumpPriceNgn, setOrderBumpPriceNgn] = useState(
+    initialProduct?.orderBumpPriceNgn !== undefined ? String(initialProduct.orderBumpPriceNgn) : ''
+  );
+  const [orderBumpHeadline, setOrderBumpHeadline] = useState(
+    initialProduct?.orderBumpHeadline ?? ''
+  );
+  const [postPurchaseUpsellProductId, setPostPurchaseUpsellProductId] = useState(
+    initialProduct?.postPurchaseUpsellProductId ?? ''
+  );
+  const [postPurchaseUpsellPriceNgn, setPostPurchaseUpsellPriceNgn] = useState(
+    initialProduct?.postPurchaseUpsellPriceNgn !== undefined
+      ? String(initialProduct.postPurchaseUpsellPriceNgn)
+      : ''
+  );
+  const [postPurchaseUpsellHeadline, setPostPurchaseUpsellHeadline] = useState(
+    initialProduct?.postPurchaseUpsellHeadline ?? ''
+  );
   const [variants, setVariants] = useState<DigitalProductVariant[]>(
     initialProduct?.variants ?? []
   );
@@ -432,6 +452,21 @@ export function ProductEditorModal({
       pricingModel: isBundle ? 'bundle' : 'one_time',
       contentDepthTier: depthRec.depthTier,
       ...(isBundle ? { bundleItems } : { bundleItems: undefined }),
+      orderBumpProductId: orderBumpProductId || undefined,
+      orderBumpPriceNgn:
+        orderBumpProductId && orderBumpPriceNgn.trim()
+          ? Math.max(0, Number(orderBumpPriceNgn) || 0)
+          : undefined,
+      orderBumpHeadline: orderBumpProductId && orderBumpHeadline.trim() ? orderBumpHeadline.trim() : undefined,
+      postPurchaseUpsellProductId: postPurchaseUpsellProductId || undefined,
+      postPurchaseUpsellPriceNgn:
+        postPurchaseUpsellProductId && postPurchaseUpsellPriceNgn.trim()
+          ? Math.max(0, Number(postPurchaseUpsellPriceNgn) || 0)
+          : undefined,
+      postPurchaseUpsellHeadline:
+        postPurchaseUpsellProductId && postPurchaseUpsellHeadline.trim()
+          ? postPurchaseUpsellHeadline.trim()
+          : undefined,
       bestseller: initialProduct?.bestseller ?? false,
       copyProtectionEnabled,
       formatLabel,
@@ -757,6 +792,120 @@ export function ProductEditorModal({
                   })()}
                 </div>
               )}
+            </div>
+
+            {/* Order Bump & Post-Purchase Upsell Config */}
+            <div className="sm:col-span-2 p-3 rounded-lg border border-amber-200 bg-amber-50/50 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-slate-900">
+                  Checkout Order Bump &amp; Post-Purchase Upsell
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  Offer a 1-click add-on checkbox inside the cart and/or an immediate post-payment upsell.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label htmlFor="prod-order-bump-id" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Checkout Order Bump Add-On
+                  </label>
+                  <select
+                    id="prod-order-bump-id"
+                    value={orderBumpProductId}
+                    onChange={(e) => setOrderBumpProductId(e.target.value)}
+                    className="w-full h-9 px-2 text-xs border border-slate-300 rounded-md bg-white"
+                  >
+                    <option value="">None</option>
+                    {allCatalogProducts
+                      .filter((p) => p.id !== initialProduct?.id)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title} ({formatNaira(p.price)})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="prod-order-bump-price" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Bump Price (₦)
+                  </label>
+                  <input
+                    id="prod-order-bump-price"
+                    type="number"
+                    min="0"
+                    value={orderBumpPriceNgn}
+                    onChange={(e) => setOrderBumpPriceNgn(e.target.value)}
+                    placeholder="e.g. 2000"
+                    disabled={!orderBumpProductId}
+                    className="w-full h-9 px-2.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="prod-order-bump-headline" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Bump Checkbox Label
+                  </label>
+                  <input
+                    id="prod-order-bump-headline"
+                    type="text"
+                    value={orderBumpHeadline}
+                    onChange={(e) => setOrderBumpHeadline(e.target.value)}
+                    placeholder="Add toolkit for ₦2,000 more"
+                    disabled={!orderBumpProductId}
+                    className="w-full h-9 px-2.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-amber-200/70">
+                <div>
+                  <label htmlFor="prod-upsell-id" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Post-Purchase Upsell Item
+                  </label>
+                  <select
+                    id="prod-upsell-id"
+                    value={postPurchaseUpsellProductId}
+                    onChange={(e) => setPostPurchaseUpsellProductId(e.target.value)}
+                    className="w-full h-9 px-2 text-xs border border-slate-300 rounded-md bg-white"
+                  >
+                    <option value="">None</option>
+                    {allCatalogProducts
+                      .filter((p) => p.id !== initialProduct?.id)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title} ({formatNaira(p.price)})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="prod-upsell-price" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Upsell Discounted Price (₦)
+                  </label>
+                  <input
+                    id="prod-upsell-price"
+                    type="number"
+                    min="0"
+                    value={postPurchaseUpsellPriceNgn}
+                    onChange={(e) => setPostPurchaseUpsellPriceNgn(e.target.value)}
+                    placeholder="e.g. 5000"
+                    disabled={!postPurchaseUpsellProductId}
+                    className="w-full h-9 px-2.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="prod-upsell-headline" className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Upsell Offer Headline
+                  </label>
+                  <input
+                    id="prod-upsell-headline"
+                    type="text"
+                    value={postPurchaseUpsellHeadline}
+                    onChange={(e) => setPostPurchaseUpsellHeadline(e.target.value)}
+                    placeholder="Special 1-click post-purchase offer"
+                    disabled={!postPurchaseUpsellProductId}
+                    className="w-full h-9 px-2.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100"
+                  />
+                </div>
+              </div>
             </div>
 
             <div>

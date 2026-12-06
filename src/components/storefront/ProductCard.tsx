@@ -3,7 +3,7 @@ import { useStore } from '../../context/StoreContext';
 import { getAuthoritativeProductRating } from '../../data/catalogAuthority';
 import type { Product } from '../../types/marketplace';
 import { calculateBundleSavings, getDiscountPercent } from '../../utils/commerce';
-import { formatNaira } from '../../utils/currency';
+import { formatDisplayCurrency, formatNaira } from '../../utils/currency';
 import { formatProductTypeLabel } from '../../utils/theme';
 import { DwcBadge } from '../common/DwcBadge';
 import { DwcCard } from '../common/DwcCard';
@@ -26,6 +26,8 @@ export function ProductCard({ product }: ProductCardProps) {
     isOwnedByCurrentUser,
     activeMembershipPlan,
     reviews,
+    displayCurrency,
+    ngnPerUsd,
   } = useStore();
   const { averageRating, reviewCount } = getAuthoritativeProductRating(product.id, reviews);
 
@@ -129,8 +131,13 @@ export function ProductCard({ product }: ProductCardProps) {
                 style={{ color: 'var(--color-text-primary)' }}
                 className="text-base font-extrabold"
               >
-                {formatNaira(effectivePrice)}
+                {formatDisplayCurrency(effectivePrice, displayCurrency, ngnPerUsd)}
               </span>
+              {displayCurrency === 'USD' && (
+                <span style={{ color: 'var(--color-text-muted)' }} className="text-[11px]">
+                  ({formatNaira(effectivePrice)})
+                </span>
+              )}
               {product.isPremium && isPaidMember ? (
                 <span
                   style={{ color: 'var(--color-text-muted)' }}

@@ -488,7 +488,14 @@ export function Footer() {
       <div className="border-t border-[#1e3557] bg-[#06101f]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-8 pt-5 pb-28 sm:pb-6 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs text-slate-300">
           <div className="space-y-0.5">
-            <p>© 2026 Digital Wealth Creators (DWC). All rights reserved.</p>
+            <p>
+              © 2026 Digital Wealth Creators (DWC). All rights reserved. · Lagos, Nigeria ·{' '}
+              <span className="text-[#f5c451] font-semibold">
+                CAC Reg. No.:{' '}
+                {(import.meta as unknown as { env?: Record<string, string> }).env
+                  ?.VITE_CAC_REG_NUMBER || 'Pending Owner Verification'}
+              </span>
+            </p>
             <p className="text-[11px] text-slate-400">
               All prices billed in Nigerian Naira (NGN / ₦) · Supported payments: Paystack (Cards, Bank Transfer, USSD) &amp; WhatsApp Payment Concierge.
             </p>

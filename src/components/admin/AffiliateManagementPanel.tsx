@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ExternalLink,
   Users,
@@ -20,7 +20,37 @@ export function AffiliateManagementPanel() {
     updateAffiliateConversionStatus,
     updateAffiliatePayoutStatus,
     navigate,
+    showToast,
   } = useStore();
+
+  const [referralData, setReferralData] = useState<{
+    settings: {
+      rewardType: 'wallet_credit' | 'discount';
+      referrerRewardNgn: number;
+      newBuyerRewardNgn: number;
+      ownerConfirmed: boolean;
+    };
+    summary: { totalSignups: number; totalConversions: number; totalRevenueNgn: number };
+    referrals: Array<{
+      id: string;
+      referrerCode: string;
+      referrerEmail: string;
+      referredEmail: string;
+      status: 'signed_up' | 'converted';
+      orderTotalNgn?: number;
+      referrerCreditNgn?: number;
+      signedUpAt: string;
+    }>;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/referrals')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.ok) setReferralData(d);
+      })
+      .catch(() => {});
+  }, []);
 
   // KPI calculations
   const totalAffiliates = affiliates.length;
@@ -55,7 +85,7 @@ export function AffiliateManagementPanel() {
             Affiliate Partners, Conversions & Payouts
           </h1>
           <p className="text-xs text-slate-600 mt-0.5">
-            Monitor partner directory, adjust performance commission tiers (default 10%), view affiliate identities, approve conversions, and settle withdrawal requests.
+            Monitor partner directory, adjust performance commission tiers (default 10%, 30-day attribution cookie <code className="font-mono">dwc_aff_ref</code>), approve conversions, and settle withdrawal requests. Confirm commission rates and payout schedule with the business owner.
           </p>
         </div>
         <button
@@ -483,6 +513,175 @@ export function AffiliateManagementPanel() {
                         </button>
                       </>
                     )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      {/* User Referral Program (Separate from External Affiliates) */}
+      <section className="bg-white border border-[#c3c4c7] rounded-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm font-bold text-[#1d2327]">
+              User Referral Program (Member-to-Member)
+            </h2>
+            <p className="text-[11px] text-slate-500">
+              Tracks user referral signups, first-purchase conversions, and resulting revenue. Confirm reward amounts &amp; type with the business owner before finalizing.
+            </p>
+          </div>
+          {referralData && (
+            <div className="flex items-center gap-4 text-xs tabular-nums">
+              <span>
+                Signups: <strong>{referralData.summary.totalSignups}</strong>
+              </span>
+              <span>
+                Conversions: <strong className="text-emerald-700">{referralData.summary.totalConversions}</strong>
+              </span>
+              <span>
+                Revenue: <strong>{formatNaira(referralData.summary.totalRevenueNgn)}</strong>
+              </span>
+            </div>
+          )}
+        </div>
+        {referralData && (
+          <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-end gap-3 text-xs">
+            <div>
+              <label htmlFor="ref-reward-type" className="block text-[11px] font-bold text-slate-700 mb-1">
+                Reward Type
+              </label>
+              <select
+                id="ref-reward-type"
+                value={referralData.settings.rewardType}
+                onChange={(e) =>
+                  setReferralData({
+                    ...referralData,
+                    settings: {
+                      ...referralData.settings,
+                      rewardType: e.target.value as 'wallet_credit' | 'discount',
+                    },
+                  })
+                }
+                className="h-8 px-2 border border-slate-300 rounded bg-white"
+              >
+                <option value="wallet_credit">Wallet Credit</option>
+                <option value="discount">First-Purchase Discount</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="ref-referrer-ngn" className="block text-[11px] font-bold text-slate-700 mb-1">
+                Referrer Reward (₦)
+              </label>
+              <input
+                id="ref-referrer-ngn"
+                type="number"
+                min="0"
+                value={referralData.settings.referrerRewardNgn}
+                onChange={(e) =>
+                  setReferralData({
+                    ...referralData,
+                    settings: {
+                      ...referralData.settings,
+                      referrerRewardNgn: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+                className="h-8 w-28 px-2 border border-slate-300 rounded bg-white"
+              />
+            </div>
+            <div>
+              <label htmlFor="ref-buyer-ngn" className="block text-[11px] font-bold text-slate-700 mb-1">
+                New Buyer Reward (₦)
+              </label>
+              <input
+                id="ref-buyer-ngn"
+                type="number"
+                min="0"
+                value={referralData.settings.newBuyerRewardNgn}
+                onChange={(e) =>
+                  setReferralData({
+                    ...referralData,
+                    settings: {
+                      ...referralData.settings,
+                      newBuyerRewardNgn: Number(e.target.value) || 0,
+                    },
+                  })
+                }
+                className="h-8 w-28 px-2 border border-slate-300 rounded bg-white"
+              />
+            </div>
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 h-8 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={referralData.settings.ownerConfirmed}
+                onChange={(e) =>
+                  setReferralData({
+                    ...referralData,
+                    settings: { ...referralData.settings, ownerConfirmed: e.target.checked },
+                  })
+                }
+                className="accent-[#0a192f]"
+              />
+              <span>Business owner confirmed</span>
+            </label>
+            <button
+              type="button"
+              onClick={async () => {
+                const resp = await fetch('/api/admin/referrals/settings', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(referralData.settings),
+                });
+                if (resp.ok) showToast('Saved referral reward settings');
+              }}
+              className="h-8 px-3 font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded cursor-pointer"
+            >
+              Save Settings
+            </button>
+          </div>
+        )}
+        <table className="w-full text-left border-collapse text-xs">
+          <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th className="px-4 py-2 font-semibold">Referrer</th>
+              <th className="px-4 py-2 font-semibold">Referred Buyer</th>
+              <th className="px-4 py-2 font-semibold">Status</th>
+              <th className="px-4 py-2 font-semibold text-right">Order Revenue</th>
+              <th className="px-4 py-2 font-semibold text-right">Credit Issued</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {!referralData || referralData.referrals.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                  No user referrals recorded yet.
+                </td>
+              </tr>
+            ) : (
+              referralData.referrals.map((r) => (
+                <tr key={r.id}>
+                  <td className="px-4 py-2.5 font-medium text-slate-900">
+                    {r.referrerEmail} <span className="font-mono text-[10px] text-slate-400">({r.referrerCode})</span>
+                  </td>
+                  <td className="px-4 py-2.5 text-slate-700">{r.referredEmail}</td>
+                  <td className="px-4 py-2.5">
+                    <span
+                      className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm ${
+                        r.status === 'converted'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">
+                    {formatNaira(r.orderTotalNgn ?? 0)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-emerald-700 font-semibold">
+                    {formatNaira(r.referrerCreditNgn ?? 0)}
                   </td>
                 </tr>
               ))

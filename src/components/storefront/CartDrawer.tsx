@@ -18,7 +18,7 @@ import {
 import { useStore } from '../../context/StoreContext';
 import type { LicenseKey, Order, PaymentMethod } from '../../types/marketplace';
 import { calculateExtendedCartTotals } from '../../utils/commerce';
-import { formatNaira } from '../../utils/currency';
+import { formatDisplayCurrency, formatNaira } from '../../utils/currency';
 import {
   getPaystackOptionLabel,
   resolvePaystackChannels,
@@ -34,7 +34,7 @@ import {
 import { PaystackChannelPicker } from '../common/PaystackChannelPicker';
 import { ProductThumbnail } from '../common/ProductThumbnail';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
-import { sanitizePlainText } from '../../utils/sanitize';
+import { getClientDeviceFingerprint, sanitizePlainText } from '../../utils/sanitize';
 
 export function CartDrawer() {
   const {
@@ -45,6 +45,7 @@ export function CartDrawer() {
     coupons,
     appliedCouponCode,
     setAppliedCouponCode,
+    addToCart,
     removeFromCart,
     currentUser,
     activeUserMembership,
@@ -57,6 +58,8 @@ export function CartDrawer() {
     navigate,
     appearance,
     showToast,
+    displayCurrency,
+    ngnPerUsd,
   } = useStore();
 
   const accent = getAccentTheme(appearance.accentTheme);
@@ -81,6 +84,11 @@ export function CartDrawer() {
   const [recoveryEmail, setRecoveryEmail] = useState(currentUser?.email || '');
   const [recoveryWhatsapp, setRecoveryWhatsapp] = useState('');
   const [recoverySaved, setRecoverySaved] = useState(false);
+  const [acceptedBumpProductId, setAcceptedBumpProductId] = useState<string | null>(null);
+  const [upsellLoading, setUpsellLoading] = useState(false);
+  const [upsellHandledId, setUpsellHandledId] = useState<string | null>(null);
+  const trackedBumpShownRef = useRef<string | null>(null);
+  const trackedUpsellShownRef = useRef<string | null>(null);
   const checkoutInFlightRef = useRef(false);
 
   const getActiveCartSessionId = () => {
@@ -204,6 +212,151 @@ export function CartDrawer() {
     0
   );
 
+  // Resolve one-click Order Bump from items currently in cart
+  const activeOrderBump = (() => {
+    for (const item of cart) {
+      const parentProd = products.find((p) => p.id === item.productId);
+      if (!parentProd?.orderBumpProductId) continue;
+      const bumpProd = products.find((p) => p.id === parentProd.orderBumpProductId);
+      if (!bumpProd) continue;
+      const inCartAlready = cart.some((c) => c.productId === bumpProd.id);
+      if (inCartAlready && acceptedBumpProductId !== bumpProd.id) continue;
+      const bumpPrice =
+        typeof parentProd.orderBumpPriceNgn === 'number' && parentProd.orderBumpPriceNgn >= 0
+          ? parentProd.orderBumpPriceNgn
+          : bumpProd.price;
+      const headline =
+        parentProd.orderBumpHeadline ||
+        `Add ${bumpProd.title} for ${formatNaira(bumpPrice)} more`;
+      return {
+        parentProductId: parentProd.id,
+        bumpProduct: bumpProd,
+        bumpPrice,
+        headline,
+        isChecked: acceptedBumpProductId === bumpProd.id && inCartAlready,
+      };
+    }
+    return null;
+  })();
+
+  // Resolve Post-Purchase Upsell for completed order
+  const activePostPurchaseUpsell = (() => {
+    if (!completedReceipt || completedReceipt.order.status !== 'completed') return null;
+    const purchasedIds = new Set(completedReceipt.order.items.map((i) => i.productId));
+    for (const item of completedReceipt.order.items) {
+      const parentProd = products.find((p) => p.id === item.productId);
+      if (!parentProd?.postPurchaseUpsellProductId) continue;
+      const upsellProd = products.find((p) => p.id === parentProd.postPurchaseUpsellProductId);
+      if (!upsellProd || purchasedIds.has(upsellProd.id)) continue;
+      if (upsellHandledId === upsellProd.id) continue;
+      const upsellPrice =
+        typeof parentProd.postPurchaseUpsellPriceNgn === 'number' &&
+        parentProd.postPurchaseUpsellPriceNgn >= 0
+          ? parentProd.postPurchaseUpsellPriceNgn
+          : Math.round(upsellProd.price * 0.7);
+      const headline =
+        parentProd.postPurchaseUpsellHeadline ||
+        `One-Time Post-Purchase Offer: Add ${upsellProd.title}`;
+      return {
+        parentProductId: parentProd.id,
+        upsellProduct: upsellProd,
+        upsellPrice,
+        headline,
+      };
+    }
+    return null;
+  })();
+
+  useEffect(() => {
+    if (isCartOpen && activeOrderBump && trackedBumpShownRef.current !== activeOrderBump.bumpProduct.id) {
+      trackedBumpShownRef.current = activeOrderBump.bumpProduct.id;
+      trackFunnelEvent('order_bump_shown', {
+        bumpProductId: activeOrderBump.bumpProduct.id,
+        parentProductId: activeOrderBump.parentProductId,
+        priceNgn: activeOrderBump.bumpPrice,
+      });
+    }
+  }, [isCartOpen, activeOrderBump]);
+
+  useEffect(() => {
+    if (
+      completedReceipt?.order.status === 'completed' &&
+      activePostPurchaseUpsell &&
+      trackedUpsellShownRef.current !== activePostPurchaseUpsell.upsellProduct.id
+    ) {
+      trackedUpsellShownRef.current = activePostPurchaseUpsell.upsellProduct.id;
+      trackFunnelEvent('post_purchase_upsell_shown', {
+        upsellProductId: activePostPurchaseUpsell.upsellProduct.id,
+        priceNgn: activePostPurchaseUpsell.upsellPrice,
+      });
+    }
+  }, [completedReceipt, activePostPurchaseUpsell]);
+
+  const handleToggleOrderBump = () => {
+    if (!activeOrderBump) return;
+    if (activeOrderBump.isChecked) {
+      removeFromCart(activeOrderBump.bumpProduct.id);
+      setAcceptedBumpProductId(null);
+    } else {
+      addToCart(activeOrderBump.bumpProduct, undefined, undefined, activeOrderBump.bumpPrice);
+      setAcceptedBumpProductId(activeOrderBump.bumpProduct.id);
+      trackFunnelEvent('order_bump_accepted', {
+        bumpProductId: activeOrderBump.bumpProduct.id,
+        parentProductId: activeOrderBump.parentProductId,
+        priceNgn: activeOrderBump.bumpPrice,
+      });
+    }
+  };
+
+  const handleAcceptPostPurchaseUpsell = async () => {
+    if (!activePostPurchaseUpsell || !completedReceipt) return;
+    const { upsellProduct, upsellPrice } = activePostPurchaseUpsell;
+    setUpsellLoading(true);
+    trackFunnelEvent('post_purchase_upsell_accepted', {
+      upsellProductId: upsellProduct.id,
+      priceNgn: upsellPrice,
+      orderId: completedReceipt.order.id,
+    });
+    try {
+      const resp = await fetch('/api/paystack/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: completedReceipt.order.customerEmail,
+          amountNgn: upsellPrice,
+          reference: `UPSELL-${completedReceipt.order.id}-${Date.now().toString(36)}`,
+          callbackUrl: typeof window !== 'undefined' ? `${window.location.origin}/library?tab=orders` : undefined,
+          metadata: {
+            upsellForOrderId: completedReceipt.order.id,
+            upsellParentProductId: activePostPurchaseUpsell.parentProductId,
+            items: [{ productId: upsellProduct.id, quantity: 1 }],
+          },
+        }),
+      });
+      const data = (await resp.json()) as {
+        configured?: boolean;
+        authorizationUrl?: string;
+        reference?: string;
+      };
+      if (data.configured && data.authorizationUrl) {
+        setUpsellHandledId(upsellProduct.id);
+        window.open(data.authorizationUrl, '_blank', 'noopener,noreferrer');
+        showToast(`1-click checkout opened for "${upsellProduct.title}"`);
+      } else {
+        addToCart(upsellProduct, undefined, undefined, upsellPrice);
+        setCompletedReceipt(null);
+        setUpsellHandledId(upsellProduct.id);
+        showToast(`"${upsellProduct.title}" added at ${formatNaira(upsellPrice)} — ready for checkout!`);
+      }
+    } catch {
+      addToCart(upsellProduct, undefined, undefined, upsellPrice);
+      setCompletedReceipt(null);
+      setUpsellHandledId(upsellProduct.id);
+    } finally {
+      setUpsellLoading(false);
+    }
+  };
+
   // Capture abandoned-cart contact & items automatically before checkout starts
   useEffect(() => {
     if (!isCartOpen || cart.length === 0) return;
@@ -289,6 +442,7 @@ export function CartDrawer() {
             amountNgn: totals.grandTotal,
             channels: resolvePaystackChannels(paystackOption),
             idempotencyKey,
+            deviceFingerprint: getClientDeviceFingerprint(),
             reference: `CM-${idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}`,
             callbackUrl: typeof window !== 'undefined' ? window.location.origin + '/library?tab=orders' : undefined,
             metadata: {
@@ -369,6 +523,39 @@ export function CartDrawer() {
           email: res.order.customerEmail,
         }),
       }).catch(() => {});
+      fetch('/api/referrals/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          referredEmail: res.order.customerEmail,
+          orderId: res.order.id,
+          orderTotalNgn: res.order.total,
+        }),
+      }).catch(() => {});
+      const firstItem = res.order.items[0];
+      if (firstItem) {
+        const sameCategoryNext = products.find(
+          (p) =>
+            p.status === 'published' &&
+            p.id !== firstItem.productId &&
+            p.category === products.find((x) => x.id === firstItem.productId)?.category &&
+            !res.order!.items.some((oi) => oi.productId === p.id)
+        );
+        fetch('/api/retention/enroll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: res.order.userId,
+            email: res.order.customerEmail,
+            whatsappNumber: sanitizePlainText(recoveryWhatsapp, 24) || undefined,
+            productId: firstItem.productId,
+            productTitle: firstItem.productTitle,
+            nextPathProductId: sameCategoryNext?.id,
+            nextPathProductTitle: sameCategoryNext?.title,
+            purchasedProductIds: res.order.items.map((i) => i.productId),
+          }),
+        }).catch(() => {});
+      }
     }
     setCompletedReceipt({
       order: res.order,
@@ -729,6 +916,70 @@ export function CartDrawer() {
               </div>
             )}
 
+            {activePostPurchaseUpsell && (
+              <div className="p-4 rounded-xl border-2 border-[#d4af37] bg-amber-50 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                    One-Time Post-Purchase Offer
+                  </span>
+                  <span className="text-xs font-extrabold text-[#0a192f] tabular-nums">
+                    {formatNaira(activePostPurchaseUpsell.upsellPrice)}{' '}
+                    {activePostPurchaseUpsell.upsellProduct.price > activePostPurchaseUpsell.upsellPrice && (
+                      <span className="line-through text-slate-400 font-normal ml-1">
+                        {formatNaira(activePostPurchaseUpsell.upsellProduct.price)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-slate-900">
+                  {activePostPurchaseUpsell.headline}
+                </p>
+                <p className="text-xs text-slate-600 line-clamp-2">
+                  {activePostPurchaseUpsell.upsellProduct.subtitle}
+                </p>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={upsellLoading}
+                    onClick={handleAcceptPostPurchaseUpsell}
+                    className="flex-1 py-2.5 px-3 text-xs font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md cursor-pointer disabled:opacity-60"
+                  >
+                    {upsellLoading
+                      ? 'Preparing 1-Click Offer...'
+                      : `Add to my order (${formatNaira(activePostPurchaseUpsell.upsellPrice)})`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUpsellHandledId(activePostPurchaseUpsell.upsellProduct.id)}
+                    className="px-3 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  >
+                    No thanks
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {completedReceipt.order.status === 'completed' && (
+              <div className="p-4 rounded-lg border border-indigo-200 bg-indigo-50/70 space-y-1.5">
+                <p className="text-xs font-bold text-indigo-950">
+                  Refer a friend &amp; earn wallet credit
+                </p>
+                <p className="text-[11px] text-indigo-800">
+                  Share your personal referral link from your Digital Library dashboard so friends get a welcome credit on their first purchase and you earn credit too.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeDrawer();
+                    navigate('/library');
+                  }}
+                  className="text-xs font-bold text-indigo-900 underline cursor-pointer"
+                >
+                  Get my referral link →
+                </button>
+              </div>
+            )}
+
             <div className="space-y-2">
               <button
                 type="button"
@@ -1018,6 +1269,29 @@ export function CartDrawer() {
                   )}
                 </div>
 
+                {activeOrderBump && (
+                  <label className="flex items-start gap-2.5 p-3 rounded-lg border-2 border-dashed border-[#d4af37] bg-amber-50/70 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={activeOrderBump.isChecked}
+                      onChange={handleToggleOrderBump}
+                      className="mt-0.5 accent-[#0a192f] w-4 h-4 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-[#0a192f]">
+                        {activeOrderBump.headline}
+                      </p>
+                      <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2">
+                        One-click add-on: {activeOrderBump.bumpProduct.title} (
+                        <span className="font-bold tabular-nums">
+                          +{formatNaira(activeOrderBump.bumpPrice)}
+                        </span>
+                        )
+                      </p>
+                    </div>
+                  </label>
+                )}
+
                 <div className="space-y-1.5 pt-2 border-t border-slate-200 text-sm tabular-nums">
                   <div className="flex justify-between text-slate-600">
                     <span>Product Subtotal</span>
@@ -1046,7 +1320,42 @@ export function CartDrawer() {
                   )}
                   <div className="flex justify-between text-base font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
                     <span>Final Amount Before Payment</span>
-                    <span>{formatNaira(totals.grandTotal)}</span>
+                    <span>
+                      {formatNaira(totals.grandTotal)}
+                      {displayCurrency === 'USD' && (
+                        <span className="ml-1.5 text-xs font-semibold text-slate-500">
+                          (≈ {formatDisplayCurrency(totals.grandTotal, 'USD', ngnPerUsd)})
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  {displayCurrency === 'USD' && (
+                    <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
+                      USD is shown for price display only. Checkout settles in Nigerian Naira (NGN) via Paystack pending international processor activation.
+                    </p>
+                  )}
+                  <div className="pt-1 flex items-center justify-between text-[11px] text-slate-600">
+                    <span>Questions before paying?</span>
+                    <a
+                      href={buildWhatsAppUrl(
+                        `Hello Digital Wealth Creators! I have a question about my cart (${cart
+                          .map((c) => products.find((p) => p.id === c.productId)?.title || c.productId)
+                          .slice(0, 2)
+                          .join(', ')}) before checking out.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackFunnelEvent('chat_initiated', {
+                          source: 'cart_checkout_whatsapp',
+                          totalNgn: totals.grandTotal,
+                        })
+                      }
+                      className="font-bold text-emerald-700 hover:underline inline-flex items-center gap-1"
+                    >
+                      <MessageCircle className="w-3 h-3" />
+                      <span>Chat on WhatsApp</span>
+                    </a>
                   </div>
                 </div>
 

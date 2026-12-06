@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -78,6 +78,42 @@ export function LibraryPage() {
   } = useStore();
 
   const accent = getAccentTheme(appearance.accentTheme);
+  const [referralInfo, setReferralInfo] = useState<{
+    code: string;
+    walletCreditNgn: number;
+    referralsCount: number;
+    convertedCount: number;
+    rewardNgn: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!currentUser?.email) return;
+    fetch(`/api/referrals/me?email=${encodeURIComponent(currentUser.email)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            code?: string;
+            walletCreditNgn?: number;
+            settings?: { referrerRewardNgn?: number };
+            referrals?: Array<{ status: string }>;
+          } | null
+        ) => {
+          if (data?.ok && data.code) {
+            setReferralInfo({
+              code: data.code,
+              walletCreditNgn: data.walletCreditNgn ?? 0,
+              referralsCount: data.referrals?.length ?? 0,
+              convertedCount:
+                data.referrals?.filter((r) => r.status === 'converted').length ?? 0,
+              rewardNgn: data.settings?.referrerRewardNgn ?? 1000,
+            });
+          }
+        }
+      )
+      .catch(() => {});
+  }, [currentUser?.email]);
   const initialTab =
     typeof window !== 'undefined' && window.location.search.includes('tab=wishlist')
       ? 'wishlist'
@@ -543,6 +579,40 @@ export function LibraryPage() {
               )}
             </div>
           </div>
+
+          {referralInfo && (
+            <div className="mt-5 p-4 rounded-xl bg-[#112240] border border-[#233554] flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="space-y-1">
+                <p className="font-bold text-[#f5c451] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Refer a Friend &amp; Earn {formatNaira(referralInfo.rewardNgn)} Wallet Credit</span>
+                </p>
+                <p className="text-slate-300">
+                  Your unique code:{' '}
+                  <strong className="font-mono text-white select-all">{referralInfo.code}</strong> ·
+                  Wallet Credit:{' '}
+                  <strong className="text-emerald-300 tabular-nums">
+                    {formatNaira(referralInfo.walletCreditNgn)}
+                  </strong>{' '}
+                  ({referralInfo.convertedCount}/{referralInfo.referralsCount} converted)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${typeof window !== 'undefined' ? window.location.origin : 'https://digitalwealthcreators.org.ng'}/?uref=${referralInfo.code}`;
+                  if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                    navigator.clipboard.writeText(url).catch(() => {});
+                  }
+                  showToast('Copied your personal referral link');
+                }}
+                className="px-3.5 py-2 bg-[#d4af37] hover:bg-[#e5bf45] text-[#0a192f] font-bold rounded-md inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy Referral Link</span>
+              </button>
+            </div>
+          )}
 
           {/* Tabs */}
           <div className="flex items-center gap-6 overflow-x-auto text-sm font-semibold">

@@ -15,6 +15,7 @@ const EnquiryAssistantWidget = lazy(() =>
 );
 
 import { parseAppRoute } from './utils/catalogAndBlogs';
+import { initSessionRecording } from './utils/sessionRecording';
 
 // Route-level code splitting: only the shell and the default landing page load
 // up front; every other page arrives as its own chunk on first navigation.
@@ -153,6 +154,10 @@ function AppRouter() {
     }, 300);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    initSessionRecording(route);
+  }, [route]);
 
   const isStandaloneShell =
     parsed.page === 'admin' ||

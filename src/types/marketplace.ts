@@ -214,6 +214,12 @@ export interface Product {
   contentDepthTier?: 'starter' | 'standard' | 'comprehensive' | 'flagship';
   bundleItems?: string[];
   bundleDiscountPercent?: number;
+  orderBumpProductId?: string;
+  orderBumpPriceNgn?: number;
+  orderBumpHeadline?: string;
+  postPurchaseUpsellProductId?: string;
+  postPurchaseUpsellPriceNgn?: number;
+  postPurchaseUpsellHeadline?: string;
   copyProtectionEnabled?: boolean;
   learningOutcomes: string[];
   requirements: string[];

@@ -11,7 +11,7 @@ import {
   type EmailProviderName,
 } from '../utils/emailProvider.ts';
 import { sanitizePaystackChannels } from '../utils/paystack.ts';
-import { escapeHtml, sanitizeEmailHeader } from '../utils/sanitize.ts';
+import { escapeHtml, isDisposableEmailDomain, sanitizeEmailHeader } from '../utils/sanitize.ts';
 import { OtpManager, type OtpRecord, type OtpStore } from '../utils/otpAndImporter.ts';
 import {
   canReadStoreKey,
@@ -809,6 +809,35 @@ export function createApiApp() {
 
   // Regular user sessions: server-verified against the synced users collection,
   // issued as an HttpOnly cookie that scopes KV reads/writes to that account.
+  app.post('/api/auth/signup-guard', (req, res) => {
+    const { email, deviceFingerprint } = req.body ?? {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!cleanEmail || isDisposableEmailDomain(cleanEmail)) {
+      res.status(400).json({
+        ok: false,
+        error: 'Disposable or temporary email domains are not permitted. Please use a permanent email address.',
+      });
+      return;
+    }
+    const ip = req.ip || 'unknown';
+    if (!checkRateLimit(ip, 'signup-ip', 5, 60 * 60_000)) {
+      res.status(429).json({
+        ok: false,
+        error: 'Too many account creations from this IP address. Please try again later.',
+      });
+      return;
+    }
+    const fp = typeof deviceFingerprint === 'string' ? deviceFingerprint.trim().slice(0, 64) : '';
+    if (fp && !checkRateLimit(fp, 'signup-device', 3, 60 * 60_000)) {
+      res.status(429).json({
+        ok: false,
+        error: 'Too many account creations from this device. Please try again later.',
+      });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
   app.post('/api/auth/user/session', async (req, res) => {
     if (!checkRateLimit(req.ip || 'unknown', 'user-session', 12, 60_000)) {
       res.status(429).json({ ok: false, error: 'Too many sign-in attempts. Wait a minute.' });
@@ -1690,8 +1719,55 @@ export function createApiApp() {
       res.status(429).json({ error: 'Too many payment attempts. Wait a minute.' });
       return;
     }
-    const { email, amountNgn, amountUsd, reference, callbackUrl, metadata, channels, idempotencyKey } =
+    const { email, amountNgn, amountUsd, reference, callbackUrl, metadata, channels, idempotencyKey, deviceFingerprint, cardLast4 } =
       req.body ?? {};
+    const cleanPayEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const fp = typeof deviceFingerprint === 'string' ? deviceFingerprint.trim().slice(0, 64) : '';
+    const last4 = typeof cardLast4 === 'string' ? cardLast4.replace(/\D/g, '').slice(0, 4) : '';
+
+    // Fraud velocity check: flag if multiple distinct accounts attempt payment with same device or card in 30m
+    if (cleanPayEmail && (fp || last4)) {
+      const nowMs = Date.now();
+      const rawVel = await readStoreKeyValue('payment_velocity_log');
+      const velList: Array<{ email: string; fp?: string; last4?: string; ts: number }> = Array.isArray(rawVel)
+        ? rawVel.filter((v) => v && typeof v.ts === 'number' && nowMs - v.ts < 30 * 60_000)
+        : [];
+      const matchingOtherEmails = velList.filter(
+        (v) =>
+          v.email !== cleanPayEmail &&
+          ((fp && v.fp === fp) || (last4 && v.last4 === last4))
+      );
+      await writeStoreKeyValue(
+        'payment_velocity_log',
+        [{ email: cleanPayEmail, fp: fp || undefined, last4: last4 || undefined, ts: nowMs }, ...velList].slice(0, 300)
+      );
+      if (matchingOtherEmails.length >= 1) {
+        const rawFraud = await readStoreKeyValue('fraud_and_chargeback_logs');
+        const fraudLogs: Array<Record<string, unknown>> = Array.isArray(rawFraud) ? rawFraud : [];
+        await writeStoreKeyValue(
+          'fraud_and_chargeback_logs',
+          [
+            {
+              id: `frd_${Date.now().toString(36)}`,
+              type: 'fraud_hold',
+              orderId: typeof reference === 'string' ? reference : 'pending',
+              email: cleanPayEmail,
+              cardLast4: last4 || undefined,
+              deviceFingerprint: fp || undefined,
+              reason: `Multiple accounts attempted payment from the same ${last4 ? 'card' : 'device'} within 30 minutes.`,
+              status: 'held_for_review',
+              timestamp: new Date().toISOString(),
+            },
+            ...fraudLogs,
+          ].slice(0, 200)
+        );
+        res.status(403).json({
+          flaggedForReview: true,
+          error: 'This order has been flagged and held for manual security review due to multiple account attempts from the same device or card.',
+        });
+        return;
+      }
+    }
     const headerIdemKey = req.header('idempotency-key');
     const rawIdemKey =
       typeof idempotencyKey === 'string' && idempotencyKey.trim()
@@ -1745,6 +1821,11 @@ export function createApiApp() {
 
       if (Array.isArray(meta.items) && meta.items.length > 0) {
         const products = await getEffectiveProducts();
+        const itemProductIds = new Set(
+          meta.items
+            .map((entry) => (entry as { productId?: string }).productId)
+            .filter((id): id is string => typeof id === 'string' && Boolean(id))
+        );
         const resolvedItems = meta.items
           .map((entry) => {
             const item = entry as { productId?: string; variantId?: string; tierId?: string };
@@ -1757,6 +1838,43 @@ export function createApiApp() {
             } else if (item.variantId && prod.variants) {
               const variant = prod.variants.find((v) => v.id === item.variantId);
               if (variant) unitPrice = Math.max(0, prod.price + variant.priceDelta);
+            } else if (!item.tierId && !item.variantId) {
+              // Product-level order bump: when the parent offer is also in the
+              // cart, bill the bump item at the admin-configured discount price
+              // exactly as the cart displayed it. The price still comes from
+              // server-side product data — a client-supplied amount is never
+              // trusted here.
+              const bumpParent = products.find(
+                (p) =>
+                  p &&
+                  p.orderBumpProductId === prod.id &&
+                  itemProductIds.has(p.id) &&
+                  typeof p.orderBumpPriceNgn === 'number' &&
+                  p.orderBumpPriceNgn >= 0
+              );
+              if (bumpParent && typeof bumpParent.orderBumpPriceNgn === 'number') {
+                unitPrice = bumpParent.orderBumpPriceNgn;
+              } else if (
+                typeof meta.upsellParentProductId === 'string' &&
+                meta.upsellParentProductId
+              ) {
+                // Post-purchase upsell: client names the parent product, but the
+                // discounted price is resolved from that product's admin-configured
+                // upsell record (default 30% off, mirroring the cart display).
+                const upsellParent = products.find(
+                  (p) =>
+                    p &&
+                    p.id === meta.upsellParentProductId &&
+                    p.postPurchaseUpsellProductId === prod.id
+                );
+                if (upsellParent) {
+                  unitPrice =
+                    typeof upsellParent.postPurchaseUpsellPriceNgn === 'number' &&
+                    upsellParent.postPurchaseUpsellPriceNgn >= 0
+                      ? upsellParent.postPurchaseUpsellPriceNgn
+                      : Math.round(prod.price * 0.7);
+                }
+              }
             }
             return {
               productId: prod.id,
@@ -1962,8 +2080,50 @@ export function createApiApp() {
 
     const eventPayload = req.body as {
       event?: string;
-      data?: { reference?: string; amount?: number; currency?: string; channel?: string; status?: string };
+      data?: {
+        reference?: string;
+        amount?: number;
+        currency?: string;
+        channel?: string;
+        status?: string;
+        gateway_response?: string;
+        customer?: { email?: string };
+        authorization?: { last4?: string };
+        metadata?: { orderId?: string };
+      };
     };
+    if (
+      eventPayload?.event === 'charge.failed' ||
+      (eventPayload?.event && eventPayload.event.startsWith('charge.dispute'))
+    ) {
+      const isDispute = eventPayload.event.startsWith('charge.dispute');
+      const rawFraud = await readStoreKeyValue('fraud_and_chargeback_logs');
+      const fraudLogs: Array<Record<string, unknown>> = Array.isArray(rawFraud) ? rawFraud : [];
+      await writeStoreKeyValue(
+        'fraud_and_chargeback_logs',
+        [
+          {
+            id: `frd_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+            type: isDispute ? 'chargeback' : 'declined_payment',
+            orderId: eventPayload.data?.metadata?.orderId || eventPayload.data?.reference || 'unknown',
+            reference: eventPayload.data?.reference,
+            email: eventPayload.data?.customer?.email || 'unknown',
+            cardLast4: eventPayload.data?.authorization?.last4,
+            amountNgn:
+              typeof eventPayload.data?.amount === 'number'
+                ? Math.round(eventPayload.data.amount / 100)
+                : undefined,
+            reason:
+              eventPayload.data?.gateway_response ||
+              eventPayload.data?.status ||
+              eventPayload.event,
+            status: isDispute ? 'dispute_open' : 'declined',
+            timestamp: new Date().toISOString(),
+          },
+          ...fraudLogs,
+        ].slice(0, 200)
+      );
+    }
     if (eventPayload?.event === 'charge.success' && eventPayload.data?.reference) {
       const ref = eventPayload.data.reference;
       const expected = await readExpectedPaystackRef(ref);
@@ -2142,6 +2302,11 @@ export function createApiApp() {
     'payment_failed',
     'signup_started',
     'signup_completed',
+    'order_bump_shown',
+    'order_bump_accepted',
+    'post_purchase_upsell_shown',
+    'post_purchase_upsell_accepted',
+    'chat_initiated',
   ]);
 
   app.post('/api/analytics/event', async (req, res) => {
@@ -2599,6 +2764,770 @@ export function createApiApp() {
       carts: carts.slice(0, 50),
       logs: logs.slice(0, 50),
     });
+  });
+
+  // Post-Purchase Retention & Cross-Sell Automation
+  type RetentionStage = 'welcome' | 'path_7d' | 'reengage_14d' | 'winback_30d' | 'winback_60d' | 'winback_90d';
+  interface RetentionEnrollment {
+    id: string;
+    userId: string;
+    email: string;
+    whatsappNumber?: string;
+    productId: string;
+    productTitle: string;
+    nextPathProductId?: string;
+    nextPathProductTitle?: string;
+    purchasedAt: string;
+    lastLoginAt: string;
+    lastProgressAt: string;
+    courseCompleted: boolean;
+    purchasedProductIds: string[];
+    status: 'active' | 'stopped';
+    sentStages: RetentionStage[];
+  }
+  interface RetentionLogEntry {
+    id: string;
+    enrollmentId: string;
+    email: string;
+    stage: RetentionStage;
+    channel: 'email' | 'whatsapp';
+    sentAt: string;
+    openedAt?: string;
+    clickedAt?: string;
+    convertedAt?: string;
+    incentiveCode?: string;
+  }
+
+  async function dispatchRetentionMessage(
+    enrollment: RetentionEnrollment,
+    stage: RetentionStage,
+    siteUrl: string
+  ): Promise<RetentionLogEntry> {
+    const logId = `retlog_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const incentiveCode = stage === 'winback_90d' ? 'WINBACK20' : undefined;
+    const openPixel = `${siteUrl}/api/retention/track/open?logId=${encodeURIComponent(logId)}`;
+    const clickUrl = `${siteUrl}/api/retention/track/click?logId=${encodeURIComponent(logId)}${
+      incentiveCode ? `&coupon=${encodeURIComponent(incentiveCode)}` : ''
+    }`;
+    const subjectMap: Record<RetentionStage, string> = {
+      welcome: `Welcome! Access your ${enrollment.productTitle}`,
+      path_7d: `Next step in your path: ${enrollment.nextPathProductTitle || 'Continue learning'}`,
+      reengage_14d: `Pick up where you left off in ${enrollment.productTitle}`,
+      winback_30d: 'We miss you at Digital Wealth Creators',
+      winback_60d: 'Your digital library is waiting — come back today',
+      winback_90d: 'Special 20% win-back offer inside (WINBACK20)',
+    };
+    const bodyMap: Record<RetentionStage, string> = {
+      welcome: `<p>Welcome to <strong>${enrollment.productTitle}</strong>! Open your <a href="${clickUrl}">Digital Library</a> anytime to stream lessons and download resources.</p>`,
+      path_7d: `<p>Ready for the next step? Learners who took ${enrollment.productTitle} often continue with <strong>${enrollment.nextPathProductTitle || 'the next course in this path'}</strong>. <a href="${clickUrl}">View next course</a>.</p>`,
+      reengage_14d: `<p>It has been 14 days since your last lesson in <strong>${enrollment.productTitle}</strong>. Jump back in for 10 minutes today: <a href="${clickUrl}">Resume course</a>.</p>`,
+      winback_30d: `<p>It has been 30 days since your last visit. Log back in to continue your training: <a href="${clickUrl}">Open Dashboard</a>.</p>`,
+      winback_60d: `<p>60 days away! New resources and updates are live in your Digital Wealth Creators account: <a href="${clickUrl}">Return to Library</a>.</p>`,
+      winback_90d: `<p>It has been 90 days! Use code <strong>WINBACK20</strong> for 20% off your next course or toolkit: <a href="${clickUrl}">Claim 20% Off</a>.</p>`,
+    };
+    const html = `${bodyMap[stage]}<img src="${openPixel}" width="1" height="1" alt="" />`;
+    await sendViaEmailService({
+      recipients: [{ email: enrollment.email }],
+      subject: subjectMap[stage],
+      html,
+    }).catch(() => {});
+    const logEntry: RetentionLogEntry = {
+      id: logId,
+      enrollmentId: enrollment.id,
+      email: enrollment.email,
+      stage,
+      channel: 'email',
+      sentAt: new Date().toISOString(),
+      ...(incentiveCode ? { incentiveCode } : {}),
+    };
+    const rawLogs = await readStoreKeyValue('retention_logs');
+    const logs: RetentionLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+    await writeStoreKeyValue('retention_logs', [logEntry, ...logs].slice(0, 500));
+    return logEntry;
+  }
+
+  async function processRetentionSequences(nowMs = Date.now()) {
+    const raw = await readStoreKeyValue('retention_enrollments');
+    const enrollments: RetentionEnrollment[] = Array.isArray(raw) ? raw : [];
+    const siteUrl = process.env.SITE_URL || 'https://digitalwealthcreators.org.ng';
+    let sentCount = 0;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const updated = await Promise.all(
+      enrollments.map(async (enr) => {
+        if (enr.status !== 'active') return enr;
+        const nextStages = [...enr.sentStages];
+        const purchasedMs = new Date(enr.purchasedAt).getTime();
+        const lastLoginMs = new Date(enr.lastLoginAt).getTime();
+        const lastProgressMs = new Date(enr.lastProgressAt).getTime();
+
+        // Send at most one message per enrollment per run: long-dormant or
+        // newly imported records would otherwise fire every due stage in a
+        // single burst (e.g. all three win-backs in the same minute).
+        const send = async (stage: RetentionStage) => {
+          await dispatchRetentionMessage(enr, stage, siteUrl);
+          nextStages.push(stage);
+          sentCount += 1;
+          return { ...enr, sentStages: nextStages };
+        };
+
+        // 7-day learning path cross-sell nudge (stops if already purchased nextPathProductId)
+        if (
+          !nextStages.includes('path_7d') &&
+          enr.nextPathProductId &&
+          !enr.purchasedProductIds.includes(enr.nextPathProductId) &&
+          nowMs - purchasedMs >= 7 * DAY_MS
+        ) {
+          return send('path_7d');
+        }
+        // 14-day no progress re-engagement (stops if course completed or recent progress)
+        if (
+          !nextStages.includes('reengage_14d') &&
+          !enr.courseCompleted &&
+          nowMs - lastProgressMs >= 14 * DAY_MS
+        ) {
+          return send('reengage_14d');
+        }
+        // 30 / 60 / 90 day win-back sequence (stops automatically when lastLoginAt updates);
+        // earliest due stage first so stale records drip in chronological order
+        if (!nextStages.includes('winback_30d') && nowMs - lastLoginMs >= 30 * DAY_MS) {
+          return send('winback_30d');
+        }
+        if (!nextStages.includes('winback_60d') && nowMs - lastLoginMs >= 60 * DAY_MS) {
+          return send('winback_60d');
+        }
+        if (!nextStages.includes('winback_90d') && nowMs - lastLoginMs >= 90 * DAY_MS) {
+          return send('winback_90d');
+        }
+        return { ...enr, sentStages: nextStages };
+      })
+    );
+    await writeStoreKeyValue('retention_enrollments', updated);
+    return { sentCount, evaluated: enrollments.length };
+  }
+
+  app.post('/api/retention/enroll', async (req, res) => {
+    const {
+      userId,
+      email,
+      whatsappNumber,
+      productId,
+      productTitle,
+      nextPathProductId,
+      nextPathProductTitle,
+      purchasedProductIds,
+    } = req.body ?? {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!cleanEmail || !productId) {
+      res.status(400).json({ ok: false, error: 'email and productId are required.' });
+      return;
+    }
+    // This endpoint dispatches a real welcome email, so bound both the IP
+    // (bulk abuse) and the target address (repeat spam to one inbox).
+    const enrollIp = req.ip || 'unknown';
+    if (
+      !checkRateLimit(enrollIp, 'retention-enroll', 20, 60_000) ||
+      !checkRateLimit(cleanEmail, 'retention-enroll-email', 3, 60 * 60_000)
+    ) {
+      res.status(429).json({ ok: false, error: 'Too many enrollment requests. Please try again later.' });
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const enrollment: RetentionEnrollment = {
+      id: `ret_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+      userId: typeof userId === 'string' ? userId : cleanEmail,
+      email: cleanEmail,
+      whatsappNumber: typeof whatsappNumber === 'string' ? whatsappNumber : undefined,
+      productId: String(productId),
+      productTitle: typeof productTitle === 'string' ? productTitle : String(productId),
+      nextPathProductId: typeof nextPathProductId === 'string' ? nextPathProductId : undefined,
+      nextPathProductTitle: typeof nextPathProductTitle === 'string' ? nextPathProductTitle : undefined,
+      purchasedAt: nowIso,
+      lastLoginAt: nowIso,
+      lastProgressAt: nowIso,
+      courseCompleted: false,
+      purchasedProductIds: Array.isArray(purchasedProductIds)
+        ? purchasedProductIds.map(String)
+        : [String(productId)],
+      status: 'active',
+      sentStages: ['welcome'],
+    };
+    const siteUrl = process.env.SITE_URL || 'https://digitalwealthcreators.org.ng';
+    await dispatchRetentionMessage(enrollment, 'welcome', siteUrl);
+    const raw = await readStoreKeyValue('retention_enrollments');
+    const existing: RetentionEnrollment[] = Array.isArray(raw) ? raw : [];
+    // One active enrollment row per email: a repeat purchase refreshes the
+    // existing row instead of prepending a duplicate (duplicates made the
+    // sequence cron send the same nudge twice).
+    const earlierIndex = existing.findIndex((e) => e.email === cleanEmail);
+    let nextEnrollments: RetentionEnrollment[];
+    if (earlierIndex >= 0) {
+      const earlier = existing[earlierIndex];
+      const merged: RetentionEnrollment = {
+        ...earlier,
+        id: enrollment.id,
+        userId: enrollment.userId,
+        whatsappNumber: enrollment.whatsappNumber ?? earlier.whatsappNumber,
+        productId: enrollment.productId,
+        productTitle: enrollment.productTitle,
+        nextPathProductId: enrollment.nextPathProductId ?? earlier.nextPathProductId,
+        nextPathProductTitle: enrollment.nextPathProductTitle ?? earlier.nextPathProductTitle,
+        purchasedAt: nowIso,
+        lastLoginAt: nowIso,
+        lastProgressAt: nowIso,
+        courseCompleted: false,
+        purchasedProductIds: Array.from(
+          new Set([...earlier.purchasedProductIds, ...enrollment.purchasedProductIds])
+        ),
+        status: 'active',
+        sentStages: ['welcome'],
+      };
+      nextEnrollments = existing.map((e, i) => (i === earlierIndex ? merged : e));
+    } else {
+      nextEnrollments = [enrollment, ...existing];
+    }
+    await writeStoreKeyValue('retention_enrollments', nextEnrollments.slice(0, 500));
+    res.json({ ok: true, enrollmentId: enrollment.id });
+  });
+
+  app.post('/api/retention/activity', async (req, res) => {
+    const { email, productId, completed } = req.body ?? {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!cleanEmail) {
+      res.status(400).json({ ok: false, error: 'email required.' });
+      return;
+    }
+    if (!checkRateLimit(req.ip || 'unknown', 'retention-activity', 30, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many activity updates. Please try again later.' });
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const raw = await readStoreKeyValue('retention_enrollments');
+    const enrollments: RetentionEnrollment[] = Array.isArray(raw) ? raw : [];
+    const updated = enrollments.map((e) => {
+      if (e.email !== cleanEmail) return e;
+      const isTargetCourse = !productId || e.productId === productId;
+      return {
+        ...e,
+        lastLoginAt: nowIso,
+        ...(isTargetCourse ? { lastProgressAt: nowIso } : {}),
+        ...(isTargetCourse && completed ? { courseCompleted: true } : {}),
+      };
+    });
+    await writeStoreKeyValue('retention_enrollments', updated);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/retention/track/open', async (req, res) => {
+    const logId = typeof req.query.logId === 'string' ? req.query.logId : '';
+    // Best-effort tracking: only persist when a real log entry actually changes,
+    // and bound the write rate so pixel spam cannot amplify into KV write load.
+    if (logId && checkRateLimit(req.ip || 'unknown', 'retention-track', 60, 60_000)) {
+      const rawLogs = await readStoreKeyValue('retention_logs');
+      const logs: RetentionLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+      if (logs.some((l) => l && l.id === logId && !l.openedAt)) {
+        const nowIso = new Date().toISOString();
+        await writeStoreKeyValue(
+          'retention_logs',
+          logs.map((l) => (l && l.id === logId && !l.openedAt ? { ...l, openedAt: nowIso } : l))
+        );
+      }
+    }
+    res.setHeader('Content-Type', 'image/gif');
+    res.send(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
+  });
+
+  app.get('/api/retention/track/click', async (req, res) => {
+    const logId = typeof req.query.logId === 'string' ? req.query.logId : '';
+    const coupon = typeof req.query.coupon === 'string' ? req.query.coupon : '';
+    if (logId && checkRateLimit(req.ip || 'unknown', 'retention-track', 60, 60_000)) {
+      const rawLogs = await readStoreKeyValue('retention_logs');
+      const logs: RetentionLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+      if (logs.some((l) => l && l.id === logId && !l.clickedAt)) {
+        const nowIso = new Date().toISOString();
+        await writeStoreKeyValue(
+          'retention_logs',
+          logs.map((l) => (l && l.id === logId && !l.clickedAt ? { ...l, clickedAt: nowIso } : l))
+        );
+      }
+    }
+    res.redirect(302, coupon ? `/catalog?coupon=${encodeURIComponent(coupon)}` : '/library');
+  });
+
+  app.post('/api/retention/process', async (req, res) => {
+    if (!isCronAuthorized(req) && !readAdminSession(req)) {
+      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
+      return;
+    }
+    const nowMs =
+      process.env.NODE_ENV !== 'production' && typeof req.body?.nowMs === 'number'
+        ? req.body.nowMs
+        : Date.now();
+    const summary = await processRetentionSequences(nowMs);
+    res.json({ ok: true, ...summary });
+  });
+
+  app.get('/api/admin/retention', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const rawEnr = await readStoreKeyValue('retention_enrollments');
+    const enrollments: RetentionEnrollment[] = Array.isArray(rawEnr) ? rawEnr : [];
+    const rawLogs = await readStoreKeyValue('retention_logs');
+    const logs: RetentionLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+    res.json({
+      ok: true,
+      summary: {
+        activeEnrollments: enrollments.filter((e) => e.status === 'active').length,
+        totalSent: logs.length,
+        opened: logs.filter((l) => Boolean(l.openedAt)).length,
+        clicked: logs.filter((l) => Boolean(l.clickedAt)).length,
+        converted: logs.filter((l) => Boolean(l.convertedAt)).length,
+      },
+      logs: logs.slice(0, 50),
+    });
+  });
+
+  // User Referral Program (separate from external Affiliate Program)
+  interface ReferralSettings {
+    rewardType: 'wallet_credit' | 'discount';
+    referrerRewardNgn: number;
+    newBuyerRewardNgn: number;
+    ownerConfirmed: boolean;
+  }
+  interface UserReferralRecord {
+    id: string;
+    referrerCode: string;
+    referrerEmail: string;
+    referredEmail: string;
+    referredName?: string;
+    signedUpAt: string;
+    convertedAt?: string;
+    orderId?: string;
+    orderTotalNgn?: number;
+    referrerCreditNgn?: number;
+    newBuyerCreditNgn?: number;
+    status: 'signed_up' | 'converted';
+  }
+
+  function makeUserReferralCode(email: string): string {
+    const clean = email.trim().toLowerCase();
+    let hash = 0;
+    for (let i = 0; i < clean.length; i += 1) {
+      hash = ((hash << 5) - hash + clean.charCodeAt(i)) | 0;
+    }
+    const prefix = clean.split('@')[0].replace(/[^a-z0-9]/g, '').slice(0, 4).toUpperCase() || 'USER';
+    return `DWC-${prefix}${Math.abs(hash).toString(36).slice(0, 4).toUpperCase()}`;
+  }
+
+  async function getReferralSettings(): Promise<ReferralSettings> {
+    const raw = await readStoreKeyValue('referral_settings');
+    if (raw && typeof raw === 'object') {
+      const r = raw as Partial<ReferralSettings>;
+      return {
+        rewardType: r.rewardType === 'discount' ? 'discount' : 'wallet_credit',
+        referrerRewardNgn: typeof r.referrerRewardNgn === 'number' ? r.referrerRewardNgn : 1000,
+        newBuyerRewardNgn: typeof r.newBuyerRewardNgn === 'number' ? r.newBuyerRewardNgn : 1000,
+        ownerConfirmed: Boolean(r.ownerConfirmed),
+      };
+    }
+    return {
+      rewardType: 'wallet_credit',
+      referrerRewardNgn: 1000,
+      newBuyerRewardNgn: 1000,
+      ownerConfirmed: false,
+    };
+  }
+
+  app.get('/api/referrals/me', async (req, res) => {
+    const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+    if (!email) {
+      res.status(400).json({ ok: false, error: 'email required.' });
+      return;
+    }
+    // Referral records contain other people's referred emails, so only the
+    // signed-in owner of the address may read them.
+    const session = readUserSession(req);
+    if (!session || session.email !== email) {
+      res.status(401).json({ ok: false, error: 'Sign-in session required to view referral data.' });
+      return;
+    }
+    const code = makeUserReferralCode(email);
+    const rawRefs = await readStoreKeyValue('user_referrals');
+    const refs: UserReferralRecord[] = Array.isArray(rawRefs) ? rawRefs : [];
+    const rawWallets = await readStoreKeyValue('user_wallet_credits');
+    const wallets: Record<string, number> =
+      rawWallets && typeof rawWallets === 'object' ? (rawWallets as Record<string, number>) : {};
+    const settings = await getReferralSettings();
+    const myReferrals = refs.filter((r) => r.referrerEmail === email || r.referrerCode === code);
+    res.json({
+      ok: true,
+      code,
+      walletCreditNgn: wallets[email] ?? 0,
+      settings,
+      referrals: myReferrals,
+    });
+  });
+
+  app.post('/api/referrals/register', async (req, res) => {
+    const { referrerCode, referredEmail, referredName } = req.body ?? {};
+    const cleanCode = typeof referrerCode === 'string' ? referrerCode.trim().toUpperCase() : '';
+    const cleanEmail = typeof referredEmail === 'string' ? referredEmail.trim().toLowerCase() : '';
+    if (!cleanCode || !cleanEmail) {
+      res.status(400).json({ ok: false, error: 'referrerCode and referredEmail required.' });
+      return;
+    }
+    if (!checkRateLimit(req.ip || 'unknown', 'referral-register', 10, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many referral registrations. Please try again later.' });
+      return;
+    }
+    const rawRefs = await readStoreKeyValue('user_referrals');
+    const refs: UserReferralRecord[] = Array.isArray(rawRefs) ? rawRefs : [];
+    if (refs.some((r) => r.referredEmail === cleanEmail)) {
+      res.json({ ok: true, alreadyRecorded: true });
+      return;
+    }
+    if (makeUserReferralCode(cleanEmail) === cleanCode) {
+      res.status(400).json({ ok: false, error: 'Self-referral is not allowed.' });
+      return;
+    }
+    const existingReferrer = refs.find((r) => r.referrerCode === cleanCode)?.referrerEmail || cleanCode;
+    const record: UserReferralRecord = {
+      id: `uref_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      referrerCode: cleanCode,
+      referrerEmail: existingReferrer,
+      referredEmail: cleanEmail,
+      referredName: typeof referredName === 'string' ? referredName.slice(0, 80) : undefined,
+      signedUpAt: new Date().toISOString(),
+      status: 'signed_up',
+    };
+    await writeStoreKeyValue('user_referrals', [record, ...refs].slice(0, 500));
+    res.json({ ok: true, record });
+  });
+
+  app.post('/api/referrals/convert', async (req, res) => {
+    const { referredEmail, orderId, orderTotalNgn } = req.body ?? {};
+    const cleanEmail = typeof referredEmail === 'string' ? referredEmail.trim().toLowerCase() : '';
+    if (!cleanEmail || !orderId) {
+      res.status(400).json({ ok: false, error: 'referredEmail and orderId required.' });
+      return;
+    }
+    if (!checkRateLimit(req.ip || 'unknown', 'referral-convert', 10, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many conversion requests. Please try again later.' });
+      return;
+    }
+    const rawRefs = await readStoreKeyValue('user_referrals');
+    const refs: UserReferralRecord[] = Array.isArray(rawRefs) ? rawRefs : [];
+    const target = refs.find((r) => r.referredEmail === cleanEmail && r.status === 'signed_up');
+    if (!target) {
+      res.json({ ok: true, converted: false });
+      return;
+    }
+    const settings = await getReferralSettings();
+    const nowIso = new Date().toISOString();
+    const updatedRefs = refs.map((r) =>
+      r.id === target.id
+        ? {
+            ...r,
+            status: 'converted' as const,
+            convertedAt: nowIso,
+            orderId: String(orderId),
+            orderTotalNgn: Number(orderTotalNgn) || 0,
+            referrerCreditNgn: settings.referrerRewardNgn,
+            newBuyerCreditNgn: settings.newBuyerRewardNgn,
+          }
+        : r
+    );
+    await writeStoreKeyValue('user_referrals', updatedRefs);
+
+    const rawWallets = await readStoreKeyValue('user_wallet_credits');
+    const wallets: Record<string, number> =
+      rawWallets && typeof rawWallets === 'object' ? { ...(rawWallets as Record<string, number>) } : {};
+    if (target.referrerEmail && target.referrerEmail.includes('@')) {
+      wallets[target.referrerEmail] = (wallets[target.referrerEmail] ?? 0) + settings.referrerRewardNgn;
+    }
+    wallets[cleanEmail] = (wallets[cleanEmail] ?? 0) + settings.newBuyerRewardNgn;
+    await writeStoreKeyValue('user_wallet_credits', wallets);
+    res.json({
+      ok: true,
+      converted: true,
+      referrerCreditNgn: settings.referrerRewardNgn,
+      newBuyerCreditNgn: settings.newBuyerRewardNgn,
+    });
+  });
+
+  app.get('/api/admin/fraud-logs', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('fraud_and_chargeback_logs');
+    const logs = Array.isArray(raw) ? raw : [];
+    res.json({ ok: true, logs });
+  });
+
+  app.post('/api/admin/fraud-logs/:id/resolve', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const { id } = req.params;
+    const raw = await readStoreKeyValue('fraud_and_chargeback_logs');
+    const logs: Array<Record<string, unknown>> = Array.isArray(raw) ? raw : [];
+    const updated = logs.map((l) =>
+      l && l.id === id ? { ...l, status: 'resolved', resolvedAt: new Date().toISOString() } : l
+    );
+    await writeStoreKeyValue('fraud_and_chargeback_logs', updated);
+    res.json({ ok: true });
+  });
+
+  // Payment Reconciliation Automation (Paystack Settlements vs Paid Orders)
+  app.post('/api/admin/reconciliation/run', async (req, res) => {
+    if (!isCronAuthorized(req) && !readAdminSession(req)) {
+      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
+      return;
+    }
+    const rawOrders = await readStoreKeyValue('orders');
+    const orders: Array<Record<string, unknown>> = Array.isArray(rawOrders) ? rawOrders : [];
+    const paidPaystackOrders = orders.filter(
+      (o) =>
+        o &&
+        o.status === 'completed' &&
+        o.paymentMethod !== 'gtb_whatsapp' &&
+        Number(o.total || 0) > 0
+    );
+
+    const verifiedRaw = await readStoreKeyValue('paystack_verified_refs');
+    const verifiedMap: Record<string, Record<string, unknown>> =
+      verifiedRaw && typeof verifiedRaw === 'object' ? (verifiedRaw as Record<string, Record<string, unknown>>) : {};
+
+    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    const settlements = new Map<string, { reference: string; amountNgn: number }>();
+    for (const [ref, info] of Object.entries(verifiedMap)) {
+      settlements.set(ref, {
+        reference: ref,
+        amountNgn: typeof info?.amountKobo === 'number' ? Math.round(info.amountKobo / 100) : 0,
+      });
+    }
+    if (secretKey && process.env.NODE_ENV !== 'test') {
+      try {
+        const psResp = await fetch('https://api.paystack.co/transaction?status=success&perPage=100', {
+          headers: { Authorization: `Bearer ${secretKey}` },
+        });
+        if (psResp.ok) {
+          const psJson = (await psResp.json()) as {
+            data?: Array<{ reference?: string; amount?: number }>;
+          };
+          for (const tx of psJson.data || []) {
+            if (tx.reference) {
+              settlements.set(tx.reference, {
+                reference: tx.reference,
+                amountNgn: typeof tx.amount === 'number' ? Math.round(tx.amount / 100) : 0,
+              });
+            }
+          }
+        }
+      } catch {
+        // Fallback to local verified refs
+      }
+    }
+
+    const orderRefs = new Set<string>();
+    const mismatches: Array<{
+      kind: 'paid_order_missing_settlement' | 'settlement_missing_order';
+      orderId?: string;
+      reference: string;
+      amountNgn: number;
+      email?: string;
+    }> = [];
+
+    for (const ord of paidPaystackOrders) {
+      const ref = String(ord.paymentReference || '');
+      if (ref) orderRefs.add(ref);
+      if (!ref || !settlements.has(ref)) {
+        mismatches.push({
+          kind: 'paid_order_missing_settlement',
+          orderId: String(ord.id || ''),
+          reference: ref || 'missing_ref',
+          amountNgn: Number(ord.total || 0),
+          email: typeof ord.customerEmail === 'string' ? ord.customerEmail : undefined,
+        });
+      }
+    }
+    for (const [ref, st] of settlements.entries()) {
+      if (!orderRefs.has(ref)) {
+        mismatches.push({
+          kind: 'settlement_missing_order',
+          reference: ref,
+          amountNgn: st.amountNgn,
+        });
+      }
+    }
+
+    const report = {
+      id: `rec_${Date.now().toString(36)}`,
+      checkedAt: new Date().toISOString(),
+      paidOrdersChecked: paidPaystackOrders.length,
+      settlementsChecked: settlements.size,
+      mismatchCount: mismatches.length,
+      mismatches: mismatches.slice(0, 50),
+    };
+    const prevRaw = await readStoreKeyValue('reconciliation_reports');
+    const prevReports = Array.isArray(prevRaw) ? prevRaw : [];
+    await writeStoreKeyValue('reconciliation_reports', [report, ...prevReports].slice(0, 30));
+    res.json({ ok: true, report });
+  });
+
+  app.get('/api/admin/reconciliation', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('reconciliation_reports');
+    const reports = Array.isArray(raw) ? raw : [];
+    res.json({ ok: true, latest: reports[0] ?? null, reports: reports.slice(0, 10) });
+  });
+
+  // Uptime Monitoring & Alerting (Homepage, Checkout, Payment Webhook)
+  app.get('/api/uptime/health', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'digitalwealthcreators.org.ng',
+      endpoints: ['/', '/catalog', '/api/paystack/initialize', '/api/paystack/webhook'],
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.post('/api/uptime/check', async (req, res) => {
+    if (!isCronAuthorized(req) && !readAdminSession(req)) {
+      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
+      return;
+    }
+    const baseUrl = process.env.SITE_URL || 'https://digitalwealthcreators.org.ng';
+    const targets = [
+      { name: 'Homepage', url: `${baseUrl}/` },
+      { name: 'Checkout / Catalog', url: `${baseUrl}/catalog` },
+      { name: 'Payment Webhook Health', url: `${baseUrl}/api/uptime/health` },
+    ];
+    const results = await Promise.all(
+      targets.map(async (t) => {
+        const start = Date.now();
+        try {
+          const resp = await fetch(t.url, { method: 'GET' });
+          return {
+            name: t.name,
+            url: t.url,
+            ok: resp.status < 500,
+            status: resp.status,
+            latencyMs: Date.now() - start,
+          };
+        } catch {
+          return {
+            name: t.name,
+            url: t.url,
+            ok: false,
+            status: 0,
+            latencyMs: Date.now() - start,
+          };
+        }
+      })
+    );
+    const down = results.filter((r) => !r.ok);
+    const record = {
+      id: `upt_${Date.now().toString(36)}`,
+      checkedAt: new Date().toISOString(),
+      allHealthy: down.length === 0,
+      results,
+    };
+    const prevRaw = await readStoreKeyValue('uptime_checks');
+    const prev = Array.isArray(prevRaw) ? prevRaw : [];
+    await writeStoreKeyValue('uptime_checks', [record, ...prev].slice(0, 50));
+    if (down.length > 0) {
+      const alertEmail = process.env.ADMIN_ALERT_EMAIL || 'support@digitalwealthcreators.org.ng';
+      await sendViaEmailService({
+        recipients: [{ email: alertEmail }],
+        subject: `[URGENT] Downtime detected on digitalwealthcreators.org.ng`,
+        html: `<p>The following critical endpoints failed health check:</p><ul>${down
+          .map((d) => `<li><strong>${d.name}</strong> (${d.url}) — status ${d.status}</li>`)
+          .join('')}</ul>`,
+      }).catch(() => {});
+      if (process.env.UPTIME_ALERT_WEBHOOK_URL) {
+        await fetch(process.env.UPTIME_ALERT_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: `URGENT Downtime on digitalwealthcreators.org.ng: ${down.map((d) => `${d.name} (${d.status})`).join(', ')}`,
+          }),
+        }).catch(() => {});
+      }
+    }
+    res.json({ ok: true, record });
+  });
+
+  app.get('/api/admin/uptime', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('uptime_checks');
+    const checks = Array.isArray(raw) ? raw : [];
+    res.json({ ok: true, latest: checks[0] ?? null, checks: checks.slice(0, 20) });
+  });
+
+  // Multi-Currency Exchange Rate & Visitor Locale Default (USD price display only; NGN settlement)
+  let cachedExchangeRate: { ngnPerUsd: number; fetchedAtMs: number } = {
+    ngnPerUsd: 1600,
+    fetchedAtMs: 0,
+  };
+
+  app.get('/api/currency/rate', async (req, res) => {
+    const nowMs = Date.now();
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      nowMs - cachedExchangeRate.fetchedAtMs > 6 * 60 * 60_000
+    ) {
+      try {
+        const resp = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (resp.ok) {
+          const data = (await resp.json()) as { rates?: { NGN?: number } };
+          if (typeof data.rates?.NGN === 'number' && data.rates.NGN > 100) {
+            cachedExchangeRate = { ngnPerUsd: Math.round(data.rates.NGN), fetchedAtMs: nowMs };
+          }
+        }
+      } catch {
+        // Keep last cached rate
+      }
+    }
+    const countryHeader = (req.header('x-vercel-ip-country') || req.header('cf-ipcountry') || '').toUpperCase();
+    const acceptLang = (req.header('accept-language') || '').toLowerCase();
+    const isNigeria = countryHeader ? countryHeader === 'NG' : acceptLang.includes('en-ng') || !countryHeader;
+    res.json({
+      ok: true,
+      base: 'NGN',
+      ngnPerUsd: cachedExchangeRate.ngnPerUsd,
+      defaultCurrency: isNigeria ? 'NGN' : 'USD',
+      paystackUsdCheckoutEnabled: false,
+      note: 'USD is scoped as price display only. Checkout settles in NGN via Paystack pending business owner international processor decision.',
+    });
+  });
+
+  app.get('/api/admin/referrals', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const rawRefs = await readStoreKeyValue('user_referrals');
+    const refs: UserReferralRecord[] = Array.isArray(rawRefs) ? rawRefs : [];
+    const settings = await getReferralSettings();
+    const totalRevenueNgn = refs
+      .filter((r) => r.status === 'converted')
+      .reduce((s, r) => s + (r.orderTotalNgn ?? 0), 0);
+    res.json({
+      ok: true,
+      settings,
+      summary: {
+        totalSignups: refs.length,
+        totalConversions: refs.filter((r) => r.status === 'converted').length,
+        totalRevenueNgn,
+      },
+      referrals: refs.slice(0, 100),
+    });
+  });
+
+  app.put('/api/admin/referrals/settings', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const { rewardType, referrerRewardNgn, newBuyerRewardNgn, ownerConfirmed } = req.body ?? {};
+    const next: ReferralSettings = {
+      rewardType: rewardType === 'discount' ? 'discount' : 'wallet_credit',
+      referrerRewardNgn: Math.max(0, Number(referrerRewardNgn) || 0),
+      newBuyerRewardNgn: Math.max(0, Number(newBuyerRewardNgn) || 0),
+      ownerConfirmed: Boolean(ownerConfirmed),
+    };
+    await writeStoreKeyValue('referral_settings', next);
+    res.json({ ok: true, settings: next });
   });
 
   // Safe single-recipient event registration confirmation dispatch

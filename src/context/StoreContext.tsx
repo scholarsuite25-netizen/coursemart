@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { storageService } from '../services/storageService';
 import { trackFunnelEvent } from '../utils/funnelAnalytics';
+import {
+  CURRENCY_PREF_STORAGE_KEY,
+  DEFAULT_NGN_PER_USD,
+  detectDefaultDisplayCurrency,
+  type DisplayCurrency,
+} from '../utils/currency';
 import { DEFAULT_APPEARANCE } from '../data/seedData';
 import type {
   AffiliateConversion,
@@ -144,7 +150,7 @@ export interface StoreContextValue {
   logout: () => void;
 
   // Cart & Wishlist actions
-  addToCart: (product: Product, tierId?: string, variantId?: string) => void;
+  addToCart: (product: Product, tierId?: string, variantId?: string, customPrice?: number) => void;
   addBundleToCart: (bundleProducts: Product[]) => void;
   removeFromCart: (productId: string) => void;
   clearCart: () => void;
@@ -266,6 +272,9 @@ export interface StoreContextValue {
   joinWhatsAppGroup: (groupId: string) => void;
 
   // Blog CMS & Reader Bookmarks / Comments
+  displayCurrency: DisplayCurrency;
+  setDisplayCurrency: (currency: DisplayCurrency) => void;
+  ngnPerUsd: number;
   blogPosts: BlogPost[];
   bookmarkedBlogIds: string[];
   toggleBlogBookmark: (postId: string) => void;
@@ -632,6 +641,39 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [filters, setFilters] = useState<ProductFilterState>(DEFAULT_FILTERS);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [displayCurrency, setDisplayCurrencyState] = useState<DisplayCurrency>(() =>
+    detectDefaultDisplayCurrency()
+  );
+  const [ngnPerUsd, setNgnPerUsd] = useState<number>(DEFAULT_NGN_PER_USD);
+
+  const setDisplayCurrency = useCallback((currency: DisplayCurrency) => {
+    setDisplayCurrencyState(currency);
+    try {
+      window.localStorage.setItem(CURRENCY_PREF_STORAGE_KEY, currency);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/currency/rate')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ok?: boolean; ngnPerUsd?: number; defaultCurrency?: DisplayCurrency } | null) => {
+        if (!d?.ok) return;
+        if (typeof d.ngnPerUsd === 'number' && d.ngnPerUsd > 100) {
+          setNgnPerUsd(d.ngnPerUsd);
+        }
+        try {
+          const saved = window.localStorage.getItem(CURRENCY_PREF_STORAGE_KEY);
+          if (!saved && (d.defaultCurrency === 'NGN' || d.defaultCurrency === 'USD')) {
+            setDisplayCurrencyState(d.defaultCurrency);
+          }
+        } catch {
+          // Ignore
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [appliedCouponCode, setAppliedCouponCode] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -801,9 +843,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Capture ?ref=CODE or ?aff=CODE affiliate referral attribution once per session
+  // Capture ?ref=CODE or ?aff=CODE affiliate referral attribution (30-day cookie) & ?uref=CODE user referral
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const uref = params.get('uref')?.trim().toUpperCase();
+    if (uref && /^[A-Z0-9_-]{4,24}$/.test(uref)) {
+      try {
+        document.cookie = `dwc_user_ref=${encodeURIComponent(uref)}; max-age=${30 * 86400}; path=/; SameSite=Lax`;
+        window.localStorage.setItem('dwc_user_referral_code', uref);
+      } catch {
+        // Safe storage fallback
+      }
+    }
     const refCode = extractReferralCodeFromSearch(window.location.search);
     if (!refCode) return;
     const matched = affiliates.find((a) => a.active && a.code.toUpperCase() === refCode);
@@ -811,6 +863,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setActiveReferralCode(matched.code);
       storageService.setActiveReferralCode(matched.code);
       try {
+        document.cookie = `dwc_aff_ref=${encodeURIComponent(matched.code)}; max-age=${30 * 86400}; path=/; SameSite=Lax`;
         window.localStorage.setItem('cm_referral_code', matched.code);
         window.localStorage.setItem('cm_referral_timestamp', new Date().toISOString());
       } catch {
@@ -1873,13 +1926,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addToCart = useCallback(
-    (product: Product, tierId?: string, variantId?: string) => {
+    (product: Product, tierId?: string, variantId?: string, customPrice?: number) => {
+      const effectivePrice =
+        typeof customPrice === 'number' && Number.isFinite(customPrice) && customPrice >= 0
+          ? customPrice
+          : product.price;
       trackFunnelEvent('add_to_cart', {
         productId: product.id,
         productType: product.type,
-        priceNgn: product.price,
+        priceNgn: effectivePrice,
       });
-      let unitPrice = product.price;
+      let unitPrice = effectivePrice;
       let tierName: string | undefined;
       let seats: number | undefined;
       let variantName: string | undefined;
@@ -4671,6 +4728,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateAppearance,
     theme,
     toggleTheme,
+    displayCurrency,
+    setDisplayCurrency,
+    ngnPerUsd,
     resetDemoDatabase,
     promptVaultCategories,
     addPromptVaultCategory,
