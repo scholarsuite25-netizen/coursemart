@@ -3382,11 +3382,18 @@ export function createApiApp() {
     res.json({ ok: true, latest: reports[0] ?? null, reports: reports.slice(0, 10) });
   });
 
-  // Uptime Monitoring & Alerting (Homepage, Checkout, Payment Webhook)
-  app.get('/api/uptime/health', (_req, res) => {
+  // Uptime Monitoring & Alerting (Homepage, Checkout, Payment Webhook + DB ping)
+  app.get('/api/uptime/health', async (_req, res) => {
+    let database: 'ok' | 'degraded' = 'ok';
+    try {
+      await readStoreKeyValue('uptime_checks');
+    } catch {
+      database = 'degraded';
+    }
     res.json({
       ok: true,
       service: 'digitalwealthcreators.org.ng',
+      database,
       endpoints: ['/', '/catalog', '/api/paystack/initialize', '/api/paystack/webhook'],
       timestamp: new Date().toISOString(),
     });

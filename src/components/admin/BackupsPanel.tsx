@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarCheck2, Cloud, Database, History, ShieldCheck } from 'lucide-react';
+import { CalendarCheck2, Cloud, Database, Download, History, ShieldCheck } from 'lucide-react';
 
 interface BackupStatus {
   ok: boolean;
@@ -47,6 +47,26 @@ export function BackupsPanel() {
     }
   };
 
+  const downloadOffsiteBackup = async () => {
+    setError(null);
+    try {
+      const res = await fetch('/api/store', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dwc-offsite-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to download off-site backup.');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -56,15 +76,25 @@ export function BackupsPanel() {
             Automatic daily dumps of the KV store (users, courses, sales, orders, community, downloads, logs). Backup cron runs at 06:00 UTC via Vercel; the backup of each day is stored as `backup_history_YYYY-MM-DD` and the latest keys in `backup_latest`.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={runBackup}
-          disabled={running}
-          className="px-3.5 py-2 text-xs font-bold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm inline-flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
-        >
-          <Cloud className="w-3.5 h-3.5" />
-          <span>{running ? 'Running backup...' : 'Run Backup Now'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={downloadOffsiteBackup}
+            className="px-3.5 py-2 text-xs font-bold text-[#1d2327] bg-white border border-[#8c8f94] hover:bg-slate-50 rounded-sm inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download Off-Site JSON</span>
+          </button>
+          <button
+            type="button"
+            onClick={runBackup}
+            disabled={running}
+            className="px-3.5 py-2 text-xs font-bold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm inline-flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+          >
+            <Cloud className="w-3.5 h-3.5" />
+            <span>{running ? 'Running backup...' : 'Run Backup Now'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Backup Status Cards */}

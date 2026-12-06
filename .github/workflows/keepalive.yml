@@ -1,0 +1,21 @@
+name: Zero-Cost Keep-Alive & Uptime Check
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe uptime health & Supabase KV store
+        run: |
+          set -euo pipefail
+          HEALTH=$(curl -fsS https://digitalwealthcreators.org.ng/api/uptime/health)
+          echo "Health: $HEALTH"
+          echo "$HEALTH" | grep -q '"ok":true'
+
+          STORE=$(curl -fsS https://digitalwealthcreators.org.ng/api/store)
+          echo "Store status checked"
+          echo "$STORE" | grep -q '"ok":true'
