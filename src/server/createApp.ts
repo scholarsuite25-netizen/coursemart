@@ -4662,9 +4662,14 @@ Requirements:
     try {
       const backupKeys = await readStoreKeyValue('backup_latest');
       const todayKey = todayUtcKey();
-      const latest = backupKeys ? (backupKeys as string[]).slice(-1)[0] : todayKey;
+      const latest =
+        Array.isArray(backupKeys) && backupKeys.length > 0 && typeof backupKeys[backupKeys.length - 1] === 'string'
+          ? (backupKeys[backupKeys.length - 1] as string)
+          : todayKey;
       const latestBackup = (await readStoreKeyValue(latest)) as unknown[] | null;
-      const createdAt = new Date(latest.replace('backup_history_', '').replace('T00:00:00Z', '00:00:00')).toISOString();
+      const dateStr = latest.replace('backup_history_', '').replace('T00:00:00Z', '00:00:00');
+      const parsedDate = new Date(dateStr);
+      const createdAt = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
       res.json({
         ok: true,
         exists: Array.isArray(latestBackup) && latestBackup.length > 0,
