@@ -2,7 +2,7 @@ import { Check, Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { getAuthoritativeProductRating } from '../../data/catalogAuthority';
 import type { Product } from '../../types/marketplace';
-import { getDiscountPercent } from '../../utils/commerce';
+import { calculateBundleSavings, getDiscountPercent } from '../../utils/commerce';
 import { formatNaira } from '../../utils/currency';
 import { formatProductTypeLabel } from '../../utils/theme';
 import { DwcBadge } from '../common/DwcBadge';
@@ -17,6 +17,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const {
     appearance,
+    products,
     navigate,
     addToCart,
     cart,
@@ -27,6 +28,16 @@ export function ProductCard({ product }: ProductCardProps) {
     reviews,
   } = useStore();
   const { averageRating, reviewCount } = getAuthoritativeProductRating(product.id, reviews);
+
+  const isBundle = Boolean(product.bundleItems && product.bundleItems.length >= 2);
+  const bundleInfo = isBundle ? calculateBundleSavings(product, products) : null;
+  const pricingModelLabel = isBundle
+    ? bundleInfo && bundleInfo.savingsPercent > 0
+      ? `Bundle (${bundleInfo.includedProducts.length} items · Save ${bundleInfo.savingsPercent}%)`
+      : `Bundle (${product.bundleItems?.length ?? 2} items)`
+    : product.includedInMembershipTier === 'paid' && !product.isPremium
+      ? 'One-time or Paid Membership'
+      : 'One-time purchase';
 
   const isPaidMember = activeMembershipPlan?.id === 'paid';
   const effectivePrice =
@@ -136,6 +147,9 @@ export function ProductCard({ product }: ProductCardProps) {
                 </span>
               ) : null}
             </div>
+            <p className="text-[11px] font-medium mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+              {pricingModelLabel}
+            </p>
             {hasActiveTimeBoundPromo && discountPct > 0 && (
               <span
                 style={{

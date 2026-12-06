@@ -384,6 +384,70 @@ export function getDiscountPercent(price: number, originalPrice: number): number
   return Math.round(((originalPrice - price) / originalPrice) * 100);
 }
 
+/**
+ * Recommends a non-flat NGN price based on course/product content depth
+ * (modules and total hours) so admins can price flagship courses higher than short guides.
+ */
+export function calculateDepthBasedSuggestedPrice(options: {
+  type: Product['type'];
+  moduleCount?: number;
+  totalHours?: number;
+}): {
+  depthTier: 'starter' | 'standard' | 'comprehensive' | 'flagship';
+  tierLabel: string;
+  suggestedPrice: number;
+} {
+  const modules = options.moduleCount ?? 0;
+  const hours = options.totalHours ?? 0;
+  if (options.type === 'course') {
+    if (modules >= 20 || hours >= 10) {
+      return { depthTier: 'flagship', tierLabel: 'Flagship Mastery (20+ modules / 10h+)', suggestedPrice: 45000 };
+    }
+    if (modules >= 10 || hours >= 5) {
+      return { depthTier: 'comprehensive', tierLabel: 'Comprehensive Course (10+ modules / 5h+)', suggestedPrice: 25000 };
+    }
+    if (modules >= 4 || hours >= 2) {
+      return { depthTier: 'standard', tierLabel: 'Standard Workshop (4–9 modules)', suggestedPrice: 12500 };
+    }
+    return { depthTier: 'starter', tierLabel: 'Quick-Start Mini-Course', suggestedPrice: 7500 };
+  }
+  if (options.type === 'software') {
+    return { depthTier: 'comprehensive', tierLabel: 'Licensed Software / Kit', suggestedPrice: 30000 };
+  }
+  return { depthTier: 'starter', tierLabel: 'Digital Handbook / Toolkit', suggestedPrice: 5000 };
+}
+
+/**
+ * Computes combined individual price and savings for an admin-configured multi-product bundle.
+ */
+export function calculateBundleSavings(
+  bundleProduct: Product,
+  allProducts: Product[]
+): {
+  includedProducts: Product[];
+  combinedPrice: number;
+  bundlePrice: number;
+  savingsNgn: number;
+  savingsPercent: number;
+} {
+  const ids = Array.isArray(bundleProduct.bundleItems) ? bundleProduct.bundleItems : [];
+  const includedProducts = ids
+    .map((id) => allProducts.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+  const combinedPrice = includedProducts.reduce((sum, p) => sum + (p.price || 0), 0);
+  const bundlePrice = bundleProduct.price;
+  const savingsNgn = Math.max(0, combinedPrice - bundlePrice);
+  const savingsPercent =
+    combinedPrice > 0 && savingsNgn > 0 ? Math.round((savingsNgn / combinedPrice) * 100) : 0;
+  return {
+    includedProducts,
+    combinedPrice,
+    bundlePrice,
+    savingsNgn,
+    savingsPercent,
+  };
+}
+
 export interface ExtendedCartTotals extends CartTotals {
   membershipDiscount: number;
   taxAmount: number;

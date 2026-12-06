@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, CheckCircle2, Crown, Download, ExternalLink, Headphones, Image, Plus, Sparkles, Trash2, Video, X } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
 import {
   INSTRUCTOR_AVATAR,
   TEMPLATES_TOOLKIT_COVER,
@@ -18,7 +19,11 @@ import type {
   ProductType,
 } from '../../types/marketplace';
 import { ALL_PRODUCT_TOPICS, DIGITAL_SUBMENU_ITEMS } from '../../utils/catalogAndBlogs';
-import { migrateLegacyTier, validateCourseCurriculum } from '../../utils/commerce';
+import {
+  calculateDepthBasedSuggestedPrice,
+  migrateLegacyTier,
+  validateCourseCurriculum,
+} from '../../utils/commerce';
 import { formatNaira } from '../../utils/currency';
 import { getProviderLabel, resolveDownloadUrl, resolveMediaUrl } from '../../utils/mediaResolver';
 import { generateProductCoverDataUri } from '../../utils/coverGenerator';
@@ -44,6 +49,7 @@ export function ProductEditorModal({
   onSave,
   onClose,
 }: ProductEditorModalProps) {
+  const { products: allCatalogProducts } = useStore();
   const [title, setTitle] = useState(initialProduct?.title ?? '');
   const [subtitle, setSubtitle] = useState(initialProduct?.subtitle ?? '');
   const [description, setDescription] = useState(initialProduct?.description ?? '');
@@ -69,6 +75,10 @@ export function ProductEditorModal({
       ? migrateLegacyTier(initialProduct.includedInMembershipTier)
       : ''
   );
+  const [isBundle, setIsBundle] = useState<boolean>(
+    Boolean(initialProduct?.bundleItems && initialProduct.bundleItems.length >= 2)
+  );
+  const [bundleItems, setBundleItems] = useState<string[]>(initialProduct?.bundleItems ?? []);
   const [variants, setVariants] = useState<DigitalProductVariant[]>(
     initialProduct?.variants ?? []
   );
@@ -371,6 +381,26 @@ export function ProductEditorModal({
         authorName: initialProduct?.instructorName ?? instructorName,
       });
 
+    const totalHoursCalc =
+      Math.round(
+        (modules.reduce(
+          (acc, m) => acc + m.lectures.reduce((s, l) => s + l.durationMinutes, 0),
+          0
+        ) /
+          60) *
+          10
+      ) / 10;
+    const depthRec = calculateDepthBasedSuggestedPrice({
+      type,
+      moduleCount: modules.length,
+      totalHours: totalHoursCalc,
+    });
+
+    if (isBundle && bundleItems.length < 2) {
+      setError('Select at least 2 courses/products to create a bundle.');
+      return;
+    }
+
     const builtProduct: Product = {
       id: initialProduct?.id ?? `prod-${Date.now()}`,
       slug,
@@ -399,6 +429,9 @@ export function ProductEditorModal({
       status,
       featured,
       isPremium,
+      pricingModel: isBundle ? 'bundle' : 'one_time',
+      contentDepthTier: depthRec.depthTier,
+      ...(isBundle ? { bundleItems } : { bundleItems: undefined }),
       bestseller: initialProduct?.bestseller ?? false,
       copyProtectionEnabled,
       formatLabel,
@@ -599,6 +632,46 @@ export function ProductEditorModal({
               </select>
             </div>
 
+            <div className="sm:col-span-2 p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              {(() => {
+                const totalHoursCalc =
+                  Math.round(
+                    (modules.reduce(
+                      (acc, m) => acc + m.lectures.reduce((s, l) => s + l.durationMinutes, 0),
+                      0
+                    ) /
+                      60) *
+                      10
+                  ) / 10;
+                const rec = calculateDepthBasedSuggestedPrice({
+                  type,
+                  moduleCount: modules.length,
+                  totalHours: totalHoursCalc,
+                });
+                return (
+                  <>
+                    <div>
+                      <span className="font-bold text-slate-800">Content-Depth Price Advisor:</span>{' '}
+                      <span className="text-slate-600">
+                        {rec.tierLabel} · Suggested{' '}
+                        <strong className="text-[#0a192f]">{formatNaira(rec.suggestedPrice)}</strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrice(String(rec.suggestedPrice));
+                        setOriginalPrice(String(Math.round(rec.suggestedPrice * 1.4)));
+                      }}
+                      className="px-2.5 py-1 text-[11px] font-bold bg-[#0a192f] text-[#f5c451] rounded cursor-pointer"
+                    >
+                      Use Suggested ({formatNaira(rec.suggestedPrice)})
+                    </button>
+                  </>
+                );
+              })()}
+            </div>
+
             <div>
               <label htmlFor="prod-price" className="block text-xs font-bold text-slate-700 mb-1">
                 Sale Price (₦)
@@ -625,6 +698,65 @@ export function ProductEditorModal({
                 onChange={(e) => setOriginalPrice(e.target.value)}
                 className="w-full h-10 px-3 text-sm tabular-nums border border-slate-300 rounded-md"
               />
+            </div>
+
+            {/* Bundle Builder (2+ courses/products) */}
+            <div className="sm:col-span-2 p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2.5">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-900 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isBundle}
+                  onChange={(e) => setIsBundle(e.target.checked)}
+                  className="accent-[#0a192f]"
+                />
+                <span>Configure as Multi-Course / Product Bundle (2+ items at a discounted price)</span>
+              </label>
+              {isBundle && (
+                <div className="space-y-2 pt-1">
+                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-white p-2 rounded border border-slate-200">
+                    {allCatalogProducts
+                      .filter((p) => p.id !== initialProduct?.id && p.status === 'published')
+                      .map((p) => {
+                        const checked = bundleItems.includes(p.id);
+                        return (
+                          <label
+                            key={p.id}
+                            className="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer truncate"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setBundleItems((prev) =>
+                                  checked ? prev.filter((id) => id !== p.id) : [...prev, p.id]
+                                )
+                              }
+                              className="accent-[#0a192f]"
+                            />
+                            <span className="truncate">
+                              {p.title} ({formatNaira(p.price)})
+                            </span>
+                          </label>
+                        );
+                      })}
+                  </div>
+                  {(() => {
+                    const combined = bundleItems.reduce((sum, id) => {
+                      const prod = allCatalogProducts.find((p) => p.id === id);
+                      return sum + (prod?.price ?? 0);
+                    }, 0);
+                    const currentNum = Number(price) || 0;
+                    const savings = Math.max(0, combined - currentNum);
+                    return (
+                      <p className="text-[11px] text-slate-600 tabular-nums">
+                        Selected: <strong>{bundleItems.length}</strong> items · Combined value:{' '}
+                        <strong>{formatNaira(combined)}</strong> · Bundle savings:{' '}
+                        <strong className="text-emerald-700">{formatNaira(savings)}</strong>
+                      </p>
+                    );
+                  })()}
+                </div>
+              )}
             </div>
 
             <div>

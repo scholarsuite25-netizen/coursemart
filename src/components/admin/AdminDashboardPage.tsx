@@ -2618,6 +2618,30 @@ export function AdminDashboardPage() {
                         />
                       </div>
 
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(draft.featured)}
+                            onChange={(e) =>
+                              setPlanDrafts((prev) => ({
+                                ...prev,
+                                [plan.id]: {
+                                  ...draft,
+                                  featured: e.target.checked,
+                                  recommendedBadge:
+                                    e.target.checked && !draft.recommendedBadge
+                                      ? 'Most Popular'
+                                      : draft.recommendedBadge,
+                                },
+                              }))
+                            }
+                            className="accent-[#0a192f]"
+                          />
+                          <span>Highlight as Recommended (&quot;Most Popular&quot;)</span>
+                        </label>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => updateMembershipPlan(draft)}

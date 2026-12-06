@@ -6,6 +6,7 @@ import type { Product } from '../../types/marketplace';
 import { DwcBadge, type DwcBadgeVariant } from '../common/DwcBadge';
 import { DwcCard } from '../common/DwcCard';
 import { ProductThumbnail } from '../common/ProductThumbnail';
+import { ProductCard } from './ProductCard';
 
 interface LearningPathConfig {
   id: string;
@@ -86,6 +87,14 @@ export function LearningPathsSection() {
       };
     }).filter((p) => p.matched.length > 0 && p.coverProduct);
   }, [products]);
+
+  const bundles = useMemo(
+    () =>
+      products.filter(
+        (p) => p.status === 'published' && Array.isArray(p.bundleItems) && p.bundleItems.length >= 2
+      ),
+    [products]
+  );
 
   if (paths.length === 0) return null;
 
@@ -188,6 +197,22 @@ export function LearningPathsSection() {
           );
         })}
       </div>
+
+      {bundles.length > 0 && (
+        <div className="mt-10 space-y-4">
+          <div>
+            <h3 className="dwc-h3">Curated Course &amp; Toolkit Bundles</h3>
+            <p className="dwc-body mt-1">
+              Save with multi-item bundles configured for complete skill tracks.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {bundles.map((bundle) => (
+              <ProductCard key={bundle.id} product={bundle} />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

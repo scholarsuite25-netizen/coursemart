@@ -210,6 +210,10 @@ export interface Product {
   featured: boolean;
   bestseller?: boolean;
   isPremium?: boolean;
+  pricingModel?: 'one_time' | 'membership' | 'bundle';
+  contentDepthTier?: 'starter' | 'standard' | 'comprehensive' | 'flagship';
+  bundleItems?: string[];
+  bundleDiscountPercent?: number;
   copyProtectionEnabled?: boolean;
   learningOutcomes: string[];
   requirements: string[];
@@ -543,6 +547,7 @@ export interface MembershipPlan {
   digitalAccessLabel: string;
   supportLevel: string;
   featured?: boolean;
+  recommendedBadge?: string;
   perks: string[];
 }
 

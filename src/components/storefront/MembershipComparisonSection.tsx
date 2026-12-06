@@ -14,8 +14,11 @@ interface ComparisonRow {
 }
 
 export function MembershipComparisonSection() {
-  const { navigate, activeMembershipPlan } = useStore();
-  const paidPlan = SEED_MEMBERSHIP_PLANS.find((p) => p.id === 'paid');
+  const { navigate, activeMembershipPlan, membershipPlans } = useStore();
+  const planSource = membershipPlans.length > 0 ? membershipPlans : SEED_MEMBERSHIP_PLANS;
+  const paidPlan = planSource.find((p) => p.id === 'paid') ?? SEED_MEMBERSHIP_PLANS.find((p) => p.id === 'paid');
+  const isPaidRecommended = Boolean(paidPlan?.featured ?? true);
+  const recommendedBadgeLabel = paidPlan?.recommendedBadge || 'Most Popular';
   const annualPrice = paidPlan?.annualPrice ?? 20000;
   const discountPct = paidPlan?.storeDiscountPercent ?? 50;
   const isPaidMember = activeMembershipPlan?.id === 'paid';
@@ -131,16 +134,24 @@ export function MembershipComparisonSection() {
             </button>
           </DwcCard>
 
-          <DwcCard className="p-6 justify-between gap-6 border-2 border-[#d4af37]">
+          <DwcCard
+            className={`p-6 justify-between gap-6 ${
+              isPaidRecommended
+                ? 'border-2 border-[#d4af37] shadow-lg ring-1 ring-[#d4af37]/40 md:-translate-y-1 transition-transform'
+                : ''
+            }`}
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2">
                   <h3 className="dwc-h3">Paid Member</h3>
-                  <DwcBadge variant="featured">Best Value</DwcBadge>
+                  {isPaidRecommended && (
+                    <DwcBadge variant="featured">{recommendedBadgeLabel}</DwcBadge>
+                  )}
                 </span>
                 <span className="font-display text-2xl font-extrabold tabular-nums">
                   {formatNaira(annualPrice)}{' '}
-                  <span className="text-xs font-medium text-slate-500">/ year</span>
+                  <span className="text-xs font-medium text-slate-500">/ 1-yr membership</span>
                 </span>
               </div>
               <p className="dwc-body">
@@ -197,8 +208,10 @@ export function MembershipComparisonSection() {
                 </th>
                 <th scope="col" className="py-4 px-5 text-sm font-bold">
                   <span className="inline-flex items-center gap-2">
-                    <span className="text-[#f5c451]">Paid Member</span>
-                    <DwcBadge variant="featured">Best Value</DwcBadge>
+                    <span className="text-[#f5c451]">Paid Member (1-Year Membership)</span>
+                    {isPaidRecommended && (
+                      <DwcBadge variant="featured">{recommendedBadgeLabel}</DwcBadge>
+                    )}
                   </span>
                 </th>
               </tr>
