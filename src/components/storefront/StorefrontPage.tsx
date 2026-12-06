@@ -1,6 +1,18 @@
 import { Award, BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
+import { useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { dedupeProductsById } from '../../data/catalogAuthority';
+import {
+  dedupeProductsById,
+  getAuthoritativeProductRating,
+} from '../../data/catalogAuthority';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
+import {
+  buildCourseSchema,
+  buildOrganizationSchema,
+  buildProductSchema,
+  buildWebSiteSchema,
+} from '../../utils/seoSchema';
+import { SeoHead } from '../common/SeoHead';
 import { CatalogSection } from './CatalogSection';
 import { HeroBanner } from './HeroBanner';
 import { InstructorsSection } from './InstructorsSection';
@@ -10,13 +22,37 @@ import { MembershipComparisonSection } from './MembershipComparisonSection';
 import { ProductCard } from './ProductCard';
 
 export function StorefrontPage() {
-  const { appearance, products, navigate } = useStore();
+  const { appearance, products, reviews, navigate } = useStore();
 
   const publishedProducts = dedupeProductsById(
     products.filter((p) => p.status === 'published')
   );
   const featuredProducts = publishedProducts.filter((p) => p.featured).slice(0, 3);
   const featuredProductIds = featuredProducts.map((p) => p.id);
+
+  const homepageJsonLd = useMemo(() => {
+    const featuredIds = new Set(featuredProductIds);
+    const bestsellers = publishedProducts
+      .filter((p) => !featuredIds.has(p.id))
+      .sort((a, b) => (b.studentsCount || 0) - (a.studentsCount || 0))
+      .slice(0, 8);
+    const homepageCards = [...featuredProducts, ...bestsellers];
+
+    const itemSchemas = homepageCards.map((product) => {
+      const rating = getAuthoritativeProductRating(product.id, reviews);
+      const safeRating =
+        rating.averageRating > 0 && rating.reviewCount > 0 ? rating : undefined;
+      return product.type === 'course'
+        ? buildCourseSchema(product, DEFAULT_SITE_URL, safeRating)
+        : buildProductSchema(product, DEFAULT_SITE_URL, safeRating);
+    });
+
+    return [
+      buildOrganizationSchema(DEFAULT_SITE_URL),
+      buildWebSiteSchema(DEFAULT_SITE_URL),
+      ...itemSchemas,
+    ];
+  }, [featuredProductIds, featuredProducts, publishedProducts, reviews]);
 
   const renderSection = (key: 'featured' | 'catalog' | 'trust') => {
     if (key === 'featured' && appearance.showFeaturedSection && featuredProducts.length > 0) {
@@ -150,6 +186,12 @@ export function StorefrontPage() {
 
   return (
     <main>
+      <SeoHead
+        title={`${appearance.brandName} — Marketplace & Learning Platform`}
+        description="Build and deploy AI-powered skills that pay — structured courses, digital toolkits, and licensed software in Nigerian Naira (NGN)."
+        canonical={`${DEFAULT_SITE_URL}/`}
+        jsonLd={homepageJsonLd}
+      />
       <HeroBanner />
       <LearningPathsSection />
       {renderHowItWorksAndGuarantee()}

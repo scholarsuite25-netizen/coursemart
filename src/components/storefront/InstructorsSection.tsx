@@ -86,6 +86,8 @@ export function InstructorsSection() {
                 <img
                   src={inst.avatar}
                   alt={`${inst.name} portrait`}
+                  width={64}
+                  height={64}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"

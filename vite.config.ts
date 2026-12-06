@@ -17,11 +17,14 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icons/icon-192x192.svg', 'icons/icon-512x512.svg'],
         manifest: {
+          id: '/',
           name: 'Digital Wealth Creators',
           short_name: 'DWC',
           description: 'Digital marketplace, LMS, and community platform for courses, digital products, and mentorship.',
           start_url: '/',
+          scope: '/',
           display: 'standalone',
+          orientation: 'any',
           background_color: '#ffffff',
           theme_color: '#0a192f',
           icons: [
@@ -30,7 +33,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webp,avif,jpg}'],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//],
           skipWaiting: true,
           clientsClaim: true,
           runtimeCaching: [

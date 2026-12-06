@@ -31,6 +31,8 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
       <img
         src={fallbackCoverUri}
         alt={alt}
+        width={800}
+        height={450}
         loading="lazy"
         decoding="async"
         className={`object-cover ${cropSpec.objectPositionClass} ${className}`}
@@ -42,6 +44,8 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
     <img
       src={src}
       alt={alt}
+      width={800}
+      height={450}
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"

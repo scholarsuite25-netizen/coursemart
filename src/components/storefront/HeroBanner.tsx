@@ -149,7 +149,10 @@ export function HeroBanner() {
                 <img
                   src={HERO_MEDIA_ASSETS.jpg}
                   alt={activeSlideProduct?.title || 'Digital Wealth Creators learning workspace'}
-                  loading="lazy"
+                  width={1200}
+                  height={750}
+                  loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   className="w-full h-full object-cover"
                 />
@@ -158,6 +161,8 @@ export function HeroBanner() {
               <img
                 src={activeSlideProduct?.thumbnail || HERO_MEDIA_ASSETS.jpg}
                 alt={activeSlideProduct?.title || 'Digital Wealth Creators featured release'}
+                width={800}
+                height={450}
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
