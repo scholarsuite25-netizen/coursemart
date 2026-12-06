@@ -1419,13 +1419,15 @@ export function CartDrawer() {
                       >
                         Sign In &amp; Return to Checkout
                       </button>
-                      <button
-                        type="button"
-                        onClick={handleDemoStudentCheckout}
-                        className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 bg-white rounded-md hover:bg-slate-50 cursor-pointer"
-                      >
-                        Instant Demo Student Checkout (Alex Rivera)
-                      </button>
+                      {!import.meta.env.PROD && (
+                        <button
+                          type="button"
+                          onClick={handleDemoStudentCheckout}
+                          className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 bg-white rounded-md hover:bg-slate-50 cursor-pointer"
+                        >
+                          Instant Demo Student Checkout (Alex Rivera)
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

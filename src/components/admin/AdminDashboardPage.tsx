@@ -176,6 +176,7 @@ export function AdminDashboardPage() {
       message: string;
     }>
   >([]);
+  const [adminSessionTier, setAdminSessionTier] = useState<'superadmin' | 'admin'>('superadmin');
   const [funnelReport, setFunnelReport] = useState<{
     totalEvents: number;
     counts: Record<string, number>;
@@ -240,6 +241,16 @@ export function AdminDashboardPage() {
     allHealthy: boolean;
     results: Array<{ name: string; url: string; ok: boolean; status: number; latencyMs: number }>;
   } | null>(null);
+
+  useEffect(() => {
+    if (!adminSessionVerified) return;
+    fetch('/api/auth/admin/session')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { authenticated?: boolean; adminTier?: 'superadmin' | 'admin' } | null) => {
+        if (d?.authenticated && d.adminTier) setAdminSessionTier(d.adminTier);
+      })
+      .catch(() => {});
+  }, [adminSessionVerified]);
 
   useEffect(() => {
     if (!adminSessionVerified || activeTab !== 'dashboard') return;
@@ -2882,9 +2893,20 @@ export function AdminDashboardPage() {
                   <tbody className="divide-y divide-slate-200 tabular-nums">
                     {users.map((u) => {
                       const orderCount = orders.filter((o) => o.userId === u.id).length;
+                      const isRowSuperadmin =
+                        (u as unknown as { adminTier?: string }).adminTier === 'superadmin' ||
+                        u.email.toLowerCase().startsWith('dwc-ops-');
+                      const lockSuperadmin = isRowSuperadmin && adminSessionTier !== 'superadmin';
                       return (
                         <tr key={u.id}>
-                          <td className="px-4 py-3 font-bold text-[#1d2327]">{u.name}</td>
+                          <td className="px-4 py-3 font-bold text-[#1d2327]">
+                            <span>{u.name}</span>
+                            {isRowSuperadmin && (
+                              <span className="ml-2 px-1.5 py-0.5 text-[10px] font-bold uppercase bg-amber-100 text-amber-900 rounded-sm">
+                                Superadmin
+                              </span>
+                            )}
+                          </td>
                           <td className="px-4 py-3 text-slate-600">{u.email}</td>
                           <td className="px-4 py-3 text-slate-500">{u.joinedAt.slice(0, 10)}</td>
                           <td className="px-4 py-3">{orderCount}</td>
@@ -2903,12 +2925,14 @@ export function AdminDashboardPage() {
                             <select
                               aria-label={`Role for ${u.name}`}
                               value={u.role}
+                              disabled={lockSuperadmin}
+                              title={lockSuperadmin ? 'Superadmin cannot be modified or removed by Admin' : undefined}
                               onChange={(e) => updateUserRole(u.id, e.target.value as UserRole)}
-                              className="h-8 px-2 text-xs border border-[#8c8f94] rounded-sm bg-white"
+                              className="h-8 px-2 text-xs border border-[#8c8f94] rounded-sm bg-white disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                               <option value="customer">Customer / Student</option>
                               <option value="instructor">Instructor / Vendor</option>
-                              <option value="admin">Super Admin</option>
+                              <option value="admin">{isRowSuperadmin ? 'Superadmin' : 'Admin'}</option>
                             </select>
                           </td>
                         </tr>

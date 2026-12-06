@@ -779,7 +779,14 @@ export function createApiApp() {
     }
     await resetLoginThrottle(req.ip || 'unknown', normalized, read, write);
 
-    const token = createAdminSessionToken(verified.email, getAdminSessionSecret());
+    const adminTier = verified.adminTier ?? 'superadmin';
+    const token = createAdminSessionToken(
+      verified.email,
+      getAdminSessionSecret(),
+      Date.now(),
+      DEFAULT_ADMIN_TTL_MS,
+      adminTier
+    );
     const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
     const maxAgeSec = Math.floor(DEFAULT_ADMIN_TTL_MS / 1000);
     res.setHeader(
@@ -789,6 +796,7 @@ export function createApiApp() {
     res.json({
       ok: true,
       role: 'admin',
+      adminTier,
       email: verified.email,
       previewFallback: Boolean(verified.isPreviewFallback),
     });
@@ -800,7 +808,12 @@ export function createApiApp() {
       res.json({ authenticated: false });
       return;
     }
-    res.json({ authenticated: true, role: session.role, email: session.email });
+    res.json({
+      authenticated: true,
+      role: session.role,
+      adminTier: session.adminTier ?? 'superadmin',
+      email: session.email,
+    });
   });
 
   app.post('/api/auth/admin/logout', (req, res) => {
@@ -1681,6 +1694,33 @@ export function createApiApp() {
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });
       return;
+    }
+
+    // Protect Superadmin from being removed or demoted by a regular Admin
+    if (key === 'users') {
+      const adminSession = readAdminSession(req);
+      const isSuperadminSession = adminSession?.adminTier === 'superadmin';
+      const superadminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+      const prevUsers = Array.isArray(existing) ? (existing as Array<Record<string, unknown>>) : [];
+      const nextUsers = Array.isArray(result.value) ? (result.value as Array<Record<string, unknown>>) : [];
+      const protectedSupers = prevUsers.filter(
+        (u) =>
+          u &&
+          (u.adminTier === 'superadmin' ||
+            (superadminEmail && String(u.email || '').trim().toLowerCase() === superadminEmail))
+      );
+      if (!isSuperadminSession && protectedSupers.length > 0) {
+        const violated = protectedSupers.some((sup) => {
+          const match = nextUsers.find(
+            (nu) => nu && (nu.id === sup.id || String(nu.email || '').toLowerCase() === String(sup.email || '').toLowerCase())
+          );
+          return !match || match.role !== 'admin';
+        });
+        if (violated) {
+          res.status(403).json({ error: 'Admins cannot remove or demote the Superadmin.' });
+          return;
+        }
+      }
     }
 
     const localData = readLocalRuntimeStore();
@@ -3628,6 +3668,60 @@ export function createApiApp() {
       return;
     }
     res.json({ ok: true, valid: true, certificate: found });
+  });
+
+  // Admin User Role & Removal (Superadmin protected from demotion/removal by Admin)
+  const isTargetSuperadmin = (u: Record<string, unknown> | undefined): boolean => {
+    if (!u) return false;
+    const superEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    return (
+      u.adminTier === 'superadmin' ||
+      (Boolean(superEmail) && String(u.email || '').trim().toLowerCase() === superEmail)
+    );
+  };
+
+  app.post('/api/admin/users/:userId/role', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const adminSession = readAdminSession(req);
+    const { userId } = req.params;
+    const { role } = req.body ?? {};
+    if (role !== 'customer' && role !== 'instructor' && role !== 'admin') {
+      res.status(400).json({ ok: false, error: 'Valid role required.' });
+      return;
+    }
+    const rawUsers = await readStoreKeyValue('users');
+    const users: Array<Record<string, unknown>> = Array.isArray(rawUsers) ? rawUsers : [];
+    const target = users.find((u) => u && u.id === userId);
+    if (!target) {
+      res.status(404).json({ ok: false, error: 'User not found.' });
+      return;
+    }
+    if (isTargetSuperadmin(target) && adminSession?.adminTier !== 'superadmin') {
+      res.status(403).json({ ok: false, error: 'Admins cannot demote or modify the Superadmin.' });
+      return;
+    }
+    const updated = users.map((u) => (u && u.id === userId ? { ...u, role } : u));
+    await writeStoreKeyValue('users', updated);
+    res.json({ ok: true, userId, role });
+  });
+
+  app.delete('/api/admin/users/:userId', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const { userId } = req.params;
+    const rawUsers = await readStoreKeyValue('users');
+    const users: Array<Record<string, unknown>> = Array.isArray(rawUsers) ? rawUsers : [];
+    const target = users.find((u) => u && u.id === userId);
+    if (!target) {
+      res.status(404).json({ ok: false, error: 'User not found.' });
+      return;
+    }
+    if (isTargetSuperadmin(target)) {
+      res.status(403).json({ ok: false, error: 'Admins cannot remove the Superadmin.' });
+      return;
+    }
+    const updated = users.filter((u) => u && u.id !== userId);
+    await writeStoreKeyValue('users', updated);
+    res.json({ ok: true, removedUserId: userId });
   });
 
   // Admin Refund Processing — updates orders, revokes licenses, deactivates membership, & logs payment audit

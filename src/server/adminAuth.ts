@@ -6,9 +6,12 @@ export const DEFAULT_ADMIN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 // Ephemeral fallback secret for non-configured local dev only (rotates on restart)
 const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
 
+export type AdminTier = 'superadmin' | 'admin';
+
 export interface AdminSessionPayload {
   email: string;
   role: 'admin';
+  adminTier?: AdminTier;
   iat: number;
   exp: number;
 }
@@ -37,7 +40,7 @@ export function verifyAdminCredentials(
   emailInput: string,
   passwordInput: string,
   env: NodeJS.ProcessEnv = process.env
-): { ok: boolean; email?: string; error?: string; isPreviewFallback?: boolean } {
+): { ok: boolean; email?: string; adminTier?: AdminTier; error?: string; isPreviewFallback?: boolean } {
   const email = emailInput.trim().toLowerCase();
   const password = passwordInput;
   if (!email || !password) {
@@ -46,10 +49,20 @@ export function verifyAdminCredentials(
 
   const configuredEmail = (env.ADMIN_EMAIL || 'admin@coursemart.io').trim().toLowerCase();
   const configuredPassword = (env.ADMIN_PASSWORD || '').trim();
+  const secondaryEmail = (env.SECONDARY_ADMIN_EMAIL || '').trim().toLowerCase();
+  const secondaryPassword = (env.SECONDARY_ADMIN_PASSWORD || '').trim();
 
   if (configuredPassword) {
     if (timingSafeEquals(email, configuredEmail) && timingSafeEquals(password, configuredPassword)) {
-      return { ok: true, email: configuredEmail, isPreviewFallback: false };
+      return { ok: true, email: configuredEmail, adminTier: 'superadmin', isPreviewFallback: false };
+    }
+    if (
+      secondaryEmail &&
+      secondaryPassword &&
+      timingSafeEquals(email, secondaryEmail) &&
+      timingSafeEquals(password, secondaryPassword)
+    ) {
+      return { ok: true, email: secondaryEmail, adminTier: 'admin', isPreviewFallback: false };
     }
     return { ok: false, error: 'Invalid administrator email or password.' };
   }
@@ -65,7 +78,7 @@ export function verifyAdminCredentials(
 
   // Local non-production sandbox fallback (never exposed as one-click UI)
   if (timingSafeEquals(email, configuredEmail) && timingSafeEquals(password, 'admin1234')) {
-    return { ok: true, email: configuredEmail, isPreviewFallback: true };
+    return { ok: true, email: configuredEmail, adminTier: 'superadmin', isPreviewFallback: true };
   }
   return { ok: false, error: 'Invalid administrator email or password.' };
 }
@@ -74,11 +87,13 @@ export function createAdminSessionToken(
   email: string,
   secret: string,
   nowMs: number = Date.now(),
-  ttlMs: number = DEFAULT_ADMIN_TTL_MS
+  ttlMs: number = DEFAULT_ADMIN_TTL_MS,
+  adminTier: AdminTier = 'superadmin'
 ): string {
   const payload: AdminSessionPayload = {
     email: email.trim().toLowerCase(),
     role: 'admin',
+    adminTier,
     iat: nowMs,
     exp: nowMs + ttlMs,
   };
