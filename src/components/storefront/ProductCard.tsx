@@ -153,6 +153,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <button
               type="button"
               onClick={() => toggleWishlist(product.id)}
+              aria-pressed={isWishlisted}
               aria-label={
                 isWishlisted
                   ? `Remove ${product.title} from wishlist`

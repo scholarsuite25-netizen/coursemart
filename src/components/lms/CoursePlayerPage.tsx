@@ -1446,6 +1446,7 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                               type="button"
                               onClick={() => setCaptionsEnabled((prev) => !prev)}
                               aria-label="Toggle captions"
+                              aria-pressed={captionsEnabled}
                               className={`p-1 rounded cursor-pointer ${
                                 captionsEnabled ? 'text-[#f5c451]' : 'text-slate-400'
                               }`}
@@ -1536,7 +1537,11 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
 
           {/* Below-Player Tabs: Overview, Transcript, Resources, Timestamped Notes, Q&A, Announcements */}
           <div className="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
-            <div className="flex items-center gap-6 overflow-x-auto border-b border-slate-200 text-sm font-bold">
+            <div
+              role="tablist"
+              aria-label="Lesson materials and notes"
+              className="flex items-center gap-6 overflow-x-auto border-b border-slate-200 text-sm font-bold"
+            >
               {(
                 [
                   { id: 'overview', label: 'Overview' },
@@ -1562,6 +1567,8 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`pb-3 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${activeTab === tab.id
                     ? 'border-[#0a192f] text-[#0a192f]'

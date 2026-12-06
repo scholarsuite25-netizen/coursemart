@@ -79,6 +79,9 @@ export function CartDrawer() {
     message: string;
   } | null>(null);
   const checkoutInFlightRef = useRef(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const getOrCreateCheckoutIdempotencyKey = (userId: string) => {
     const signature = [
@@ -123,15 +126,40 @@ export function CartDrawer() {
 
   useEffect(() => {
     if (!isCartOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 0);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsCartOpen(false);
         setCompletedReceipt(null);
         setCheckoutError(null);
+        return;
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
   }, [isCartOpen, setIsCartOpen]);
 
   if (!isCartOpen) return null;
@@ -317,7 +345,10 @@ export function CartDrawer() {
       aria-modal="true"
       aria-label="Shopping cart and checkout"
     >
-      <div className="w-full max-w-md min-w-0 bg-white h-full flex flex-col shadow-2xl overflow-x-hidden">
+      <div
+        ref={drawerRef}
+        className="w-full max-w-md min-w-0 bg-white h-full flex flex-col shadow-2xl overflow-x-hidden"
+      >
         {/* Header */}
         <div className="px-6 py-4 bg-[#0a192f] text-white border-b-2 border-[#d4af37] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -333,6 +364,7 @@ export function CartDrawer() {
             </h2>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeDrawer}
             aria-label="Close cart drawer"

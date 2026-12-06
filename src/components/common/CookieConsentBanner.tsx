@@ -44,8 +44,11 @@ export function CookieConsentBanner() {
 
   return (
     <aside
-      role="dialog"
+      role="region"
       aria-label="Cookie and privacy preferences"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') saveChoice(false);
+      }}
       style={{
         backgroundColor: 'var(--color-surface)',
         borderColor: 'var(--color-border)',

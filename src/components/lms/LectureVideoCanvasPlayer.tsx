@@ -452,8 +452,17 @@ export function LectureVideoCanvasPlayer({
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={isPlaying ? `Pause ${lecture.title}` : `Play ${lecture.title}`}
       onClick={onTogglePlay}
-      className="relative w-full h-full flex items-center justify-center bg-[#081221] cursor-pointer overflow-hidden"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onTogglePlay();
+        }
+      }}
+      className="relative w-full h-full flex items-center justify-center bg-[#081221] cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c451]"
     >
       <canvas
         ref={canvasRef}
