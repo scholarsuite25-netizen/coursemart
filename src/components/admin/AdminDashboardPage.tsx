@@ -201,6 +201,14 @@ export function AdminDashboardPage() {
       >;
     }>
   >([]);
+  const [abandonedSummary, setAbandonedSummary] = useState<{
+    activeCarts: number;
+    convertedCarts: number;
+    totalSent: number;
+    opened: number;
+    clicked: number;
+    converted: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!adminSessionVerified || activeTab !== 'dashboard') return;
@@ -238,6 +246,14 @@ export function AdminDashboardPage() {
       .then((data: { ok?: boolean; experiments?: typeof abReport } | null) => {
         if (data?.ok && Array.isArray(data.experiments)) {
           setAbReport(data.experiments);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/admin/abandoned-carts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; summary?: typeof abandonedSummary } | null) => {
+        if (data?.ok && data.summary) {
+          setAbandonedSummary(data.summary);
         }
       })
       .catch(() => {});
@@ -1158,6 +1174,72 @@ export function AdminDashboardPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </section>
+
+              {/* Abandoned Cart Recovery Sequence Report */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Abandoned-Cart Recovery (1h → 24h → 72h Incentive)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Automated email/WhatsApp follow-ups stop immediately upon payment conversion.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/abandoned-carts/process', { method: 'POST' });
+                      const data = (await resp.json()) as { dispatched?: number };
+                      showToast(`Recovery check complete: ${data.dispatched ?? 0} reminder(s) sent.`);
+                      const refresh = await fetch('/api/admin/abandoned-carts');
+                      const rJson = (await refresh.json()) as { summary?: typeof abandonedSummary };
+                      if (rJson.summary) setAbandonedSummary(rJson.summary);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Recovery Check Now
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Active Carts</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.activeCarts ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Reminders Sent</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.totalSent ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Opened</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.opened ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Clicked</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.clicked ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Converted</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {abandonedSummary?.converted ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Recovered Carts</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {abandonedSummary?.convertedCarts ?? 0}
+                    </p>
+                  </div>
                 </div>
               </section>
             </div>
@@ -3071,6 +3153,72 @@ export function AdminDashboardPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </section>
+
+              {/* Abandoned Cart Recovery Sequence Report */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Abandoned-Cart Recovery (1h → 24h → 72h Incentive)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Automated email/WhatsApp follow-ups stop immediately upon payment conversion.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const resp = await fetch('/api/abandoned-carts/process', { method: 'POST' });
+                      const data = (await resp.json()) as { dispatched?: number };
+                      showToast(`Recovery check complete: ${data.dispatched ?? 0} reminder(s) sent.`);
+                      const refresh = await fetch('/api/admin/abandoned-carts');
+                      const rJson = (await refresh.json()) as { summary?: typeof abandonedSummary };
+                      if (rJson.summary) setAbandonedSummary(rJson.summary);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded-sm cursor-pointer"
+                  >
+                    Run Recovery Check Now
+                  </button>
+                </div>
+                <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs tabular-nums">
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Active Carts</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.activeCarts ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Reminders Sent</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.totalSent ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Opened</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.opened ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Clicked</p>
+                    <p className="font-display text-xl font-extrabold text-[#1d2327]">
+                      {abandonedSummary?.clicked ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Converted</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {abandonedSummary?.converted ?? 0}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-sm border border-slate-200 bg-slate-50">
+                    <p className="text-[11px] text-slate-500">Recovered Carts</p>
+                    <p className="font-display text-xl font-extrabold text-emerald-700">
+                      {abandonedSummary?.convertedCarts ?? 0}
+                    </p>
+                  </div>
                 </div>
               </section>
             </div>

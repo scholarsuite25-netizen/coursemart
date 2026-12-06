@@ -11,7 +11,7 @@ import {
   type EmailProviderName,
 } from '../utils/emailProvider.ts';
 import { sanitizePaystackChannels } from '../utils/paystack.ts';
-import { sanitizeEmailHeader } from '../utils/sanitize.ts';
+import { escapeHtml, sanitizeEmailHeader } from '../utils/sanitize.ts';
 import { OtpManager, type OtpRecord, type OtpStore } from '../utils/otpAndImporter.ts';
 import {
   canReadStoreKey,
@@ -2280,6 +2280,324 @@ export function createApiApp() {
         buildExperimentReport('hero_headline', 'Homepage Hero Headline', 'ab_hero'),
         buildExperimentReport('membership_layout', 'Membership Pricing Layout', 'ab_membership'),
       ],
+    });
+  });
+
+  // Abandoned-Cart Recovery Sequence (1h -> 24h -> 72h + 24h incentive coupon) & Tracking
+  type AbandonedStage = '1h' | '24h' | '72h';
+  interface AbandonedCartRecord {
+    id: string;
+    email: string;
+    whatsappNumber?: string;
+    items: Array<{ productId: string; title: string; priceNgn: number }>;
+    totalNgn: number;
+    status: 'active' | 'converted' | 'completed_sequence';
+    createdAt: string;
+    updatedAt: string;
+    sentStages: AbandonedStage[];
+    incentiveCouponCode?: string;
+    incentiveExpiresAt?: string;
+  }
+  interface AbandonedCartLogEntry {
+    id: string;
+    cartId: string;
+    email: string;
+    whatsappNumber?: string;
+    stage: AbandonedStage;
+    channel: 'email' | 'whatsapp';
+    sentAt: string;
+    openedAt?: string;
+    clickedAt?: string;
+    convertedAt?: string;
+    incentiveCouponCode?: string;
+    whatsappUrl?: string;
+  }
+
+  async function processAbandonedCartSequence(nowMs = Date.now()): Promise<{
+    checked: number;
+    dispatched: number;
+    logsAdded: AbandonedCartLogEntry[];
+  }> {
+    const rawCarts = await readStoreKeyValue('abandoned_carts');
+    const carts: AbandonedCartRecord[] = Array.isArray(rawCarts) ? rawCarts : [];
+    const rawLogs = await readStoreKeyValue('abandoned_cart_logs');
+    const logs: AbandonedCartLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+    const siteUrl = (
+      process.env.VITE_PUBLIC_SITE_URL || 'https://digitalwealthcreators.org.ng'
+    ).replace(/\/+$/, '');
+
+    const logsAdded: AbandonedCartLogEntry[] = [];
+    let modified = false;
+
+    const updatedCarts = await Promise.all(
+      carts.map(async (cart) => {
+        if (!cart || cart.status !== 'active') return cart;
+        const createdMs = new Date(cart.createdAt).getTime();
+        if (!Number.isFinite(createdMs)) return cart;
+        const ageHours = (nowMs - createdMs) / (60 * 60 * 1000);
+
+        let stageToSend: AbandonedStage | null = null;
+        if (ageHours >= 72 && !cart.sentStages.includes('72h')) {
+          stageToSend = '72h';
+        } else if (ageHours >= 24 && !cart.sentStages.includes('24h')) {
+          stageToSend = '24h';
+        } else if (ageHours >= 1 && !cart.sentStages.includes('1h')) {
+          stageToSend = '1h';
+        }
+        if (!stageToSend) return cart;
+
+        modified = true;
+        const logId = `aclog-${nowMs}-${Math.random().toString(36).slice(2, 7)}`;
+        let incentiveCode = cart.incentiveCouponCode;
+        let incentiveExpiresAt = cart.incentiveExpiresAt;
+
+        if (stageToSend === '72h' && !incentiveCode) {
+          incentiveCode = `CART10-${cart.id.slice(-4).toUpperCase()}`;
+          incentiveExpiresAt = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
+          const rawCoupons = await readStoreKeyValue('coupons');
+          const couponList: Array<Record<string, unknown>> = Array.isArray(rawCoupons)
+            ? rawCoupons
+            : [];
+          if (!couponList.some((c) => c?.code === incentiveCode)) {
+            await writeStoreKeyValue('coupons', [
+              ...couponList,
+              {
+                id: `cpn-${nowMs}`,
+                code: incentiveCode,
+                discountType: 'percent',
+                value: 10,
+                minSpend: 0,
+                active: true,
+                expiresAt: incentiveExpiresAt,
+              },
+            ]);
+          }
+        }
+
+        const itemsHtml = cart.items
+          .map((i) => `<li>${escapeHtml(i.title)} — ₦${Number(i.priceNgn).toLocaleString()}</li>`)
+          .join('');
+        const openPixel = `${siteUrl}/api/abandoned-carts/track/open?logId=${encodeURIComponent(logId)}`;
+        const clickUrl = `${siteUrl}/api/abandoned-carts/track/click?logId=${encodeURIComponent(logId)}${incentiveCode ? `&coupon=${encodeURIComponent(incentiveCode)}` : ''}`;
+        const subject =
+          stageToSend === '1h'
+            ? 'You left items in your DWC cart'
+            : stageToSend === '24h'
+              ? 'Still thinking it over? Your DWC cart is waiting'
+              : `Final reminder: Use ${incentiveCode} (10% off for 24h) on your DWC cart`;
+
+        const html = `<p>Hi,</p><p>You saved the following items in your Digital Wealth Creators cart (Total: <strong>₦${Number(cart.totalNgn).toLocaleString()}</strong>):</p><ul>${itemsHtml}</ul>${
+          stageToSend === '72h' && incentiveCode
+            ? `<p><strong>24-Hour Final Incentive:</strong> Apply code <code>${incentiveCode}</code> at checkout for 10% off (valid for 24 hours).</p>`
+            : ''
+        }<p><a href="${clickUrl}">Complete Your Order</a></p><img src="${openPixel}" width="1" height="1" alt="" />`;
+
+        await sendViaEmailService({
+          recipients: [{ email: cart.email }],
+          subject,
+          html,
+        });
+
+        const cleanWa = cart.whatsappNumber ? cart.whatsappNumber.replace(/\D/g, '') : '';
+        const waText =
+          stageToSend === '72h' && incentiveCode
+            ? `Hi from DWC! Final reminder for your saved cart (₦${Number(cart.totalNgn).toLocaleString()}). Use code ${incentiveCode} within 24h for 10% off: ${clickUrl}`
+            : `Hi from DWC! You left ${cart.items.map((i) => i.title).join(', ')} in your cart. Complete checkout here: ${clickUrl}`;
+        const whatsappUrl = cleanWa
+          ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(waText)}`
+          : undefined;
+
+        const logEntry: AbandonedCartLogEntry = {
+          id: logId,
+          cartId: cart.id,
+          email: cart.email,
+          whatsappNumber: cart.whatsappNumber,
+          stage: stageToSend,
+          channel: cleanWa ? 'whatsapp' : 'email',
+          sentAt: new Date(nowMs).toISOString(),
+          incentiveCouponCode: stageToSend === '72h' ? incentiveCode : undefined,
+          whatsappUrl,
+        };
+        logsAdded.push(logEntry);
+
+        const nextStages = [...cart.sentStages, stageToSend];
+        return {
+          ...cart,
+          sentStages: nextStages,
+          status: stageToSend === '72h' ? ('completed_sequence' as const) : cart.status,
+          incentiveCouponCode: incentiveCode,
+          incentiveExpiresAt,
+          updatedAt: new Date(nowMs).toISOString(),
+        };
+      })
+    );
+
+    if (modified) {
+      await writeStoreKeyValue('abandoned_carts', updatedCarts);
+      await writeStoreKeyValue('abandoned_cart_logs', [...logsAdded, ...logs].slice(0, 300));
+    }
+
+    return { checked: carts.length, dispatched: logsAdded.length, logsAdded };
+  }
+
+  app.post('/api/abandoned-carts/capture', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'abandoned-cart-capture', 60, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Rate limit exceeded.' });
+      return;
+    }
+    const { cartId, email, whatsappNumber, items, totalNgn } = req.body ?? {};
+    if (
+      typeof email !== 'string' ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      !Array.isArray(items) ||
+      items.length === 0
+    ) {
+      res.status(400).json({ ok: false, error: 'Valid email and cart items are required.' });
+      return;
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanCartId =
+      typeof cartId === 'string' && cartId.trim() ? cartId.trim().slice(0, 64) : `ac-${Date.now()}`;
+    const cleanWa =
+      typeof whatsappNumber === 'string' && whatsappNumber.trim()
+        ? whatsappNumber.trim().slice(0, 24)
+        : undefined;
+    const safeItems = items.slice(0, 20).map((it: unknown) => {
+      const obj = (it && typeof it === 'object' ? it : {}) as Record<string, unknown>;
+      return {
+        productId: String(obj.productId || ''),
+        title: String(obj.title || 'Course / Digital Item').slice(0, 140),
+        priceNgn: typeof obj.priceNgn === 'number' ? obj.priceNgn : 0,
+      };
+    });
+
+    const rawCarts = await readStoreKeyValue('abandoned_carts');
+    const carts: AbandonedCartRecord[] = Array.isArray(rawCarts) ? rawCarts : [];
+    const nowIso = new Date().toISOString();
+    const idx = carts.findIndex((c) => c && c.id === cleanCartId);
+    const updatedRecord: AbandonedCartRecord =
+      idx >= 0
+        ? {
+            ...carts[idx],
+            email: cleanEmail,
+            whatsappNumber: cleanWa ?? carts[idx].whatsappNumber,
+            items: safeItems,
+            totalNgn: typeof totalNgn === 'number' ? totalNgn : carts[idx].totalNgn,
+            updatedAt: nowIso,
+          }
+        : {
+            id: cleanCartId,
+            email: cleanEmail,
+            whatsappNumber: cleanWa,
+            items: safeItems,
+            totalNgn: typeof totalNgn === 'number' ? totalNgn : 0,
+            status: 'active',
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            sentStages: [],
+          };
+
+    const nextCarts =
+      idx >= 0 ? carts.map((c, i) => (i === idx ? updatedRecord : c)) : [updatedRecord, ...carts].slice(0, 500);
+    await writeStoreKeyValue('abandoned_carts', nextCarts);
+    res.json({ ok: true, cart: updatedRecord });
+  });
+
+  app.post('/api/abandoned-carts/convert', async (req, res) => {
+    const { cartId, email } = req.body ?? {};
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanCartId = typeof cartId === 'string' ? cartId.trim() : '';
+    if (!cleanCartId && !cleanEmail) {
+      res.status(400).json({ ok: false, error: 'cartId or email is required.' });
+      return;
+    }
+    const rawCarts = await readStoreKeyValue('abandoned_carts');
+    const carts: AbandonedCartRecord[] = Array.isArray(rawCarts) ? rawCarts : [];
+    const nowIso = new Date().toISOString();
+    const convertedIds = new Set<string>();
+
+    const nextCarts = carts.map((c) => {
+      if (!c || c.status === 'converted') return c;
+      if ((cleanCartId && c.id === cleanCartId) || (cleanEmail && c.email === cleanEmail)) {
+        convertedIds.add(c.id);
+        return { ...c, status: 'converted' as const, updatedAt: nowIso };
+      }
+      return c;
+    });
+    await writeStoreKeyValue('abandoned_carts', nextCarts);
+
+    if (convertedIds.size > 0) {
+      const rawLogs = await readStoreKeyValue('abandoned_cart_logs');
+      const logs: AbandonedCartLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+      const nextLogs = logs.map((l) =>
+        l && convertedIds.has(l.cartId) && !l.convertedAt ? { ...l, convertedAt: nowIso } : l
+      );
+      await writeStoreKeyValue('abandoned_cart_logs', nextLogs);
+    }
+    res.json({ ok: true, convertedCount: convertedIds.size });
+  });
+
+  app.get('/api/abandoned-carts/track/open', async (req, res) => {
+    const logId = typeof req.query.logId === 'string' ? req.query.logId : '';
+    if (logId) {
+      const rawLogs = await readStoreKeyValue('abandoned_cart_logs');
+      const logs: AbandonedCartLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+      const nowIso = new Date().toISOString();
+      await writeStoreKeyValue(
+        'abandoned_cart_logs',
+        logs.map((l) => (l && l.id === logId && !l.openedAt ? { ...l, openedAt: nowIso } : l))
+      );
+    }
+    res.setHeader('Content-Type', 'image/gif');
+    res.send(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
+  });
+
+  app.get('/api/abandoned-carts/track/click', async (req, res) => {
+    const logId = typeof req.query.logId === 'string' ? req.query.logId : '';
+    const coupon = typeof req.query.coupon === 'string' ? req.query.coupon : '';
+    if (logId) {
+      const rawLogs = await readStoreKeyValue('abandoned_cart_logs');
+      const logs: AbandonedCartLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+      const nowIso = new Date().toISOString();
+      await writeStoreKeyValue(
+        'abandoned_cart_logs',
+        logs.map((l) => (l && l.id === logId && !l.clickedAt ? { ...l, clickedAt: nowIso } : l))
+      );
+    }
+    res.redirect(302, coupon ? `/catalog?coupon=${encodeURIComponent(coupon)}` : '/catalog');
+  });
+
+  app.post('/api/abandoned-carts/process', async (req, res) => {
+    if (!isCronAuthorized(req) && !readAdminSession(req)) {
+      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
+      return;
+    }
+    const nowMs =
+      process.env.NODE_ENV !== 'production' && typeof req.body?.nowMs === 'number'
+        ? req.body.nowMs
+        : Date.now();
+    const summary = await processAbandonedCartSequence(nowMs);
+    res.json({ ok: true, ...summary });
+  });
+
+  app.get('/api/admin/abandoned-carts', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const rawCarts = await readStoreKeyValue('abandoned_carts');
+    const carts: AbandonedCartRecord[] = Array.isArray(rawCarts) ? rawCarts : [];
+    const rawLogs = await readStoreKeyValue('abandoned_cart_logs');
+    const logs: AbandonedCartLogEntry[] = Array.isArray(rawLogs) ? rawLogs : [];
+    res.json({
+      ok: true,
+      summary: {
+        activeCarts: carts.filter((c) => c.status === 'active').length,
+        convertedCarts: carts.filter((c) => c.status === 'converted').length,
+        totalSent: logs.length,
+        opened: logs.filter((l) => Boolean(l.openedAt)).length,
+        clicked: logs.filter((l) => Boolean(l.clickedAt)).length,
+        converted: logs.filter((l) => Boolean(l.convertedAt)).length,
+      },
+      carts: carts.slice(0, 50),
+      logs: logs.slice(0, 50),
     });
   });
 

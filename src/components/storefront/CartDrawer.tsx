@@ -78,7 +78,28 @@ export function CartDrawer() {
     outcome: 'failed' | 'abandoned' | 'pending' | 'unconfigured' | 'error';
     message: string;
   } | null>(null);
+  const [recoveryEmail, setRecoveryEmail] = useState(currentUser?.email || '');
+  const [recoveryWhatsapp, setRecoveryWhatsapp] = useState('');
+  const [recoverySaved, setRecoverySaved] = useState(false);
   const checkoutInFlightRef = useRef(false);
+
+  const getActiveCartSessionId = () => {
+    try {
+      const existing = window.sessionStorage.getItem('dwc_active_cart_id_v1');
+      if (existing) return existing;
+      const next = `ac_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      window.sessionStorage.setItem('dwc_active_cart_id_v1', next);
+      return next;
+    } catch {
+      return 'ac_guest';
+    }
+  };
+
+  useEffect(() => {
+    if (currentUser?.email && !recoveryEmail) {
+      setRecoveryEmail(currentUser.email);
+    }
+  }, [currentUser?.email, recoveryEmail]);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -182,6 +203,38 @@ export function CartDrawer() {
     userTier,
     0
   );
+
+  // Capture abandoned-cart contact & items automatically before checkout starts
+  useEffect(() => {
+    if (!isCartOpen || cart.length === 0) return;
+    const cleanEmail = (recoveryEmail || currentUser?.email || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return;
+    const timer = window.setTimeout(() => {
+      fetch('/api/abandoned-carts/capture', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cartId: getActiveCartSessionId(),
+          email: cleanEmail,
+          whatsappNumber: sanitizePlainText(recoveryWhatsapp, 24) || undefined,
+          items: cart.map((c) => {
+            const prod = products.find((p) => p.id === c.productId);
+            return {
+              productId: c.productId,
+              title: prod?.title || c.productId,
+              priceNgn: c.unitPrice,
+            };
+          }),
+          totalNgn: totals.grandTotal,
+        }),
+      })
+        .then((r) => {
+          if (r.ok) setRecoverySaved(true);
+        })
+        .catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [isCartOpen, cart, recoveryEmail, recoveryWhatsapp, currentUser?.email, totals.grandTotal]);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -308,6 +361,14 @@ export function CartDrawer() {
         paymentMethod,
         totalNgn: res.order.total,
       });
+      fetch('/api/abandoned-carts/convert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cartId: getActiveCartSessionId(),
+          email: res.order.customerEmail,
+        }),
+      }).catch(() => {});
     }
     setCompletedReceipt({
       order: res.order,
@@ -424,6 +485,14 @@ export function CartDrawer() {
                             paymentMethod,
                             totalNgn: completedReceipt.order.total,
                           });
+                          fetch('/api/abandoned-carts/convert', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              cartId: getActiveCartSessionId(),
+                              email: completedReceipt.order.customerEmail,
+                            }),
+                          }).catch(() => {});
                           setVerifyFeedback(null);
                           setCompletedReceipt((prev) =>
                             prev ? { ...prev, order: { ...prev.order, status: 'completed' } } : prev
@@ -763,6 +832,49 @@ export function CartDrawer() {
                   <p className="text-[11px] font-semibold text-emerald-700">
                     Partner Referral Attribution Active: <code className="font-mono">{activeReferralCode}</code>
                   </p>
+                )}
+
+                {!currentUser && (
+                  <div className="p-3 rounded-md border border-slate-200 bg-white space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-slate-900">
+                        Save Cart &amp; Receipt Contact
+                      </p>
+                      {recoverySaved && (
+                        <span className="text-[10px] font-semibold text-emerald-700">
+                          Cart saved
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label htmlFor="cart-recovery-email" className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                          Email Address
+                        </label>
+                        <input
+                          id="cart-recovery-email"
+                          type="email"
+                          value={recoveryEmail}
+                          onChange={(e) => setRecoveryEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded text-slate-900 focus:outline-none focus:border-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cart-recovery-wa" className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                          WhatsApp (optional)
+                        </label>
+                        <input
+                          id="cart-recovery-wa"
+                          type="tel"
+                          value={recoveryWhatsapp}
+                          onChange={(e) => setRecoveryWhatsapp(e.target.value)}
+                          placeholder="+234 803 000 0000"
+                          className="w-full h-8 px-2.5 text-xs bg-white border border-slate-300 rounded text-slate-900 focus:outline-none focus:border-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 <form onSubmit={handleApplyCoupon} className="space-y-1.5">
