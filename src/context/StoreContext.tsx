@@ -2323,6 +2323,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         )
       );
       if (decision === 'approved') {
+        const targetOrder = orders.find((o) => o.id === orderId);
         // Revoke any software license keys & un-paid affiliate commissions linked to the refunded order
         setLicenses((prev) =>
           prev.map((lic) => (lic.orderId === orderId ? { ...lic, status: 'revoked' } : lic))
@@ -2334,14 +2335,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               : conv
           )
         );
+        if (
+          targetOrder &&
+          targetOrder.items.some((it) => it.productId.includes('membership'))
+        ) {
+          setUserMemberships((prev) =>
+            prev.map((m) =>
+              m.userId === targetOrder.userId ? { ...m, status: 'cancelled' } : m
+            )
+          );
+        }
+      }
+      if (typeof fetch === 'function') {
+        fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/refund`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision }),
+        }).catch(() => {});
       }
       showToast(
         decision === 'approved'
-          ? `Refund approved for ${orderId} — associated licenses revoked`
+          ? `Refund approved for ${orderId} — access & licenses revoked`
           : `Refund request declined for ${orderId}`
       );
     },
-    [showToast]
+    [orders, showToast]
   );
 
   const getCourseProgress = useCallback(
@@ -2738,6 +2756,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : p
         )
       );
+      if (typeof fetch === 'function') {
+        fetch('/api/certificates/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            certificateCode: certCode,
+            productId,
+            studentName: currentUser.name,
+            courseTitle: product.title,
+            instructorName: product.instructorName,
+            completionPercent: eligibility.completionPercent,
+          }),
+        }).catch(() => {});
+      }
       return certCode;
     },
     [currentUser, products, progressList, showToast]

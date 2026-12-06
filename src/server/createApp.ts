@@ -2107,6 +2107,130 @@ export function createApiApp() {
     }
   });
 
+  // Public & Server-Backed Certificate Registry
+  app.post('/api/certificates/register', async (req, res) => {
+    const userSession = readUserSession(req);
+    const adminSession = readAdminSession(req);
+    if (!userSession && !adminSession) {
+      res.status(401).json({ ok: false, error: 'Authentication required to register a certificate.' });
+      return;
+    }
+    const { certificateCode, productId, studentName, courseTitle, instructorName, completionPercent } =
+      req.body ?? {};
+    if (typeof certificateCode !== 'string' || !certificateCode.trim() || typeof productId !== 'string') {
+      res.status(400).json({ ok: false, error: 'certificateCode and productId are required.' });
+      return;
+    }
+    const cleanCode = certificateCode.trim().toUpperCase();
+    const raw = await readStoreKeyValue('issued_certificates');
+    const list: Array<Record<string, unknown>> = Array.isArray(raw) ? raw : [];
+    const existing = list.find((c) => String(c?.certificateCode || '').toUpperCase() === cleanCode);
+    if (existing) {
+      res.json({ ok: true, certificate: existing });
+      return;
+    }
+    const record = {
+      certificateCode: cleanCode,
+      userId: userSession?.sub || 'admin',
+      studentName: typeof studentName === 'string' && studentName.trim() ? studentName.trim() : 'Verified Learner',
+      productId,
+      courseTitle: typeof courseTitle === 'string' && courseTitle.trim() ? courseTitle.trim() : 'Digital Wealth Creators Course',
+      instructorName: typeof instructorName === 'string' && instructorName.trim() ? instructorName.trim() : 'S. B. OMOTOSO, FCIA',
+      completionPercent: typeof completionPercent === 'number' ? completionPercent : 100,
+      issuedAt: new Date().toISOString(),
+    };
+    await writeStoreKeyValue('issued_certificates', [record, ...list].slice(0, 1000));
+    res.json({ ok: true, certificate: record });
+  });
+
+  app.get('/api/certificates/verify', async (req, res) => {
+    const code = typeof req.query.code === 'string' ? req.query.code.trim().toUpperCase() : '';
+    if (!code) {
+      res.status(400).json({ ok: false, valid: false, error: 'Certificate code is required.' });
+      return;
+    }
+    const raw = await readStoreKeyValue('issued_certificates');
+    const list: Array<Record<string, unknown>> = Array.isArray(raw) ? raw : [];
+    const found = list.find((c) => String(c?.certificateCode || '').toUpperCase() === code);
+    if (!found) {
+      res.json({ ok: true, valid: false });
+      return;
+    }
+    res.json({ ok: true, valid: true, certificate: found });
+  });
+
+  // Admin Refund Processing — updates orders, revokes licenses, deactivates membership, & logs payment audit
+  app.post('/api/admin/orders/:orderId/refund', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const { orderId } = req.params;
+    const { decision } = req.body ?? {};
+    if (decision !== 'approved' && decision !== 'declined') {
+      res.status(400).json({ ok: false, error: 'Decision must be approved or declined.' });
+      return;
+    }
+
+    const rawOrders = await readStoreKeyValue('orders');
+    const ordersList: Array<Record<string, unknown>> = Array.isArray(rawOrders) ? rawOrders : [];
+    const targetOrder = ordersList.find((o) => o && o.id === orderId);
+
+    const updatedOrders = ordersList.map((o) =>
+      o && o.id === orderId
+        ? {
+            ...o,
+            refundStatus: decision,
+            status: decision === 'approved' ? 'refunded' : o.status,
+          }
+        : o
+    );
+    await writeStoreKeyValue('orders', updatedOrders);
+
+    if (decision === 'approved') {
+      const rawLicenses = await readStoreKeyValue('licenses');
+      if (Array.isArray(rawLicenses)) {
+        const updatedLicenses = rawLicenses.map((l) =>
+          l && typeof l === 'object' && (l as Record<string, unknown>).orderId === orderId
+            ? { ...(l as Record<string, unknown>), status: 'revoked' }
+            : l
+        );
+        await writeStoreKeyValue('licenses', updatedLicenses);
+      }
+
+      if (targetOrder && targetOrder.userId) {
+        const items = Array.isArray(targetOrder.items) ? targetOrder.items : [];
+        const hasMembership = items.some((it: unknown) => {
+          const id = (it as Record<string, unknown>)?.productId;
+          return typeof id === 'string' && id.includes('membership');
+        });
+        if (hasMembership) {
+          const rawMemberships = await readStoreKeyValue('userMemberships');
+          if (Array.isArray(rawMemberships)) {
+            const updatedMem = rawMemberships.map((m) =>
+              m && typeof m === 'object' && (m as Record<string, unknown>).userId === targetOrder.userId
+                ? { ...(m as Record<string, unknown>), status: 'cancelled' }
+                : m
+            );
+            await writeStoreKeyValue('userMemberships', updatedMem);
+          }
+        }
+      }
+    }
+
+    await appendPaymentAuditLog({
+      stage: 'verify',
+      outcome: decision === 'approved' ? 'failed' : 'success',
+      reference: String(targetOrder?.paymentReference || orderId),
+      email: typeof targetOrder?.customerEmail === 'string' ? targetOrder.customerEmail : undefined,
+      amountNgn: typeof targetOrder?.total === 'number' ? targetOrder.total : undefined,
+      gatewayStatus: decision === 'approved' ? 'refunded' : 'refund_declined',
+      message:
+        decision === 'approved'
+          ? `Admin approved refund for order ${orderId}; access & licenses revoked.`
+          : `Admin declined refund request for order ${orderId}.`,
+    });
+
+    res.json({ ok: true, orderId, decision });
+  });
+
   // 1-Click Public Newsletter Subscription with automated welcome email
   app.post('/api/newsletter/subscribe', async (req, res) => {
     if (!checkRateLimit(req.ip || 'unknown', 'newsletter-sub', 15, 60_000)) {

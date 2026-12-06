@@ -48,7 +48,7 @@ export function VerifyCertificatePage({ certificateId }: VerifyCertificatePagePr
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
 
-  // Perform verification when activeCode changes
+  // Perform verification against server registry first, falling back to local progress/demo records
   useEffect(() => {
     if (!activeCode || !activeCode.trim()) {
       setVerificationResult(null);
@@ -56,18 +56,63 @@ export function VerifyCertificatePage({ certificateId }: VerifyCertificatePagePr
       return;
     }
 
+    let cancelled = false;
+    const code = activeCode.trim();
     setIsVerifying(true);
     setHasSearched(true);
 
-    // Simulate verification check
-    const result = verifyCertificate(activeCode.trim(), {
+    const localResult = verifyCertificate(code, {
       progressList,
       users,
       products,
     });
 
-    setVerificationResult(result);
-    setIsVerifying(false);
+    fetch(`/api/certificates/verify?code=${encodeURIComponent(code)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            valid?: boolean;
+            certificate?: {
+              certificateCode: string;
+              studentName: string;
+              productId: string;
+              courseTitle: string;
+              instructorName: string;
+              completionPercent: number;
+              issuedAt: string;
+            };
+          } | null
+        ) => {
+          if (cancelled) return;
+          if (data?.valid && data.certificate) {
+            setVerificationResult({
+              valid: true,
+              verificationCode: data.certificate.certificateCode,
+              studentName: data.certificate.studentName,
+              courseTitle: data.certificate.courseTitle,
+              completionDate: data.certificate.issuedAt,
+              issuer: ISSUER_NAME,
+              authority: ISSUING_AUTHORITY,
+              productId: data.certificate.productId,
+            });
+          } else {
+            setVerificationResult(localResult);
+          }
+          setIsVerifying(false);
+        }
+      )
+      .catch(() => {
+        if (!cancelled) {
+          setVerificationResult(localResult);
+          setIsVerifying(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [activeCode, progressList, users, products]);
 
   // Synchronize when certificateId prop changes

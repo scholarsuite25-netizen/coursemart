@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -164,6 +164,30 @@ export function AdminDashboardPage() {
     }
     return 'dashboard';
   });
+  const [paymentLogs, setPaymentLogs] = useState<
+    Array<{
+      id: string;
+      timestamp: string;
+      stage: string;
+      outcome: string;
+      reference: string;
+      email?: string;
+      amountNgn?: number;
+      message: string;
+    }>
+  >([]);
+
+  useEffect(() => {
+    if (!adminSessionVerified || activeTab !== 'dashboard') return;
+    fetch('/api/admin/payment-logs')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; logs?: typeof paymentLogs } | null) => {
+        if (data?.ok && Array.isArray(data.logs)) {
+          setPaymentLogs(data.logs);
+        }
+      })
+      .catch(() => {});
+  }, [adminSessionVerified, activeTab]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
   const [isYouTubeRepurposerOpen, setIsYouTubeRepurposerOpen] = useState(false);
@@ -792,6 +816,134 @@ export function AdminDashboardPage() {
                         ))}
                       </tbody>
                     </table>
+                  </div>
+                </section>
+              </div>
+
+              {/* Metabox Split: Failed/Pending Payments & New Signups */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <section className="lg:col-span-7 bg-white border border-[#c3c4c7] rounded-sm">
+                  <div className="px-4 py-3 border-b border-[#c3c4c7] flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Failed, Abandoned &amp; Pending Payments
+                    </h2>
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      Support &amp; Refund Audit
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    {(() => {
+                      const flaggedLogs = paymentLogs
+                        .filter((l) => l.outcome !== 'success')
+                        .slice(0, 5);
+                      if (flaggedLogs.length === 0) {
+                        const pendingOrRefunded = orders
+                          .filter((o) => o.status === 'pending' || o.status === 'refunded')
+                          .slice(0, 5);
+                        if (pendingOrRefunded.length === 0) {
+                          return (
+                            <p className="p-4 text-xs text-slate-500">
+                              No failed or pending payment attempts recorded.
+                            </p>
+                          );
+                        }
+                        return (
+                          <table className="w-full text-left text-xs">
+                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                              <tr>
+                                <th className="px-4 py-2.5">Ref / Order</th>
+                                <th className="px-4 py-2.5">Customer</th>
+                                <th className="px-4 py-2.5">Status</th>
+                                <th className="px-4 py-2.5 text-right">Amount</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 tabular-nums">
+                              {pendingOrRefunded.map((ord) => (
+                                <tr key={ord.id}>
+                                  <td className="px-4 py-2.5 font-mono text-slate-700">
+                                    {ord.paymentReference || ord.id}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-slate-800">{ord.customerEmail}</td>
+                                  <td className="px-4 py-2.5 capitalize font-semibold text-amber-700">
+                                    {ord.status}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right font-bold">
+                                    {formatNaira(ord.total)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        );
+                      }
+                      return (
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                            <tr>
+                              <th className="px-4 py-2.5">Reference</th>
+                              <th className="px-4 py-2.5">Customer</th>
+                              <th className="px-4 py-2.5">Outcome</th>
+                              <th className="px-4 py-2.5">Reason</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {flaggedLogs.map((log) => (
+                              <tr key={log.id}>
+                                <td className="px-4 py-2.5 font-mono text-[11px] text-slate-700">
+                                  {log.reference}
+                                </td>
+                                <td className="px-4 py-2.5 text-slate-800">{log.email || '—'}</td>
+                                <td className="px-4 py-2.5 capitalize font-bold text-rose-700">
+                                  {log.outcome}
+                                </td>
+                                <td className="px-4 py-2.5 text-slate-600 truncate max-w-[200px]">
+                                  {log.message}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      );
+                    })()}
+                  </div>
+                </section>
+
+                <section className="lg:col-span-5 bg-white border border-[#c3c4c7] rounded-sm">
+                  <div className="px-4 py-3 border-b border-[#c3c4c7] flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      New Signups
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('users')}
+                      className="text-xs font-semibold text-[#2271b1] hover:underline cursor-pointer"
+                    >
+                      Manage users
+                    </button>
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {[...users]
+                      .sort(
+                        (a, b) =>
+                          new Date(b.joinedAt || 0).getTime() - new Date(a.joinedAt || 0).getTime()
+                      )
+                      .slice(0, 5)
+                      .map((u) => (
+                        <div key={u.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 truncate">{u.name}</p>
+                            <p className="text-[11px] text-slate-500 truncate">{u.email}</p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold capitalize text-[10px]">
+                              {u.role}
+                            </span>
+                            <p className="text-[10px] text-slate-400 mt-0.5">
+                              {u.joinedAt ? new Date(u.joinedAt).toLocaleDateString() : 'Recent'}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                   </div>
                 </section>
               </div>
