@@ -17,6 +17,10 @@ interface LectureVideoCanvasPlayerProps {
   watermarkText?: string;
   watermarkUser?: { id?: string; email?: string; name?: string } | null;
   copyProtectionEnabled?: boolean;
+  signedStreamUrl?: string | null;
+  qualityMode?: 'auto' | 'low' | 'hd';
+  resumeAtSeconds?: number;
+  onPlaybackTimeUpdate?: (seconds: number) => void;
   onTogglePlay: () => void;
   onVideoEnded?: () => void;
 }
@@ -34,6 +38,10 @@ export function LectureVideoCanvasPlayer({
   watermarkText,
   watermarkUser,
   copyProtectionEnabled,
+  signedStreamUrl,
+  qualityMode = 'auto',
+  resumeAtSeconds = 0,
+  onPlaybackTimeUpdate,
   onTogglePlay,
   onVideoEnded,
 }: LectureVideoCanvasPlayerProps) {
@@ -340,7 +348,60 @@ export function LectureVideoCanvasPlayer({
     resolvedWatermarkText,
   ]);
 
-  const resolvedMedia = useMemo(() => resolveMediaSource(lecture.videoUrl), [lecture.videoUrl]);
+  const effectiveVideoUrl = signedStreamUrl || lecture.videoUrl;
+  const resolvedMedia = useMemo(() => resolveMediaSource(effectiveVideoUrl), [effectiveVideoUrl]);
+
+  // Adaptive Bitrate Streaming (HLS.js) + native Safari HLS fallback
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !resolvedMedia.directUrl) return;
+    if (resolvedMedia.provider !== 'hls') return;
+
+    const streamUrl = resolvedMedia.directUrl;
+    let hlsInstance: import('hls.js').default | null = null;
+    let cancelled = false;
+
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = streamUrl;
+    } else {
+      import('hls.js')
+        .then(({ default: Hls }) => {
+          if (cancelled || !videoRef.current) return;
+          if (!Hls.isSupported()) {
+            videoRef.current.src = streamUrl;
+            return;
+          }
+          hlsInstance = new Hls({
+            capLevelToPlayerSize: true,
+            enableWorker: true,
+            startLevel: qualityMode === 'low' ? 0 : -1,
+            maxBufferLength: qualityMode === 'low' ? 15 : 30,
+          });
+          hlsInstance.loadSource(streamUrl);
+          hlsInstance.attachMedia(videoRef.current);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_evt, data) => {
+            if (!hlsInstance) return;
+            if (qualityMode === 'low') {
+              hlsInstance.currentLevel = 0;
+            } else if (qualityMode === 'hd' && data.levels.length > 0) {
+              hlsInstance.currentLevel = data.levels.length - 1;
+            } else {
+              hlsInstance.currentLevel = -1; // Auto ABR
+            }
+          });
+        })
+        .catch(() => {
+          if (videoRef.current) videoRef.current.src = streamUrl;
+        });
+    }
+
+    return () => {
+      cancelled = true;
+      if (hlsInstance) {
+        hlsInstance.destroy();
+      }
+    };
+  }, [resolvedMedia.directUrl, resolvedMedia.provider, qualityMode]);
 
   if (resolvedMedia.isIframe && resolvedMedia.embedUrl) {
     return (
@@ -356,14 +417,30 @@ export function LectureVideoCanvasPlayer({
     );
   }
 
-  if (resolvedMedia.provider === 'direct' && resolvedMedia.directUrl) {
+  if (
+    (resolvedMedia.provider === 'direct' ||
+      resolvedMedia.provider === 'hls' ||
+      resolvedMedia.provider === 'dash') &&
+    resolvedMedia.directUrl
+  ) {
     return (
       <video
         ref={videoRef}
-        src={resolvedMedia.directUrl}
+        src={resolvedMedia.provider === 'hls' ? undefined : resolvedMedia.directUrl}
         controls
         playsInline
+        preload="metadata"
         muted={isMuted}
+        onLoadedMetadata={(e) => {
+          if (resumeAtSeconds > 2 && e.currentTarget.currentTime < 2) {
+            e.currentTarget.currentTime = resumeAtSeconds;
+          }
+        }}
+        onTimeUpdate={(e) => {
+          if (onPlaybackTimeUpdate) {
+            onPlaybackTimeUpdate(Math.floor(e.currentTarget.currentTime));
+          }
+        }}
         onEnded={onVideoEnded}
         aria-label={`Lecture video player for ${lecture.title}`}
         className="w-full h-full object-contain bg-black"

@@ -1,4 +1,4 @@
-export type VideoProvider = 'youtube' | 'google-drive' | 'vimeo' | 'direct' | 'canvas';
+export type VideoProvider = 'youtube' | 'google-drive' | 'vimeo' | 'hls' | 'dash' | 'direct' | 'canvas';
 
 export interface ResolvedMediaSource {
   provider: VideoProvider;
@@ -63,7 +63,23 @@ export function resolveMediaSource(rawUrl?: string): ResolvedMediaSource {
     };
   }
 
-  // 4. Direct video URL (MP4, WebM, etc.)
+  // 4. Adaptive Bitrate Streaming Detection (HLS .m3u8 / MPEG-DASH .mpd)
+  if (/\.m3u8(\?.*)?$/i.test(url)) {
+    return {
+      provider: 'hls',
+      directUrl: url,
+      isIframe: false,
+    };
+  }
+  if (/\.mpd(\?.*)?$/i.test(url)) {
+    return {
+      provider: 'dash',
+      directUrl: url,
+      isIframe: false,
+    };
+  }
+
+  // 5. Direct video URL (MP4, WebM, etc.)
   return {
     provider: 'direct',
     directUrl: url,
@@ -81,6 +97,10 @@ export function getProviderLabel(provider: VideoProvider): string {
       return 'Google Drive Video';
     case 'vimeo':
       return 'Vimeo';
+    case 'hls':
+      return 'Adaptive HLS Stream';
+    case 'dash':
+      return 'Adaptive DASH Stream';
     case 'direct':
       return 'Direct Video';
     default:

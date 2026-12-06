@@ -128,6 +128,17 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
   const [autoOpenedCert, setAutoOpenedCert] = useState(false);
   const [theaterMode, setTheaterMode] = useState(false);
   const [readerTheme, setReaderTheme] = useState<'dark' | 'light'>('dark');
+  const [qualityMode, setQualityMode] = useState<'auto' | 'low' | 'hd'>('auto');
+  const [signedStreamUrl, setSignedStreamUrl] = useState<string | null>(null);
+  const [resumeSeedSeconds, setResumeSeedSeconds] = useState<number>(0);
+  const [savedOfflineLectures, setSavedOfflineLectures] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem('dwc_offline_lessons_v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Interactive Quiz modal state
   const [activeQuizModule, setActiveQuizModule] = useState<CourseModule | null>(null);
@@ -153,11 +164,58 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
   useEffect(() => {
     if (activeLecture && product) {
       setNoteDraft(progress?.notesByLecture[activeLecture.id] ?? '');
-      setElapsedSeconds(0);
+      let savedSeconds = 0;
+      try {
+        const posKey = `dwc_lecture_pos_${currentUser?.id || 'guest'}_${product.id}_${activeLecture.id}`;
+        const rawPos = window.localStorage.getItem(posKey);
+        const parsed = rawPos ? parseInt(rawPos, 10) : 0;
+        if (Number.isFinite(parsed) && parsed > 0 && parsed < totalLectureSeconds - 5) {
+          savedSeconds = parsed;
+        }
+      } catch {
+        // ignore storage errors
+      }
+      setResumeSeedSeconds(savedSeconds);
+      setElapsedSeconds(savedSeconds);
       setIsPlaying(false);
       setLastViewedLecture(product.id, activeLecture.id);
     }
-  }, [activeLecture?.id, product?.id]);
+  }, [activeLecture?.id, product?.id, currentUser?.id, totalLectureSeconds]);
+
+  // Persist per-lecture playback timestamp every 3 seconds for resume-playback
+  useEffect(() => {
+    if (!activeLecture || !product || elapsedSeconds <= 0) return;
+    if (elapsedSeconds % 3 !== 0 && isPlaying) return;
+    try {
+      const posKey = `dwc_lecture_pos_${currentUser?.id || 'guest'}_${product.id}_${activeLecture.id}`;
+      window.localStorage.setItem(posKey, String(Math.floor(elapsedSeconds)));
+    } catch {
+      // ignore storage errors
+    }
+  }, [elapsedSeconds, isPlaying, activeLecture?.id, product?.id, currentUser?.id]);
+
+  // Request 15-minute signed expiring playback URL for entitled video lessons
+  useEffect(() => {
+    let cancelled = false;
+    setSignedStreamUrl(null);
+    if (!activeLecture?.videoUrl || !product || !currentUser) return;
+    fetch(
+      `/api/courses/${encodeURIComponent(product.id)}/lectures/${encodeURIComponent(activeLecture.id)}/playback-token`,
+      { method: 'POST' }
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; signedUrl?: string | null } | null) => {
+        if (!cancelled && data?.ok && data.signedUrl) {
+          setSignedStreamUrl(data.signedUrl);
+        }
+      })
+      .catch(() => {
+        // Fallback to resolved media source when offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLecture?.id, activeLecture?.videoUrl, product?.id, currentUser?.id]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -247,18 +305,31 @@ export function CoursePlayerPage({ productId }: CoursePlayerPageProps) {
     return (
       <main className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
         <h1 className="font-display text-2xl font-bold text-slate-900">
-          Enrollment Required
+          {currentUser ? 'Enrollment Required' : 'Sign In to Access Course'}
         </h1>
         <p className="text-sm text-slate-600">
-          Purchase "{product.title}" or activate a qualifying Membership to open the course player.
+          {currentUser
+            ? `Purchase "${product.title}" or activate a qualifying Membership to open the course player.`
+            : `Your session has expired or you are signed out. Sign in to resume "${product.title}" right where you left off.`}
         </p>
-        <button
-          type="button"
-          onClick={() => navigate(`/product/${product.slug}`)}
-          className="px-5 py-2.5 text-sm font-bold text-white bg-[#5624d0] rounded-md cursor-pointer"
-        >
-          View Course Details
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {!currentUser && (
+            <button
+              type="button"
+              onClick={() => navigate(`/login?returnTo=${encodeURIComponent(`/learn/${product.id}`)}`)}
+              className="px-5 py-2.5 text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md cursor-pointer"
+            >
+              Sign In to Resume Course
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate(`/product/${product.slug}`)}
+            className="px-5 py-2.5 text-sm font-bold text-white bg-[#0a192f] rounded-md cursor-pointer"
+          >
+            View Course Details
+          </button>
+        </div>
       </main>
     );
   }
@@ -1154,6 +1225,14 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                           voiceEnabled={voiceEnabled}
                           watermarkUser={currentUser}
                           copyProtectionEnabled={isProtected}
+                          signedStreamUrl={signedStreamUrl}
+                          qualityMode={qualityMode}
+                          resumeAtSeconds={resumeSeedSeconds}
+                          onPlaybackTimeUpdate={(sec) => {
+                            if (sec > 0 && Math.abs(sec - elapsedSeconds) >= 2) {
+                              setElapsedSeconds(sec);
+                            }
+                          }}
                           onTogglePlay={() => setIsPlaying((prev) => !prev)}
                           onVideoEnded={() => {
                             setIsPlaying(false);
@@ -1231,6 +1310,65 @@ ${timestampNotes.length > 0 ? `<ul>${timestampNotes.map((tn) => `<li><b>[${tn.ti
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const order: Array<'auto' | 'low' | 'hd'> = ['auto', 'low', 'hd'];
+                                setQualityMode(order[(order.indexOf(qualityMode) + 1) % order.length]);
+                              }}
+                              title="Switch adaptive bitrate quality for mobile data"
+                              className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold cursor-pointer"
+                            >
+                              Quality: {qualityMode === 'auto' ? 'Auto (ABR)' : qualityMode === 'low' ? 'Data Saver' : 'HD'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!activeLecture || !product) return;
+                                const offlineHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${activeLecture.title} — Offline Lesson</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#0f172a}h1{color:#0a192f}pre{background:#f1f5f9;padding:1rem;overflow:auto}</style></head><body><h1>${activeLecture.title}</h1><p><strong>Course:</strong> ${product.title}</p><p><strong>Module:</strong> ${activeLecture.moduleTitle}</p><hr/><div>${(activeLecture.textContent || activeLecture.summary || '').replace(/\n/g, '<br/>')}</div></body></html>`;
+                                triggerFileDownload(
+                                  `${product.slug}-${activeLecture.id}-offline.html`,
+                                  offlineHtml,
+                                  'text/html;charset=utf-8'
+                                );
+                                if (typeof caches !== 'undefined' && (signedStreamUrl || activeLecture.videoUrl)) {
+                                  try {
+                                    const cache = await caches.open('dwc-offline-lessons-v1');
+                                    const mediaTarget = signedStreamUrl || activeLecture.videoUrl!;
+                                    if (!mediaTarget.includes('youtube') && !mediaTarget.includes('vimeo')) {
+                                      await cache.add(mediaTarget).catch(() => {});
+                                    }
+                                  } catch {
+                                    // non-fatal
+                                  }
+                                }
+                                const key = `${product.id}:${activeLecture.id}`;
+                                setSavedOfflineLectures((prev) => {
+                                  const next = prev.includes(key) ? prev : [...prev, key];
+                                  try {
+                                    window.localStorage.setItem('dwc_offline_lessons_v1', JSON.stringify(next));
+                                  } catch {
+                                    // ignore storage errors
+                                  }
+                                  return next;
+                                });
+                                showToast('Lesson saved for offline viewing');
+                              }}
+                              className={`px-2 py-1 rounded text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                                savedOfflineLectures.includes(`${product.id}:${activeLecture.id}`)
+                                  ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700/60'
+                                  : 'bg-[#d4af37] text-[#0a192f] hover:bg-[#e5bf45]'
+                              }`}
+                            >
+                              <Download className="w-3 h-3" />
+                              <span>
+                                {savedOfflineLectures.includes(`${product.id}:${activeLecture.id}`)
+                                  ? 'Saved Offline'
+                                  : 'Save Lesson Offline'}
+                              </span>
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => setAutoAdvance((v) => !v)}

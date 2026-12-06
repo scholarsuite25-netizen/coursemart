@@ -4419,6 +4419,102 @@ Include 3 to 6 dynamic bracketed variables like {{variable_name}} for customizat
     }
   });
 
+  // POST /api/courses/:productId/lectures/:lectureId/playback-token
+  // Issues a 15-minute HMAC-SHA256 signed expiring playback URL for entitled learners.
+  app.post('/api/courses/:productId/lectures/:lectureId/playback-token', async (req, res) => {
+    try {
+      const { productId, lectureId } = req.params;
+      const access = await verifyServerCourseAccess(productId, req);
+      if (!access.ok) {
+        res.status(access.status).json({ ok: false, entitled: false, error: access.error });
+        return;
+      }
+
+      const products = await getEffectiveProducts();
+      const product = products.find((p) => p && p.id === productId);
+      const modules = product?.courseData?.modules ?? [];
+      let lectureVideoUrl: string | undefined;
+      for (const mod of modules) {
+        const found = (mod.lectures || []).find((l) => l.id === lectureId);
+        if (found) {
+          lectureVideoUrl = found.videoUrl;
+          break;
+        }
+      }
+
+      const expiresInSeconds = 15 * 60;
+      const exp = Date.now() + expiresInSeconds * 1000;
+      const payload = `${productId}:${lectureId}:${access.userId}:${exp}`;
+      const sig = crypto
+        .createHmac('sha256', getAdminSessionSecret())
+        .update(payload)
+        .digest('hex');
+
+      const signedUrl = lectureVideoUrl
+        ? `/api/courses/${encodeURIComponent(productId)}/lectures/${encodeURIComponent(lectureId)}/stream?uid=${encodeURIComponent(access.userId)}&exp=${exp}&sig=${sig}`
+        : null;
+
+      res.status(200).json({
+        ok: true,
+        entitled: true,
+        signedUrl,
+        expiresAt: new Date(exp).toISOString(),
+        expiresInSeconds,
+        hasAdaptiveStream: Boolean(lectureVideoUrl && /\.(m3u8|mpd)(\?.*)?$/i.test(lectureVideoUrl)),
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to generate signed playback token';
+      res.status(500).json({ ok: false, error: msg });
+    }
+  });
+
+  // GET /api/courses/:productId/lectures/:lectureId/stream
+  // Validates the 15-minute HMAC signature & expiry before serving the underlying video stream.
+  app.get('/api/courses/:productId/lectures/:lectureId/stream', async (req, res) => {
+    const { productId, lectureId } = req.params;
+    const uid = typeof req.query.uid === 'string' ? req.query.uid : '';
+    const exp = typeof req.query.exp === 'string' ? parseInt(req.query.exp, 10) : 0;
+    const sig = typeof req.query.sig === 'string' ? req.query.sig : '';
+
+    if (!uid || !exp || !sig || !Number.isFinite(exp)) {
+      res.status(401).json({ ok: false, error: 'Missing signed playback parameters.' });
+      return;
+    }
+    if (Date.now() > exp) {
+      res.status(403).json({ ok: false, error: 'Signed video URL has expired. Refresh the course player.' });
+      return;
+    }
+
+    const expectedSig = crypto
+      .createHmac('sha256', getAdminSessionSecret())
+      .update(`${productId}:${lectureId}:${uid}:${exp}`)
+      .digest('hex');
+    const a = Buffer.from(sig, 'utf8');
+    const b = Buffer.from(expectedSig, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      res.status(403).json({ ok: false, error: 'Invalid signed playback signature.' });
+      return;
+    }
+
+    const products = await getEffectiveProducts();
+    const product = products.find((p) => p && p.id === productId);
+    const modules = product?.courseData?.modules ?? [];
+    let lectureVideoUrl: string | undefined;
+    for (const mod of modules) {
+      const found = (mod.lectures || []).find((l) => l.id === lectureId);
+      if (found) {
+        lectureVideoUrl = found.videoUrl;
+        break;
+      }
+    }
+    if (!lectureVideoUrl) {
+      res.status(404).json({ ok: false, error: 'Video stream not found for this lecture.' });
+      return;
+    }
+
+    res.redirect(302, lectureVideoUrl);
+  });
+
   // GET /api/courses/:productId/submissions — List course project/assignment submissions
   app.get('/api/courses/:productId/submissions', async (req, res) => {
     try {
