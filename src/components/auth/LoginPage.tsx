@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { ArrowLeft, KeyRound, Mail, RefreshCw, ShieldCheck, UserCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { validateAuthForm } from '../../utils/commerce';
+import { sanitizePlainText } from '../../utils/sanitize';
 import { getAccentTheme } from '../../utils/theme';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 
@@ -161,7 +162,8 @@ export function LoginPage({ mode }: LoginPageProps) {
         // Offline / preview fallback
       }
 
-      const res = await registerUser(name, email, password, registerRole, newsletterOptIn);
+      const cleanName = sanitizePlainText(name, 100);
+      const res = await registerUser(cleanName, email, password, registerRole, newsletterOptIn);
       setIsSubmitting(false);
       if (!res.ok) {
         setFormError(res.error ?? 'Could not create account.');
@@ -242,7 +244,9 @@ export function LoginPage({ mode }: LoginPageProps) {
     if (res.user.role === 'admin') {
       const serverAdmin = await loginAdminWithServer(email, password);
       if (!serverAdmin.ok) {
-        setFormError(serverAdmin.error ?? 'Use /admin-login to verify admin session.');
+        setFormError(
+          serverAdmin.error ?? 'Administrator authentication required via the operations portal.'
+        );
         return;
       }
       navigate('/admin');

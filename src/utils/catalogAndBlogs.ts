@@ -383,7 +383,7 @@ export function parseAppRoute(route: string): ParsedAppRoute {
   }
 
   if (cleanPath === '/login') return { page: 'login' };
-  if (cleanPath === '/admin-login') return { page: 'admin-login' };
+  if (cleanPath === '/admin-login' || cleanPath === '/dwc-ops-portal-9f4a') return { page: 'admin-login' };
   if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) return { page: 'admin' };
   if (cleanPath === '/vault' || cleanPath.startsWith('/vault/')) {
     const categoryParam = searchParams.get('category') || undefined;

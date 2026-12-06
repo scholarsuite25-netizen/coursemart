@@ -598,11 +598,54 @@ function checkRateLimit(ip: string, bucket: string, maxRequests = 30, windowMs =
 export function createApiApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('Content-Security-Policy', 'upgrade-insecure-requests');
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    }
+    next();
+  });
+
+  // CSRF Origin/Referer Protection on mutating /api/* routes (excluding external webhooks/cron)
+  app.use('/api', (req, res, next) => {
+    const method = req.method.toUpperCase();
+    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+      next();
+      return;
+    }
+    if (req.path === '/paystack/webhook' || req.path.startsWith('/cron/')) {
+      next();
+      return;
+    }
+    const origin = req.header('origin');
+    const referer = req.header('referer');
+    const source = origin || referer;
+    if (source) {
+      try {
+        const parsed = new URL(source);
+        const reqHost = (req.get('host') || '').split(':')[0].toLowerCase();
+        const srcHost = parsed.hostname.toLowerCase();
+        const allowedHosts = new Set([
+          reqHost,
+          'digitalwealthcreators.org.ng',
+          'www.digitalwealthcreators.org.ng',
+          'coursemart-eta.vercel.app',
+          'localhost',
+          '127.0.0.1',
+        ]);
+        if (!allowedHosts.has(srcHost)) {
+          res.status(403).json({ ok: false, error: 'Cross-site request blocked (CSRF protection).' });
+          return;
+        }
+      } catch {
+        res.status(403).json({ ok: false, error: 'Invalid request origin.' });
+        return;
+      }
+    }
     next();
   });
 
@@ -1098,6 +1141,10 @@ export function createApiApp() {
   const registrationOtpManager = new OtpManager(otpStore);
 
   app.post('/api/auth/otp/send', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'otp-send', 6, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many verification code requests. Wait a minute.' });
+      return;
+    }
     try {
       const { email, name } = req.body ?? {};
       const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -1169,6 +1216,10 @@ export function createApiApp() {
   });
 
   app.post('/api/auth/otp/verify', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'otp-verify', 10, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many verification attempts. Wait a minute.' });
+      return;
+    }
     try {
       const { email, otp } = req.body ?? {};
       const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';

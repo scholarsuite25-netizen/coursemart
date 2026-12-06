@@ -34,6 +34,7 @@ import {
 import { PaystackChannelPicker } from '../common/PaystackChannelPicker';
 import { ProductThumbnail } from '../common/ProductThumbnail';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
+import { sanitizePlainText } from '../../utils/sanitize';
 
 export function CartDrawer() {
   const {
@@ -257,12 +258,14 @@ export function CartDrawer() {
 
     const channelNote =
       paymentMethod !== 'gtb_whatsapp' ? `Paystack (${getPaystackOptionLabel(paystackOption)})` : '';
-    const mergedOrderNotes = [orderNotes.trim(), channelNote].filter(Boolean).join(' · ');
+    const mergedOrderNotes = [sanitizePlainText(orderNotes, 300), channelNote]
+      .filter(Boolean)
+      .join(' · ');
 
     const res = completeCheckout(overrideUser ?? undefined, {
       paymentMethod,
-      paymentReference: paystackRef,
-      senderName: activeUser.name,
+      paymentReference: sanitizePlainText(paystackRef, 100),
+      senderName: sanitizePlainText(activeUser.name, 100),
       orderNotes: mergedOrderNotes,
       paystackVerified,
     });
