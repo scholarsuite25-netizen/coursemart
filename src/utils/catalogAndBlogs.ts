@@ -440,7 +440,9 @@ export function parseAppRoute(route: string): ParsedAppRoute {
   if (cleanPath.startsWith('/product/')) {
     return { page: 'product', slug: cleanPath.replace('/product/', '') };
   }
-  if (cleanPath === '/courses') return { page: 'courses' };
+  if (cleanPath === '/courses' || cleanPath === '/catalog' || cleanPath === '/paths') {
+    return { page: 'courses' };
+  }
   if (cleanPath === '/software') return { page: 'software' };
   if (cleanPath === '/digital-products') return { page: 'digital-hub' };
   if (cleanPath.startsWith('/digital-products/')) {

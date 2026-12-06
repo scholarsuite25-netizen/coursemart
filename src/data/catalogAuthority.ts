@@ -1,4 +1,4 @@
-import type { Product, ProductReview } from '../types/marketplace';
+import type { Order, Product, ProductReview, UserAccount } from '../types/marketplace';
 
 export const FLAT_COURSE_PRICE = 10000;
 export const FLAT_RESOURCE_PRICE = 5000;
@@ -113,5 +113,56 @@ export function getCatalogCounts(products: Product[]): {
     coursesCount: published.filter((p) => p.type === 'course').length,
     digitalProductsCount: published.filter((p) => p.type === 'ebook').length,
     softwareCount: published.filter((p) => p.type === 'software').length,
+  };
+}
+
+export const HERO_MEDIA_ASSETS = {
+  avif: '/images/hero-workspace.avif',
+  webp: '/images/hero-workspace.webp',
+  jpg: '/images/hero-workspace.jpg',
+} as const;
+
+export interface HeroProofStats {
+  learnerCount: number;
+  countriesServed: number;
+  averageRating: number | null;
+  verifiedReviewCount: number;
+}
+
+/**
+ * Computes homepage proof strip stats strictly from live store records.
+ */
+export function getHeroProofStats(
+  users: UserAccount[],
+  orders: Order[],
+  reviews: ProductReview[]
+): HeroProofStats {
+  const learnerEmails = new Set<string>();
+  for (const u of Array.isArray(users) ? users : []) {
+    if (u.role === 'customer' && u.email) {
+      learnerEmails.add(u.email.trim().toLowerCase());
+    }
+  }
+  for (const o of Array.isArray(orders) ? orders : []) {
+    if (o.status === 'completed' && o.customerEmail) {
+      learnerEmails.add(o.customerEmail.trim().toLowerCase());
+    }
+  }
+
+  const validReviews = Array.isArray(reviews)
+    ? reviews.filter((r) => typeof r.rating === 'number' && r.rating > 0)
+    : [];
+  const averageRating =
+    validReviews.length > 0
+      ? Math.round(
+          (validReviews.reduce((sum, r) => sum + r.rating, 0) / validReviews.length) * 10
+        ) / 10
+      : null;
+
+  return {
+    learnerCount: learnerEmails.size,
+    countriesServed: 1, // Nigeria primary market; international learners supported via UTC/timezone selector
+    averageRating,
+    verifiedReviewCount: validReviews.length,
   };
 }

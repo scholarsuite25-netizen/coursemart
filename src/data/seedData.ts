@@ -44,7 +44,7 @@ import {
 } from './catalogAuthority.ts';
 
 export const HERO_BANNER_IMAGE =
-  '/src/assets/images/hero_learning_workspace_1794890414767.jpg';
+  '/images/hero-workspace.jpg';
 
 export const INSTRUCTOR_AVATAR =
   '/images/avatars/african-instructor-default.jpg';
@@ -2320,9 +2320,9 @@ export const DEFAULT_APPEARANCE: StorefrontAppearance = {
   announcementCoupon: '',
   announcementCountdownEnabled: false,
   announcementEndsAt: '2026-11-26T23:59:59Z',
-  heroTitle: 'Digital Wealth Creators — High-income skills, products & mastermind tools.',
+  heroTitle: 'Build and deploy AI-powered skills that pay — in weeks, not years.',
   heroSubtitle:
-    'Master AI, Vibe Coding, Leadership, Mentorship, and Apps Deployment through structured courses, eBooks, templates, toolkits, and software with Digital Wealth Creators (DWC).',
+    'Practical, self-paced courses and toolkits built to take complete beginners from first prompt to a live web application.',
   heroCtaLabel: 'Explore Catalog',
   showFeaturedSection: true,
   showCatalogSection: true,
