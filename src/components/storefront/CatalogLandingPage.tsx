@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   ChevronRight,
   Code2,
+  Loader2,
   PlayCircle,
   RotateCcw,
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { dedupeProductsById } from '../../data/catalogAuthority';
 import type {
   DifficultyLevel,
   DigitalResourceSubType,
@@ -30,6 +32,8 @@ interface CatalogLandingPageProps {
   scope: CatalogPageScope;
 }
 
+const CATALOG_PAGE_SIZE = 9;
+
 export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
   const { products, blogPosts, filters, navigate } = useStore();
 
@@ -42,6 +46,18 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
   const [levelFilter, setLevelFilter] = useState<DifficultyLevel | 'all'>('all');
   const [sortBy, setSortBy] = useState<ProductFilterState['sortBy']>('popular');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState<number>(CATALOG_PAGE_SIZE);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (scope.kind === 'all' && filters.category) {
+      setCategoryFilter(filters.category);
+    }
+  }, [scope.kind, filters.category]);
+
+  useEffect(() => {
+    setVisibleCount(CATALOG_PAGE_SIZE);
+  }, [scope, categoryFilter, searchQuery, minRating, priceFilter, levelFilter, sortBy]);
 
   const pageMeta = useMemo(() => {
     if (scope.kind === 'all') {
@@ -93,10 +109,12 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
     };
   }, [scope]);
 
+  const uniqueProducts = useMemo(() => dedupeProductsById(products), [products]);
+
   // All products available in the base scope (ignoring sidebar category filter so topic chips stay rich)
   const scopedBaseProducts = useMemo(
     () =>
-      filterProductsForCatalogPage(products, scope, {
+      filterProductsForCatalogPage(uniqueProducts, scope, {
         category: 'All',
         minRating: 0,
         priceFilter: 'all',
@@ -104,7 +122,7 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
         search: '',
         sortBy: 'popular',
       }),
-    [products, scope]
+    [uniqueProducts, scope]
   );
 
   const availableCategories = useMemo(() => {
@@ -114,7 +132,7 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
 
   const filteredProducts = useMemo(
     () =>
-      filterProductsForCatalogPage(products, scope, {
+      filterProductsForCatalogPage(uniqueProducts, scope, {
         category: categoryFilter,
         minRating,
         priceFilter,
@@ -122,8 +140,33 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
         search: searchQuery,
         sortBy,
       }),
-    [products, scope, categoryFilter, minRating, priceFilter, levelFilter, searchQuery, sortBy]
+    [
+      uniqueProducts,
+      scope,
+      categoryFilter,
+      minRating,
+      priceFilter,
+      levelFilter,
+      searchQuery,
+      sortBy,
+    ]
   );
+
+  const paginatedProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredProducts.length - paginatedProducts.length);
+  const isInitialLoading = products.length === 0;
+
+  const handleLoadMore = () => {
+    if (isLoadingMore || remainingCount === 0) return;
+    setIsLoadingMore(true);
+    window.setTimeout(() => {
+      setVisibleCount((prev) => Math.min(filteredProducts.length, prev + CATALOG_PAGE_SIZE));
+      setIsLoadingMore(false);
+    }, 150);
+  };
 
   const relatedBlogs = useMemo(() => {
     const published = filterAndSortBlogPosts(blogPosts);
@@ -289,18 +332,25 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
       {/* Main Catalog Toolbar + Filter Grid */}
       <section className="max-w-[1440px] mx-auto px-4 lg:px-8 pt-8">
         {/* Topic Filter Pills Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200">
+        <div
+          style={{ borderColor: 'var(--color-border)' }}
+          className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b"
+        >
           <div className="flex flex-wrap items-center gap-1.5">
             {availableCategories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                style={
                   categoryFilter === cat
-                    ? 'bg-[#0a192f] text-[#f5c451]'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                    ? { backgroundColor: '#0a192f', color: 'var(--color-accent)' }
+                    : {
+                        backgroundColor: 'var(--color-surface-elevated)',
+                        color: 'var(--color-text-primary)',
+                      }
+                }
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {cat}
               </button>
@@ -311,14 +361,16 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((prev) => !prev)}
-              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-md text-slate-800 cursor-pointer"
+              className="lg:hidden dwc-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{mobileFiltersOpen ? 'Hide Filters' : 'Filters'}</span>
             </button>
 
-            <span className="text-xs font-medium text-slate-600 tabular-nums">
-              <strong className="text-slate-900">{filteredProducts.length}</strong>{' '}
+            <span className="dwc-caption tabular-nums">
+              <strong style={{ color: 'var(--color-text-primary)' }}>
+                {filteredProducts.length}
+              </strong>{' '}
               {scope.kind === 'courses'
                 ? filteredProducts.length === 1
                   ? 'published course'
@@ -336,7 +388,8 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#5624d0] hover:underline cursor-pointer"
+                style={{ color: 'var(--color-accent-text)' }}
+                className="inline-flex items-center gap-1 text-xs font-semibold hover:underline cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
@@ -347,7 +400,12 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
               aria-label="Sort results"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ProductFilterState['sortBy'])}
-              className="h-9 px-3 text-xs font-semibold bg-white border border-slate-300 rounded-md text-slate-900"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-primary)',
+              }}
+              className="h-9 px-3 text-xs font-semibold border rounded-md"
             >
               <option value="popular">Most Popular</option>
               <option value="rating">Highest Rated</option>
@@ -366,10 +424,8 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
             }`}
             aria-label="Resource filters"
           >
-            <div className="border-b border-slate-200 pb-5">
-              <h2 className="font-display text-sm font-bold text-slate-900 mb-3">
-                Minimum Rating
-              </h2>
+            <div style={{ borderColor: 'var(--color-border)' }} className="border-b pb-5">
+              <h2 className="dwc-h4 mb-3">Minimum Rating</h2>
               <div className="space-y-1.5">
                 {[
                   { label: 'All Ratings', value: 0 },
@@ -378,14 +434,15 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer"
+                    style={{ color: 'var(--color-text-secondary)' }}
+                    className="flex items-center gap-2.5 text-sm cursor-pointer"
                   >
                     <input
                       type="radio"
                       name="page-rating"
                       checked={minRating === opt.value}
                       onChange={() => setMinRating(opt.value)}
-                      className="accent-[#0a192f]"
+                      className="accent-[#d4af37]"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -393,8 +450,8 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
               </div>
             </div>
 
-            <div className="border-b border-slate-200 pb-5">
-              <h2 className="font-display text-sm font-bold text-slate-900 mb-3">Price Range</h2>
+            <div style={{ borderColor: 'var(--color-border)' }} className="border-b pb-5">
+              <h2 className="dwc-h4 mb-3">Price Range</h2>
               <div className="space-y-1.5">
                 {[
                   { label: 'Any Price', value: 'all' },
@@ -404,7 +461,8 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer"
+                    style={{ color: 'var(--color-text-secondary)' }}
+                    className="flex items-center gap-2.5 text-sm cursor-pointer"
                   >
                     <input
                       type="radio"
@@ -413,7 +471,7 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
                       onChange={() =>
                         setPriceFilter(opt.value as ProductFilterState['priceFilter'])
                       }
-                      className="accent-[#0a192f]"
+                      className="accent-[#d4af37]"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -422,9 +480,7 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
             </div>
 
             <div>
-              <h2 className="font-display text-sm font-bold text-slate-900 mb-3">
-                Difficulty / Scope
-              </h2>
+              <h2 className="dwc-h4 mb-3">Difficulty / Scope</h2>
               <div className="space-y-1.5">
                 {(
                   ['all', 'All Levels', 'Beginner', 'Intermediate', 'Advanced'] as Array<
@@ -433,14 +489,15 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
                 ).map((lvl) => (
                   <label
                     key={lvl}
-                    className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer"
+                    style={{ color: 'var(--color-text-secondary)' }}
+                    className="flex items-center gap-2.5 text-sm cursor-pointer"
                   >
                     <input
                       type="radio"
                       name="page-level"
                       checked={levelFilter === lvl}
                       onChange={() => setLevelFilter(lvl)}
-                      className="accent-[#0a192f]"
+                      className="accent-[#d4af37]"
                     />
                     <span>{lvl === 'all' ? 'All Levels & Scopes' : lvl}</span>
                   </label>
@@ -450,29 +507,113 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
           </aside>
 
           {/* Grid */}
-          <div className="lg:col-span-9">
-            {filteredProducts.length === 0 ? (
-              <div className="border border-slate-200 rounded-xl p-12 text-center bg-slate-50">
-                <p className="font-display text-lg font-bold text-slate-900">
-                  No matching items in this section
-                </p>
-                <p className="text-sm text-slate-600 mt-1.5">
+          <div className="lg:col-span-9 space-y-8">
+            {isInitialLoading ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading catalog items"
+                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+              >
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-border)',
+                    }}
+                    className="rounded-[var(--radius-md)] border overflow-hidden animate-pulse"
+                  >
+                    <div
+                      style={{ backgroundColor: 'var(--color-surface-elevated)' }}
+                      className="aspect-[16/10] w-full"
+                    />
+                    <div className="p-4 space-y-3">
+                      <div
+                        style={{ backgroundColor: 'var(--color-surface-elevated)' }}
+                        className="h-3 w-1/2 rounded"
+                      />
+                      <div
+                        style={{ backgroundColor: 'var(--color-surface-elevated)' }}
+                        className="h-5 w-4/5 rounded"
+                      />
+                      <div
+                        style={{ backgroundColor: 'var(--color-surface-elevated)' }}
+                        className="h-4 w-2/3 rounded"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+                className="border rounded-[var(--radius-md)] p-12 text-center"
+              >
+                <p className="dwc-h3">No matching items in this section</p>
+                <p className="dwc-body mt-2">
                   Reset filters or explore sibling resources across Digital Products and Courses.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-5 px-5 py-2.5 text-xs font-bold text-[#0a192f] bg-[#d4af37] rounded-md cursor-pointer"
+                  className="dwc-btn-primary mt-6"
                 >
                   Reset Filters
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div
+                  aria-busy={isLoadingMore}
+                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                >
+                  {paginatedProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+
+                {/* Pagination / Load More Controls */}
+                <div
+                  style={{ borderColor: 'var(--color-border-subtle)' }}
+                  className="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4"
+                >
+                  <p className="dwc-caption tabular-nums">
+                    Showing{' '}
+                    <strong style={{ color: 'var(--color-text-primary)' }}>
+                      {paginatedProducts.length}
+                    </strong>{' '}
+                    of{' '}
+                    <strong style={{ color: 'var(--color-text-primary)' }}>
+                      {filteredProducts.length}
+                    </strong>{' '}
+                    {filteredProducts.length === 1 ? 'item' : 'items'}
+                  </p>
+
+                  {remainingCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className="dwc-btn-secondary inline-flex items-center gap-2"
+                    >
+                      {isLoadingMore ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Loading more...</span>
+                        </>
+                      ) : (
+                        <span>
+                          Load more ({Math.min(CATALOG_PAGE_SIZE, remainingCount)} of{' '}
+                          {remainingCount} remaining)
+                        </span>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>

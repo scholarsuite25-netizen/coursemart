@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { ProductType } from '../../types/marketplace';
-import { generateProductCoverDataUri } from '../../utils/coverGenerator';
+import {
+  COVER_SAFE_CROP_TEMPLATES,
+  generateProductCoverDataUri,
+} from '../../utils/coverGenerator';
 
 interface ProductThumbnailProps {
   src: string;
@@ -11,6 +14,8 @@ interface ProductThumbnailProps {
 
 export function ProductThumbnail({ src, alt, type, className = '' }: ProductThumbnailProps) {
   const [failed, setFailed] = useState(false);
+
+  const cropSpec = COVER_SAFE_CROP_TEMPLATES[type] ?? COVER_SAFE_CROP_TEMPLATES.course;
 
   const fallbackCoverUri = useMemo(
     () =>
@@ -28,7 +33,7 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
         alt={alt}
         loading="lazy"
         decoding="async"
-        className={`object-cover ${className}`}
+        className={`object-cover ${cropSpec.objectPositionClass} ${className}`}
       />
     );
   }
@@ -41,7 +46,7 @@ export function ProductThumbnail({ src, alt, type, className = '' }: ProductThum
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
+      className={`object-cover ${cropSpec.objectPositionClass} ${className}`}
     />
   );
 }

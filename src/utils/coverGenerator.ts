@@ -116,8 +116,10 @@ function wrapLines(text: string, maxCharsPerLine: number, maxLines: number): str
   const words = text.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = '';
+  let truncated = false;
 
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
     if (!current) {
       current = word;
     } else if (current.length + 1 + word.length <= maxCharsPerLine) {
@@ -125,21 +127,80 @@ function wrapLines(text: string, maxCharsPerLine: number, maxLines: number): str
     } else {
       lines.push(current);
       current = word;
-      if (lines.length === maxLines) break;
+      if (lines.length === maxLines) {
+        truncated = i < words.length;
+        break;
+      }
     }
   }
 
   if (current && lines.length < maxLines) {
     lines.push(current);
   } else if (current && lines.length === maxLines) {
+    truncated = true;
+  }
+
+  if (truncated && lines.length > 0) {
     const last = lines[maxLines - 1];
-    if (last.length > maxCharsPerLine - 3) {
-      lines[maxLines - 1] = `${last.slice(0, maxCharsPerLine - 3)}...`;
-    }
+    const trimmed =
+      last.length > maxCharsPerLine - 3 ? last.slice(0, maxCharsPerLine - 3).trimEnd() : last;
+    lines[maxLines - 1] = `${trimmed}...`;
   }
 
   return lines.length > 0 ? lines : ['Digital Wealth Creators'];
 }
+
+export interface CoverSafeCropSpec {
+  /** Safe left X coordinate inside 800x450 SVG so 16:9, 16:10, and 4:3 crops never clip text */
+  safeLeft: number;
+  /** Safe right X coordinate inside 800x450 SVG */
+  safeRight: number;
+  /** Maximum characters per title line inside the safe crop box */
+  maxTitleChars: number;
+  /** Maximum characters per subtitle line inside the safe crop box */
+  maxSubtitleChars: number;
+  /** Title font size in SVG user units */
+  titleFontSize: number;
+  /** Title line height in SVG user units */
+  titleLineHeight: number;
+  /** CSS object-position for rendering this cover template */
+  objectPositionClass: string;
+}
+
+/**
+ * One explicit safe crop area per cover template.
+ * Because cards render covers in 16:9, 16:10 (crops 40px L/R), and 4:3 (crops 100px L/R),
+ * all text, badges, and dividers stay strictly inside [120..680] on the 800x450 canvas.
+ */
+export const COVER_SAFE_CROP_TEMPLATES: Record<ProductType, CoverSafeCropSpec> = {
+  course: {
+    safeLeft: 120,
+    safeRight: 680,
+    maxTitleChars: 24,
+    maxSubtitleChars: 36,
+    titleFontSize: 27,
+    titleLineHeight: 35,
+    objectPositionClass: 'object-center',
+  },
+  ebook: {
+    safeLeft: 138,
+    safeRight: 680,
+    maxTitleChars: 22,
+    maxSubtitleChars: 34,
+    titleFontSize: 26,
+    titleLineHeight: 34,
+    objectPositionClass: 'object-center',
+  },
+  software: {
+    safeLeft: 120,
+    safeRight: 680,
+    maxTitleChars: 24,
+    maxSubtitleChars: 36,
+    titleFontSize: 27,
+    titleLineHeight: 35,
+    objectPositionClass: 'object-center',
+  },
+};
 
 /**
  * Generates a unique, well-designed SVG cover image data URI for any eBook,
@@ -160,6 +221,7 @@ export function generateProductCoverSvg(options: CoverGeneratorOptions): string 
   const palette = COVER_PALETTES[seed % COVER_PALETTES.length];
   const gradId = `g_${seed.toString(16)}`;
   const patternId = `p_${seed.toString(16)}`;
+  const crop = COVER_SAFE_CROP_TEMPLATES[type] ?? COVER_SAFE_CROP_TEMPLATES.course;
 
   const resolvedBadge =
     badge ||
@@ -173,42 +235,45 @@ export function generateProductCoverSvg(options: CoverGeneratorOptions): string 
         ? 'SOFTWARE & LICENSE'
         : 'MASTERCLASS COURSE');
 
-  const titleLines = wrapLines(title, type === 'ebook' ? 24 : 28, 3);
-  const subtitleLines = subtitle ? wrapLines(subtitle, 40, 2) : [];
+  const titleLines = wrapLines(title, crop.maxTitleChars, 3);
+  const subtitleLines = subtitle ? wrapLines(subtitle, crop.maxSubtitleChars, 2) : [];
 
   const isEbook = type === 'ebook';
-  const titleStartY = isEbook ? 168 : 172;
-  const lineHeight = 38;
+  const leftX = crop.safeLeft;
+  const rightX = crop.safeRight;
+  const titleStartY = 160;
+  const lineHeight = crop.titleLineHeight;
 
   const titleSvg = titleLines
     .map(
       (line, idx) =>
-        `<text x="${isEbook ? 86 : 56}" y="${titleStartY + idx * lineHeight}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="800" fill="#ffffff" letter-spacing="-0.4">${escapeXml(line)}</text>`
+        `<text x="${leftX}" y="${titleStartY + idx * lineHeight}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="${crop.titleFontSize}" font-weight="800" fill="#ffffff" letter-spacing="-0.3">${escapeXml(line)}</text>`
     )
     .join('');
 
-  const subtitleY = titleStartY + titleLines.length * lineHeight + 16;
+  const subtitleY = titleStartY + titleLines.length * lineHeight + 14;
   const subtitleSvg = subtitleLines
     .map(
       (line, idx) =>
-        `<text x="${isEbook ? 86 : 56}" y="${subtitleY + idx * 22}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="500" fill="#cbd5e1">${escapeXml(line)}</text>`
+        `<text x="${leftX}" y="${subtitleY + idx * 21}" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="500" fill="#cbd5e1">${escapeXml(line)}</text>`
     )
     .join('');
 
   const spineBlock = isEbook
     ? `
-      <rect x="0" y="0" width="46" height="450" fill="${palette.spine}" />
-      <rect x="46" y="0" width="3" height="450" fill="${palette.accent}" opacity="0.85" />
-      <rect x="64" y="24" width="712" height="402" rx="10" fill="none" stroke="${palette.accent}" stroke-width="1.5" opacity="0.45" />
+      <rect x="0" y="0" width="114" height="450" fill="${palette.spine}" />
+      <rect x="114" y="0" width="3" height="450" fill="${palette.accent}" opacity="0.85" />
+      <rect x="122" y="24" width="${rightX - 110}" height="402" rx="10" fill="none" stroke="${palette.accent}" stroke-width="1.5" opacity="0.4" />
     `
     : `
-      <rect x="24" y="24" width="752" height="402" rx="14" fill="none" stroke="${palette.accent}" stroke-width="1.5" opacity="0.35" />
-      <circle cx="710" cy="95" r="88" fill="${palette.accentSoft}" />
-      <circle cx="670" cy="365" r="120" fill="${palette.accentSoft}" />
+      <rect x="108" y="24" width="${rightX - 96}" height="402" rx="14" fill="none" stroke="${palette.accent}" stroke-width="1.5" opacity="0.32" />
+      <circle cx="670" cy="95" r="80" fill="${palette.accentSoft}" />
+      <circle cx="640" cy="365" r="110" fill="${palette.accentSoft}" />
     `;
 
-  const leftX = isEbook ? 86 : 56;
-  const badgeWidth = Math.max(150, resolvedBadge.length * 10 + 36);
+  const badgeWidth = Math.min(230, Math.max(140, resolvedBadge.length * 8.5 + 32));
+  const categoryLabel =
+    category.length > 18 ? `${category.slice(0, 17).trimEnd()}...` : category;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
   <defs>
@@ -225,20 +290,20 @@ export function generateProductCoverSvg(options: CoverGeneratorOptions): string 
   <rect width="800" height="450" fill="url(#${patternId})" />
   ${spineBlock}
 
-  <!-- Top Category & Edition Badge -->
-  <rect x="${leftX}" y="54" width="${badgeWidth}" height="30" rx="15" fill="${palette.badgeBg}" />
-  <text x="${leftX + badgeWidth / 2}" y="74" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="800" fill="${palette.badgeText}" letter-spacing="1.2">${escapeXml(resolvedBadge)}</text>
+  <!-- Top Category & Edition Badge (inside safe crop area) -->
+  <rect x="${leftX}" y="52" width="${badgeWidth}" height="28" rx="14" fill="${palette.badgeBg}" />
+  <text x="${leftX + badgeWidth / 2}" y="70" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="800" fill="${palette.badgeText}" letter-spacing="1">${escapeXml(resolvedBadge)}</text>
 
-  <text x="${leftX + badgeWidth + 16}" y="74" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="${palette.accent}" letter-spacing="1">${escapeXml(category.toUpperCase())}</text>
+  <text x="${leftX + badgeWidth + 14}" y="70" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="${palette.accent}" letter-spacing="0.8">${escapeXml(categoryLabel.toUpperCase())}</text>
 
   <!-- Title & Subtitle -->
   ${titleSvg}
   ${subtitleSvg}
 
-  <!-- Bottom Author / Brand Footer -->
-  <line x1="${leftX}" y1="364" x2="740" y2="364" stroke="${palette.accent}" stroke-width="1" opacity="0.35" />
-  <text x="${leftX}" y="395" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">${escapeXml(authorName)}</text>
-  <text x="740" y="395" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="${palette.accent}" letter-spacing="1">DIGITAL WEALTH CREATORS</text>
+  <!-- Bottom Author / Brand Footer (inside safe crop area) -->
+  <line x1="${leftX}" y1="364" x2="${rightX}" y2="364" stroke="${palette.accent}" stroke-width="1" opacity="0.35" />
+  <text x="${leftX}" y="395" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">${escapeXml(authorName)}</text>
+  <text x="${rightX}" y="395" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="${palette.accent}" letter-spacing="0.8">DIGITAL WEALTH CREATORS</text>
 </svg>`;
 }
 
