@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
@@ -83,8 +84,16 @@ export interface RuntimeStoreIsolator {
 }
 
 export function createRuntimeStoreIsolator(
-  filePath: string = path.resolve(process.cwd(), '.coursemart-runtime.json')
+  customFilePath?: string
 ): RuntimeStoreIsolator {
+  const isCustom = Boolean(customFilePath);
+  const filePath =
+    customFilePath ||
+    path.resolve(
+      os.tmpdir(),
+      `.coursemart-runtime-${process.pid}-${crypto.randomBytes(4).toString('hex')}.json`
+    );
+  const prevEnvStore = process.env.DWC_RUNTIME_STORE_FILE;
   let snapshotted = false;
   let existedBefore = false;
   let originalBytes: Buffer | null = null;
@@ -92,6 +101,9 @@ export function createRuntimeStoreIsolator(
   return {
     filePath,
     snapshotAndReset(initialData: Record<string, unknown> = {}) {
+      if (!isCustom) {
+        process.env.DWC_RUNTIME_STORE_FILE = filePath;
+      }
       if (!snapshotted) {
         existedBefore = fs.existsSync(filePath);
         originalBytes = existedBefore ? fs.readFileSync(filePath) : null;
@@ -100,6 +112,9 @@ export function createRuntimeStoreIsolator(
       fs.writeFileSync(filePath, JSON.stringify(initialData, null, 2), 'utf8');
     },
     reset(data: Record<string, unknown> = {}) {
+      if (!isCustom) {
+        process.env.DWC_RUNTIME_STORE_FILE = filePath;
+      }
       fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
     },
     readRaw(): Record<string, unknown> {
@@ -108,7 +123,11 @@ export function createRuntimeStoreIsolator(
       return text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
     },
     restore() {
-      if (!snapshotted) return;
+      if (!isCustom) {
+        if (prevEnvStore !== undefined) process.env.DWC_RUNTIME_STORE_FILE = prevEnvStore;
+        else delete process.env.DWC_RUNTIME_STORE_FILE;
+      }
+      if (!snapshotted && isCustom) return;
       if (existedBefore && originalBytes !== null) {
         fs.writeFileSync(filePath, originalBytes);
       } else if (fs.existsSync(filePath)) {

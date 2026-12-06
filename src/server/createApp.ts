@@ -346,10 +346,15 @@ function safeHtmlEscape(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function getRuntimeStoreFilePath(): string {
+  return process.env.DWC_RUNTIME_STORE_FILE?.trim() || RUNTIME_STORE_FILE;
+}
+
 function readLocalRuntimeStore(): Record<string, unknown> {
   try {
-    if (!fs.existsSync(RUNTIME_STORE_FILE)) return {};
-    const raw = fs.readFileSync(RUNTIME_STORE_FILE, 'utf8');
+    const file = getRuntimeStoreFilePath();
+    if (!fs.existsSync(file)) return {};
+    const raw = fs.readFileSync(file, 'utf8');
     return JSON.parse(raw) as Record<string, unknown>;
   } catch {
     return {};
@@ -358,7 +363,7 @@ function readLocalRuntimeStore(): Record<string, unknown> {
 
 function writeLocalRuntimeStore(data: Record<string, unknown>): void {
   try {
-    fs.writeFileSync(RUNTIME_STORE_FILE, JSON.stringify(data, null, 2), 'utf8');
+    fs.writeFileSync(getRuntimeStoreFilePath(), JSON.stringify(data, null, 2), 'utf8');
   } catch {
     // Gracefully ignore if filesystem is read-only
   }
