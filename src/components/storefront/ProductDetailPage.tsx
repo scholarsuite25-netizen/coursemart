@@ -1456,22 +1456,19 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 30-Day Money-Back Guarantee · Instant Digital Access
               </p>
 
-              {/* Direct GTB Bank & WhatsApp Concierge */}
+              {/* Paystack & WhatsApp Concierge */}
               <div className="p-3.5 rounded-lg bg-[#0a192f] text-white border border-[#d4af37]/50 space-y-2 text-xs">
                 <p className="font-bold text-[#f5c451]">
-                  Pay via GTB Transfer or Ask on WhatsApp
+                  Pay via Paystack or Ask on WhatsApp
                 </p>
                 <p className="text-[11px] text-slate-300">
-                  GTB ·{' '}
-                  <span className="font-mono text-white font-bold">
-                    {TINTOL_PAYMENT_DETAILS.accountNumber}
-                  </span>{' '}
-                  ({TINTOL_PAYMENT_DETAILS.accountName})
+                  Direct bank transfer details are provided on your post-checkout invoice once you
+                  place an order.
                 </p>
                 <div className="grid grid-cols-2 gap-2 pt-0.5">
                   <a
                     href={buildWhatsAppUrl(
-                      `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I want to pay via GTB for "${product.title}" (${formatNaira(displayPrice)}).`
+                      `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I want to pay or request an invoice for "${product.title}" (${formatNaira(displayPrice)}).`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

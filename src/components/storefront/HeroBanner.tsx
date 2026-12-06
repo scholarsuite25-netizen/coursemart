@@ -182,11 +182,17 @@ export function HeroBanner() {
                   </p>
                   <p className="text-sm text-slate-200 tabular-nums mt-0.5">
                     {formatNaira(activeSlideProduct.price)}{' '}
-                    {activeSlideProduct.originalPrice > activeSlideProduct.price && (
-                      <span className="line-through text-slate-300 text-xs ml-1">
-                        {formatNaira(activeSlideProduct.originalPrice)}
-                      </span>
-                    )}
+                    {Boolean(
+                      appearance.announcementEnabled &&
+                        appearance.announcementCoupon &&
+                        appearance.announcementEndsAt &&
+                        new Date(appearance.announcementEndsAt).getTime() > Date.now()
+                    ) &&
+                      activeSlideProduct.originalPrice > activeSlideProduct.price && (
+                        <span className="line-through text-slate-300 text-xs ml-1">
+                          {formatNaira(activeSlideProduct.originalPrice)}
+                        </span>
+                      )}
                   </p>
                 </div>
 

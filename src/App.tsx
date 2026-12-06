@@ -5,9 +5,14 @@ import { CartDrawer } from './components/storefront/CartDrawer';
 import { Footer } from './components/storefront/Footer';
 import { Header } from './components/storefront/Header';
 import { StorefrontPage } from './components/storefront/StorefrontPage';
-import { EnquiryAssistantWidget } from './components/storefront/EnquiryAssistantWidget';
 import { PwaInstallPrompt } from './components/common/PwaInstallPrompt';
 import { CookieConsentBanner } from './components/common/CookieConsentBanner';
+
+const EnquiryAssistantWidget = lazy(() =>
+  import('./components/storefront/EnquiryAssistantWidget').then((m) => ({
+    default: m.EnquiryAssistantWidget,
+  }))
+);
 
 import { parseAppRoute } from './utils/catalogAndBlogs';
 
@@ -277,7 +282,11 @@ function AppRouter() {
 
       {!isStandaloneShell && <Footer />}
 
-      {!isStandaloneShell && <EnquiryAssistantWidget />}
+      {!isStandaloneShell && (
+        <Suspense fallback={null}>
+          <EnquiryAssistantWidget />
+        </Suspense>
+      )}
 
       <PwaInstallPrompt />
 

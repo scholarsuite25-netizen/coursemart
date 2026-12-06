@@ -23,12 +23,16 @@ export function RatingStars({
     <div className="inline-flex items-center gap-1.5">
       <span
         className={`font-bold tabular-nums text-sm ${
-          onDark ? 'text-amber-300' : 'text-[#b4690e]'
+          onDark ? 'text-amber-300' : 'text-[#9a5407]'
         }`}
       >
         {rating.toFixed(1)}
       </span>
-      <div className="inline-flex items-center gap-0.5" aria-label={`Rated ${rating} out of 5`}>
+      <div
+        role="img"
+        className="inline-flex items-center gap-0.5"
+        aria-label={`Rated ${rating} out of 5`}
+      >
         {[0, 1, 2, 3, 4].map((idx) => {
           const filled = idx < fullStars || (idx === fullStars && hasHalf);
           return (
