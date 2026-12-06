@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Digital Wealth Creators (DWC) — Formalized Design Tokens
+   Extracted from the live DWC palette (#0a192f primary navy + #d4af37 gold)
+   ========================================================================== */
+
+:root {
+  /* Color Tokens (Light Mode) */
+  --color-bg: #ffffff;
+  --color-surface: #f8fafc;
+  --color-surface-elevated: #ffffff;
+  --color-brand-navy: #0a192f;
+  --color-text-primary: #0f172a;
+  --color-text-muted: #475569;
+  --color-accent: #d4af37;
+  --color-accent-hover: #c29d2b;
+  --color-on-accent: #0a192f;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-success: #047857;
+  --color-success-bg: #ecfdf5;
+  --color-danger: #be123c;
+  --color-danger-bg: #fff1f2;
+
+  /* Typography Scale (4 Headings + 1 Body + 1 Caption, line-height 1.4–1.6) */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-h1: clamp(1.875rem, 3vw, 2.5rem);
+  --leading-h1: 1.4;
+  --text-h2: 1.5rem;
+  --leading-h2: 1.4;
+  --text-h3: 1.125rem;
+  --leading-h3: 1.45;
+  --text-h4: 1rem;
+  --leading-h4: 1.5;
+  --text-body: 0.9375rem;
+  --leading-body: 1.6;
+  --text-caption: 0.75rem;
+  --leading-caption: 1.5;
+
+  /* 8px Grid Spacing Scale */
+  --space-1: 0.5rem;  /* 8px */
+  --space-2: 1rem;    /* 16px */
+  --space-3: 1.5rem;  /* 24px */
+  --space-4: 2rem;    /* 32px */
+  --space-5: 2.5rem;  /* 40px */
+  --space-6: 3rem;    /* 48px */
+  --space-8: 4rem;    /* 64px */
+
+  /* Radii & Elevation */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-card: 0 1px 3px rgba(10, 25, 47, 0.08);
+  --shadow-card-hover: 0 8px 20px rgba(10, 25, 47, 0.12);
+}
+
+html.dark {
+  --color-bg: #0b1329;
+  --color-surface: #112240;
+  --color-surface-elevated: #162a4d;
+  --color-brand-navy: #0a192f;
+  --color-text-primary: #f8fafc;
+  --color-text-muted: #cbd5e1;
+  --color-accent: #f5c451;
+  --color-accent-hover: #ffd36b;
+  --color-on-accent: #0a192f;
+  --color-border: #2a436e;
+  --color-border-subtle: #1e355b;
+  --color-success: #34d399;
+  --color-success-bg: rgba(4, 120, 87, 0.22);
+  --color-danger: #fb7185;
+  --color-danger-bg: rgba(190, 18, 60, 0.22);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Reusable Semantic Typography & Button Primitives */
+.dwc-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  line-height: var(--leading-h1);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.dwc-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: var(--leading-h2);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.dwc-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.dwc-h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  line-height: var(--leading-h4);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.dwc-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-muted);
+}
+
+.dwc-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-text-muted);
+}
+
+.dwc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, transform 150ms ease;
+  cursor: pointer;
+}
+
+.dwc-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+.dwc-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  transition: background-color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+}
+
+.dwc-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface);
+  border-color: var(--color-text-muted);
+}

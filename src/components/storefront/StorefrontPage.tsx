@@ -20,10 +20,8 @@ export function StorefrontPage() {
         >
           <div className="flex items-baseline justify-between gap-4 mb-6">
             <div>
-              <h2 className="font-display text-2xl font-extrabold text-slate-900">
-                Featured Releases
-              </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <h2 className="dwc-h2">Featured Releases</h2>
+              <p className="dwc-body mt-1">
                 Featured courses, handbooks, templates, and commercial starter kits.
               </p>
             </div>
@@ -43,41 +41,52 @@ export function StorefrontPage() {
 
     if (key === 'trust' && appearance.showTrustStrip) {
       return (
-        <section key="trust" className="bg-slate-50 border-t border-slate-200 mt-8">
+        <section
+          key="trust"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border-subtle)',
+          }}
+          className="border-t mt-8"
+        >
           <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
-              <PlayCircle className="w-6 h-6 text-[#0a192f] mb-3" />
-              <h3 className="font-display text-base font-bold text-slate-900">
-                Structured Text &amp; Video LMS
-              </h3>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              <PlayCircle
+                style={{ color: 'var(--color-accent)' }}
+                className="w-6 h-6 mb-3"
+              />
+              <h3 className="dwc-h4">Structured Text &amp; Video LMS</h3>
+              <p className="dwc-body mt-1">
                 Track module completion, save timestamped lecture notes, and earn verified certificates.
               </p>
             </div>
             <div>
-              <BookOpen className="w-6 h-6 text-[#0a192f] mb-3" />
-              <h3 className="font-display text-base font-bold text-slate-900">
-                Digital Products Hub
-              </h3>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              <BookOpen
+                style={{ color: 'var(--color-accent)' }}
+                className="w-6 h-6 mb-3"
+              />
+              <h3 className="dwc-h4">Digital Products Hub</h3>
+              <p className="dwc-body mt-1">
                 Instant downloads across DRM-free eBooks, production Templates, and Toolkits.
               </p>
             </div>
             <div>
-              <KeyRound className="w-6 h-6 text-[#0a192f] mb-3" />
-              <h3 className="font-display text-base font-bold text-slate-900">
-                Instant License Keys
-              </h3>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              <KeyRound
+                style={{ color: 'var(--color-accent)' }}
+                className="w-6 h-6 mb-3"
+              />
+              <h3 className="dwc-h4">Instant License Keys</h3>
+              <p className="dwc-body mt-1">
                 Software purchases generate cryptographic license keys with self-serve domain seat activation.
               </p>
             </div>
             <div>
-              <ShieldCheck className="w-6 h-6 text-[#0a192f] mb-3" />
-              <h3 className="font-display text-base font-bold text-slate-900">
-                Editorial Blogs & Guides
-              </h3>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              <ShieldCheck
+                style={{ color: 'var(--color-accent)' }}
+                className="w-6 h-6 mb-3"
+              />
+              <h3 className="dwc-h4">Editorial Blogs & Guides</h3>
+              <p className="dwc-body mt-1">
                 Explore deep insights on AI, Mentorship, Leadership, Vibe Coding, and Apps Deployment.
               </p>
             </div>
