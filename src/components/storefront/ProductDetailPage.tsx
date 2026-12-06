@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 import {
   ArrowLeft,
   ArrowRight,
@@ -268,6 +269,14 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     ...(product.requirements ?? []),
     ...(product.courseData?.prerequisites ?? []),
   ].filter(Boolean);
+
+  useEffect(() => {
+    trackFunnelEvent('product_view', {
+      productId: product.id,
+      productType: product.type,
+      priceNgn: product.price,
+    });
+  }, [product.id, product.type, product.price]);
 
   return (
     <main className="pb-20">

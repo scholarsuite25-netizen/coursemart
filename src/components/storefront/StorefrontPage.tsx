@@ -1,5 +1,6 @@
 import { Award, BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 import { useStore } from '../../context/StoreContext';
 import {
   dedupeProductsById,
@@ -23,6 +24,10 @@ import { ProductCard } from './ProductCard';
 
 export function StorefrontPage() {
   const { appearance, products, reviews, navigate } = useStore();
+
+  useEffect(() => {
+    trackFunnelEvent('homepage_view');
+  }, []);
 
   const publishedProducts = dedupeProductsById(
     products.filter((p) => p.status === 'published')

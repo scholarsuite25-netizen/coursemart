@@ -176,6 +176,11 @@ export function AdminDashboardPage() {
       message: string;
     }>
   >([]);
+  const [funnelReport, setFunnelReport] = useState<{
+    totalEvents: number;
+    counts: Record<string, number>;
+    stages: Array<{ id: string; label: string; count: number }>;
+  } | null>(null);
 
   useEffect(() => {
     if (!adminSessionVerified || activeTab !== 'dashboard') return;
@@ -186,6 +191,27 @@ export function AdminDashboardPage() {
           setPaymentLogs(data.logs);
         }
       })
+      .catch(() => {});
+    fetch('/api/admin/funnel-report')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            totalEvents?: number;
+            counts?: Record<string, number>;
+            stages?: Array<{ id: string; label: string; count: number }>;
+          } | null
+        ) => {
+          if (data?.ok && Array.isArray(data.stages)) {
+            setFunnelReport({
+              totalEvents: data.totalEvents ?? 0,
+              counts: data.counts ?? {},
+              stages: data.stages,
+            });
+          }
+        }
+      )
       .catch(() => {});
   }, [adminSessionVerified, activeTab]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -947,6 +973,88 @@ export function AdminDashboardPage() {
                   </div>
                 </section>
               </div>
+
+              {/* Conversion Funnel & Drop-off Report */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Conversion Funnel &amp; Drop-Off Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Privacy-respecting telemetry: Homepage → Catalog/Path → Product → Cart → Checkout → Payment Success
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                    {funnelReport ? `${funnelReport.totalEvents} recorded events` : 'Loading telemetry...'}
+                  </span>
+                </div>
+                <div className="p-4 space-y-5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {(
+                      funnelReport?.stages ?? [
+                        { id: 'homepage', label: 'Homepage', count: 0 },
+                        { id: 'discovery', label: 'Catalog / Learning Path', count: 0 },
+                        { id: 'product', label: 'Product Page', count: 0 },
+                        { id: 'cart', label: 'Add to Cart', count: 0 },
+                        { id: 'checkout', label: 'Checkout Started', count: 0 },
+                        { id: 'payment', label: 'Payment Success', count: 0 },
+                      ]
+                    ).map((stage, idx, arr) => {
+                      const prevCount = idx > 0 ? arr[idx - 1].count : stage.count;
+                      const convPct =
+                        idx === 0 || prevCount === 0
+                          ? null
+                          : Math.min(100, Math.round((stage.count / prevCount) * 100));
+                      return (
+                        <div
+                          key={stage.id}
+                          className="p-3 rounded-sm border border-slate-200 bg-slate-50 space-y-1"
+                        >
+                          <p className="text-[11px] font-semibold text-slate-500 truncate">
+                            {idx + 1}. {stage.label}
+                          </p>
+                          <p className="font-display text-xl font-extrabold text-[#1d2327] tabular-nums">
+                            {stage.count}
+                          </p>
+                          {convPct !== null && (
+                            <p className="text-[10px] font-semibold text-slate-600 tabular-nums">
+                              {convPct}% from prev step
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100 text-xs">
+                    <div>
+                      <span className="text-slate-500">Hero CTA Clicks:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.hero_cta_click ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Path Clicks:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.learning_path_click ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Add to Cart:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.add_to_cart ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Payment Failed:</span>{' '}
+                      <strong className="text-rose-700 tabular-nums">{funnelReport?.counts.payment_failed ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Signup Started:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.signup_started ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Signup Completed:</span>{' '}
+                      <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
           )}
 
@@ -2701,6 +2809,88 @@ export function AdminDashboardPage() {
                   </table>
                 </section>
               </div>
+
+              {/* Conversion Funnel & Drop-off Report */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      Conversion Funnel &amp; Drop-Off Report
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Privacy-respecting telemetry: Homepage → Catalog/Path → Product → Cart → Checkout → Payment Success
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
+                    {funnelReport ? `${funnelReport.totalEvents} recorded events` : 'Loading telemetry...'}
+                  </span>
+                </div>
+                <div className="p-4 space-y-5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {(
+                      funnelReport?.stages ?? [
+                        { id: 'homepage', label: 'Homepage', count: 0 },
+                        { id: 'discovery', label: 'Catalog / Learning Path', count: 0 },
+                        { id: 'product', label: 'Product Page', count: 0 },
+                        { id: 'cart', label: 'Add to Cart', count: 0 },
+                        { id: 'checkout', label: 'Checkout Started', count: 0 },
+                        { id: 'payment', label: 'Payment Success', count: 0 },
+                      ]
+                    ).map((stage, idx, arr) => {
+                      const prevCount = idx > 0 ? arr[idx - 1].count : stage.count;
+                      const convPct =
+                        idx === 0 || prevCount === 0
+                          ? null
+                          : Math.min(100, Math.round((stage.count / prevCount) * 100));
+                      return (
+                        <div
+                          key={stage.id}
+                          className="p-3 rounded-sm border border-slate-200 bg-slate-50 space-y-1"
+                        >
+                          <p className="text-[11px] font-semibold text-slate-500 truncate">
+                            {idx + 1}. {stage.label}
+                          </p>
+                          <p className="font-display text-xl font-extrabold text-[#1d2327] tabular-nums">
+                            {stage.count}
+                          </p>
+                          {convPct !== null && (
+                            <p className="text-[10px] font-semibold text-slate-600 tabular-nums">
+                              {convPct}% from prev step
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-slate-100 text-xs">
+                    <div>
+                      <span className="text-slate-500">Hero CTA Clicks:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.hero_cta_click ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Path Clicks:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.learning_path_click ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Add to Cart:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.add_to_cart ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Payment Failed:</span>{' '}
+                      <strong className="text-rose-700 tabular-nums">{funnelReport?.counts.payment_failed ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Signup Started:</span>{' '}
+                      <strong className="tabular-nums">{funnelReport?.counts.signup_started ?? 0}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Signup Completed:</span>{' '}
+                      <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
+                    </div>
+                  </div>
+                </div>
+              </section>
             </div>
           )}
           {/* 11. EVENTS & ATTENDEE ROSTER */}

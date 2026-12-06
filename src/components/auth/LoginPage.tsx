@@ -3,6 +3,7 @@ import { ArrowLeft, KeyRound, Mail, RefreshCw, ShieldCheck, UserCheck } from 'lu
 import { useStore } from '../../context/StoreContext';
 import { validateAuthForm } from '../../utils/commerce';
 import { getAccentTheme } from '../../utils/theme';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 
 interface LoginPageProps {
   mode: 'standard' | 'admin';
@@ -166,6 +167,7 @@ export function LoginPage({ mode }: LoginPageProps) {
         setFormError(res.error ?? 'Could not create account.');
         return;
       }
+      trackFunnelEvent('signup_completed', { role: registerRole });
       redirectAfterAuth(registerRole === 'instructor' ? '/instructor' : '/library');
       return;
     }
@@ -225,6 +227,7 @@ export function LoginPage({ mode }: LoginPageProps) {
     }
 
     if (tab === 'register') {
+      trackFunnelEvent('signup_started', { role: registerRole });
       // Trigger OTP verification before finalizing registration
       await sendOtpCode(email, name);
       return;

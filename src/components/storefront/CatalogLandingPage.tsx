@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 import {
   ArrowRight,
   BookOpen,
@@ -48,6 +49,10 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState<number>(CATALOG_PAGE_SIZE);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+
+  useEffect(() => {
+    trackFunnelEvent('catalog_view', { scope: scope.kind });
+  }, [scope.kind]);
 
   useEffect(() => {
     if (scope.kind === 'all' && filters.category) {

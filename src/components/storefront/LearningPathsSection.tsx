@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowRight, BookOpen, Clock, Layers } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 import type { Product } from '../../types/marketplace';
 import { DwcBadge, type DwcBadgeVariant } from '../common/DwcBadge';
 import { DwcCard } from '../common/DwcCard';
@@ -89,6 +90,7 @@ export function LearningPathsSection() {
   if (paths.length === 0) return null;
 
   const handleViewPath = (filterCategory: string) => {
+    trackFunnelEvent('learning_path_click', { category: filterCategory });
     setFilters((prev) => ({
       ...prev,
       type: 'all',

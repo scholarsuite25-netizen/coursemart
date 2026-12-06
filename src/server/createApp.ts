@@ -2077,6 +2077,92 @@ export function createApiApp() {
     res.json({ ok: true, logs });
   });
 
+  // Privacy-Respecting Funnel Analytics Collector & Report
+  const ALLOWED_FUNNEL_EVENTS = new Set([
+    'homepage_view',
+    'hero_cta_click',
+    'learning_path_click',
+    'catalog_view',
+    'product_view',
+    'add_to_cart',
+    'cart_view',
+    'checkout_started',
+    'payment_success',
+    'payment_failed',
+    'signup_started',
+    'signup_completed',
+  ]);
+
+  app.post('/api/analytics/event', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'funnel-event', 120, 60_000)) {
+      res.status(429).json({ ok: false });
+      return;
+    }
+    const { event, sessionId, path, props } = req.body ?? {};
+    if (typeof event !== 'string' || !ALLOWED_FUNNEL_EVENTS.has(event)) {
+      res.status(400).json({ ok: false, error: 'Unsupported funnel event.' });
+      return;
+    }
+    const safeProps: Record<string, string | number | boolean> = {};
+    if (props && typeof props === 'object') {
+      for (const [k, v] of Object.entries(props as Record<string, unknown>)) {
+        if (
+          !/email|password|token|secret|phone/i.test(k) &&
+          (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+        ) {
+          safeProps[k.slice(0, 40)] = typeof v === 'string' ? v.slice(0, 120) : v;
+        }
+      }
+    }
+    const entry = {
+      event,
+      sessionId: typeof sessionId === 'string' ? sessionId.slice(0, 48) : 'anon',
+      path: typeof path === 'string' ? path.slice(0, 160) : '/',
+      props: safeProps,
+      timestamp: new Date().toISOString(),
+    };
+    const raw = await readStoreKeyValue('funnel_events');
+    const list: Array<typeof entry> = Array.isArray(raw) ? raw : [];
+    await writeStoreKeyValue('funnel_events', [entry, ...list].slice(0, 2000));
+    res.status(202).json({ ok: true });
+  });
+
+  app.get('/api/admin/funnel-report', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('funnel_events');
+    const events: Array<{ event: string; sessionId?: string; timestamp?: string }> = Array.isArray(raw)
+      ? raw
+      : [];
+
+    const counts: Record<string, number> = {};
+    for (const name of ALLOWED_FUNNEL_EVENTS) counts[name] = 0;
+    for (const ev of events) {
+      if (ev && typeof ev.event === 'string' && ev.event in counts) {
+        counts[ev.event] += 1;
+      }
+    }
+
+    const stages = [
+      { id: 'homepage', label: 'Homepage', count: counts.homepage_view },
+      {
+        id: 'discovery',
+        label: 'Catalog / Learning Path',
+        count: counts.catalog_view + counts.learning_path_click,
+      },
+      { id: 'product', label: 'Product Page', count: counts.product_view },
+      { id: 'cart', label: 'Add to Cart / Cart', count: counts.add_to_cart },
+      { id: 'checkout', label: 'Checkout Started', count: counts.checkout_started },
+      { id: 'payment', label: 'Payment Success', count: counts.payment_success },
+    ];
+
+    res.json({
+      ok: true,
+      totalEvents: events.length,
+      counts,
+      stages,
+    });
+  });
+
   // Safe single-recipient event registration confirmation dispatch
   app.post('/api/events/acknowledge', async (req, res) => {
     if (!checkRateLimit(req.ip || 'unknown', 'event-ack', 12, 60_000)) {

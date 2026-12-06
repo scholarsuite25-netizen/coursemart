@@ -33,6 +33,7 @@ import {
 } from '../../utils/whatsapp';
 import { PaystackChannelPicker } from '../common/PaystackChannelPicker';
 import { ProductThumbnail } from '../common/ProductThumbnail';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 
 export function CartDrawer() {
   const {
@@ -185,6 +186,11 @@ export function CartDrawer() {
     // items are delivered into the customer's Learning & Digital Library.
     let paystackVerified = totals.grandTotal === 0;
     setVerifyFeedback(null);
+    trackFunnelEvent('checkout_started', {
+      paymentMethod,
+      totalNgn: totals.grandTotal,
+      itemCount: cart.length,
+    });
 
     if ((paymentMethod === 'paystack' || paymentMethod === 'card') && totals.grandTotal > 0) {
       setIsProcessingPaystack(true);
@@ -224,6 +230,7 @@ export function CartDrawer() {
           error?: string;
         };
         if (!resp.ok) {
+          trackFunnelEvent('payment_failed', { stage: 'initialize', paymentMethod, totalNgn: totals.grandTotal });
           setCheckoutError(
             data.error || 'Paystack initialization failed. Please check your details and retry.'
           );
@@ -236,6 +243,7 @@ export function CartDrawer() {
           setPaystackAuthUrl(data.authorizationUrl);
         }
       } catch {
+        trackFunnelEvent('payment_failed', { stage: 'network', paymentMethod, totalNgn: totals.grandTotal });
         setCheckoutError(
           'Network error or timeout connecting to Paystack. Your card was not charged — please retry.'
         );
@@ -264,6 +272,12 @@ export function CartDrawer() {
       return;
     }
     clearCheckoutIdempotencyKey();
+    if (res.order.status === 'completed') {
+      trackFunnelEvent('payment_success', {
+        paymentMethod,
+        totalNgn: res.order.total,
+      });
+    }
     setCompletedReceipt({
       order: res.order,
       licenses: res.generatedLicenses ?? [],
@@ -371,6 +385,10 @@ export function CartDrawer() {
                         );
                         setIsVerifyingPaystack(false);
                         if (check.verified) {
+                          trackFunnelEvent('payment_success', {
+                            paymentMethod,
+                            totalNgn: completedReceipt.order.total,
+                          });
                           setVerifyFeedback(null);
                           setCompletedReceipt((prev) =>
                             prev ? { ...prev, order: { ...prev.order, status: 'completed' } } : prev
@@ -381,6 +399,9 @@ export function CartDrawer() {
                             check.paymentOutcome && check.paymentOutcome !== 'success'
                               ? check.paymentOutcome
                               : 'pending';
+                          if (outcome === 'failed' || outcome === 'abandoned' || outcome === 'error') {
+                            trackFunnelEvent('payment_failed', { stage: 'verify', outcome });
+                          }
                           setVerifyFeedback({ outcome, message: check.message });
                           showToast(check.message);
                         }

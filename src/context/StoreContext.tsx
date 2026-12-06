@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { storageService } from '../services/storageService';
+import { trackFunnelEvent } from '../utils/funnelAnalytics';
 import { DEFAULT_APPEARANCE } from '../data/seedData';
 import type {
   AffiliateConversion,
@@ -1873,6 +1874,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (product: Product, tierId?: string, variantId?: string) => {
+      trackFunnelEvent('add_to_cart', {
+        productId: product.id,
+        productType: product.type,
+        priceNgn: product.price,
+      });
       let unitPrice = product.price;
       let tierName: string | undefined;
       let seats: number | undefined;

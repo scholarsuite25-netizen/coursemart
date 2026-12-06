@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Globe, Star, Users } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { trackFunnelEvent } from '../../utils/funnelAnalytics';
 import { getHeroProofStats, HERO_MEDIA_ASSETS } from '../../data/catalogAuthority';
 import { formatNaira } from '../../utils/currency';
 
@@ -72,7 +73,10 @@ export function HeroBanner() {
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => navigate('/catalog')}
+                  onClick={() => {
+                    trackFunnelEvent('hero_cta_click', { cta: 'explore_catalog' });
+                    navigate('/catalog');
+                  }}
                   className="dwc-btn-primary px-6 py-3 text-sm whitespace-nowrap shrink-0"
                 >
                   <span>{appearance.heroCtaLabel || 'Explore Catalog'}</span>
@@ -80,7 +84,10 @@ export function HeroBanner() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate('/paths')}
+                  onClick={() => {
+                    trackFunnelEvent('hero_cta_click', { cta: 'see_all_paths' });
+                    navigate('/paths');
+                  }}
                   className="dwc-btn-secondary px-5 py-3 text-sm whitespace-nowrap shrink-0"
                 >
                   <span>See all paths</span>
