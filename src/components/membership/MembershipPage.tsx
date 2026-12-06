@@ -606,7 +606,7 @@ export function MembershipPage() {
           </div>
           <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-sm">
             <table className="w-full text-left text-xs sm:text-sm whitespace-nowrap leading-none border-collapse">
-              <thead className="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-800">
+              <thead className="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-800 leading-none">
                 <tr>
                   <th className="px-4 py-2.5 whitespace-nowrap align-middle">Capability &amp; Entitlement</th>
                   <th className="px-4 py-2.5 text-slate-900 whitespace-nowrap align-middle">Free Member</th>
@@ -614,7 +614,7 @@ export function MembershipPage() {
                   <th className="px-4 py-2.5 text-[#0a192f] bg-slate-50 whitespace-nowrap align-middle">Group Pass (15 Seats · ₦75,000)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm leading-none">
                 <tr className="hover:bg-slate-50/60 transition-colors">
                   <td className="px-4 py-2.5 font-bold text-slate-900 whitespace-nowrap align-middle">Pricing &amp; Per-Seat Cost</td>
                   <td className="px-4 py-2.5 text-slate-800 font-bold whitespace-nowrap align-middle">₦0</td>
@@ -667,7 +667,7 @@ export function MembershipPage() {
             </table>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5 leading-none">
             <p className="font-bold text-slate-900">
               Membership Duration, Renewal, Cancellation &amp; Expiry Policy
             </p>
