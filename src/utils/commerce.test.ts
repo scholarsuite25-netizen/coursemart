@@ -241,6 +241,10 @@ test('validateAuthForm checks email, password length, and registration name', ()
   assert.ok(invalid.errors.password);
   assert.ok(invalid.errors.name);
 
+  const weak = validateAuthForm('student@coursemart.io', '12345678', 'Alex Rivera', true);
+  assert.equal(weak.valid, false);
+  assert.match(weak.errors.password || '', /Weak password/i);
+
   const valid = validateAuthForm('student@coursemart.io', 'demo1234', 'Alex Rivera', true);
   assert.equal(valid.valid, true);
 });

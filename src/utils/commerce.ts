@@ -365,6 +365,9 @@ export function validateAuthForm(
   }
   if (!password || password.length < 6) {
     errors.password = 'Password must be at least 6 characters.';
+  } else if (isRegister && (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password))) {
+    errors.password =
+      'Weak password: use at least 8 characters with both letters and numbers.';
   }
   if (isRegister && (!name || name.trim().length < 2)) {
     errors.name = 'Full name must be at least 2 characters.';

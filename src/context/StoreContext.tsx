@@ -123,6 +123,14 @@ export interface StoreContextValue {
     email: string,
     password: string
   ) => Promise<{ ok: boolean; error?: string; user?: UserAccount }>;
+  requestPasswordReset: (
+    email: string
+  ) => Promise<{ ok: boolean; message: string; previewCode?: string; error?: string }>;
+  confirmPasswordReset: (
+    email: string,
+    token: string,
+    newPassword: string
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
   registerUser: (
     name: string,
     email: string,
@@ -1389,25 +1397,92 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           showToast(`Signed in as ${record.name}`);
           return { ok: true, user: record };
         }
-        if (resp.status === 401 || resp.status === 404) {
-          return { ok: false, error: 'Invalid email or password.' };
+        if (resp.status === 404) {
+          return {
+            ok: false,
+            error:
+              data.error ||
+              'No account found with that email address. Please check it or create an account.',
+          };
+        }
+        if (resp.status === 401) {
+          return {
+            ok: false,
+            error:
+              data.error ||
+              'Incorrect password for this account. Try again or reset your password.',
+          };
         }
         if (resp.status === 429) {
-          return { ok: false, error: data.error || 'Too many sign-in attempts. Wait a minute.' };
+          return {
+            ok: false,
+            error: data.error || 'Too many failed login attempts. Try again in a few minutes.',
+          };
         }
         // Other statuses fall through to local verification below.
       } catch {
         // Server unreachable — verify against the local collection instead.
       }
 
+      const throttleKey = 'dwc_login_attempts_v1';
+      try {
+        const rawThrottle = window.sessionStorage.getItem(throttleKey);
+        if (rawThrottle) {
+          const parsed = JSON.parse(rawThrottle) as { count?: number; resetAt?: number };
+          if (
+            typeof parsed.count === 'number' &&
+            typeof parsed.resetAt === 'number' &&
+            Date.now() < parsed.resetAt &&
+            parsed.count >= 5
+          ) {
+            return {
+              ok: false,
+              error: 'Too many failed login attempts. Please wait 2 minutes before trying again.',
+            };
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
+      const recordClientFailure = () => {
+        try {
+          const rawThrottle = window.sessionStorage.getItem(throttleKey);
+          const now = Date.now();
+          let count = 1;
+          let resetAt = now + 2 * 60_000;
+          if (rawThrottle) {
+            const parsed = JSON.parse(rawThrottle) as { count?: number; resetAt?: number };
+            if (typeof parsed.resetAt === 'number' && now < parsed.resetAt) {
+              count = (parsed.count || 0) + 1;
+              resetAt = parsed.resetAt;
+            }
+          }
+          window.sessionStorage.setItem(throttleKey, JSON.stringify({ count, resetAt }));
+        } catch {
+          // Ignore storage errors
+        }
+      };
+
       const found = usersRef.current.find(
         (u) => u.email.trim().toLowerCase() === normalizedEmail
       );
       if (found) {
         const valid = await verifyPassword(password, found.password);
-        if (!valid) return { ok: false, error: 'Invalid email or password.' };
+        if (!valid) {
+          recordClientFailure();
+          return {
+            ok: false,
+            error: 'Incorrect password for this account. Try again or reset your password.',
+          };
+        }
         const mismatch = roleError(found.role);
         if (mismatch) return { ok: false, error: mismatch };
+        try {
+          window.sessionStorage.removeItem(throttleKey);
+        } catch {
+          // Ignore storage errors
+        }
         setCurrentUserId(found.id);
         try {
           localStorage.setItem('dwc_registered_user', '1');
@@ -1418,9 +1493,86 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         showToast(`Signed in as ${found.name}`);
         return { ok: true, user: found };
       }
-      return { ok: false, error: 'Invalid email or password.' };
+      recordClientFailure();
+      return {
+        ok: false,
+        error: 'No account found with that email address. Please check it or create an account.',
+      };
     },
     [showToast, resyncPersonalKeys]
+  );
+
+  const requestPasswordReset = useCallback(async (email: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { ok: false, message: 'Please enter a valid email address.', error: 'Please enter a valid email address.' };
+    }
+    try {
+      const resp = await fetch('/api/auth/password-reset/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail }),
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        message?: string;
+        previewCode?: string;
+        error?: string;
+      };
+      if (!resp.ok || !data.ok) {
+        return {
+          ok: false,
+          message: data.error || 'Could not send reset code.',
+          error: data.error || 'Could not send reset code.',
+        };
+      }
+      return {
+        ok: true,
+        message:
+          data.message ||
+          'If an account exists for that email, a password reset link and 6-digit code have been sent.',
+        previewCode: data.previewCode,
+      };
+    } catch {
+      return {
+        ok: false,
+        message: 'Network error while requesting password reset. Please retry.',
+        error: 'Network error while requesting password reset. Please retry.',
+      };
+    }
+  }, []);
+
+  const confirmPasswordReset = useCallback(
+    async (email: string, token: string, newPassword: string) => {
+      const cleanEmail = email.trim().toLowerCase();
+      try {
+        const resp = await fetch('/api/auth/password-reset/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleanEmail, token: token.trim(), newPassword }),
+        });
+        const data = (await resp.json()) as { ok?: boolean; message?: string; error?: string };
+        if (!resp.ok || !data.ok) {
+          return { ok: false, error: data.error || 'Could not reset password.' };
+        }
+        const localHashed = await hashPassword(newPassword);
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.email.trim().toLowerCase() === cleanEmail ? { ...u, password: localHashed } : u
+          )
+        );
+        try {
+          window.sessionStorage.removeItem('dwc_login_attempts_v1');
+        } catch {
+          // Ignore storage errors
+        }
+        showToast('Password updated. You can now sign in.');
+        return { ok: true, message: data.message || 'Your password has been updated.' };
+      } catch {
+        return { ok: false, error: 'Network error while resetting password. Please retry.' };
+      }
+    },
+    [showToast]
   );
 
   const registerUser = useCallback(
@@ -4345,6 +4497,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     adminSessionVerified,
     loginWithCredentials,
     loginAdminWithServer,
+    requestPasswordReset,
+    confirmPasswordReset,
     registerUser,
     updateNewsletterPreference,
     quickLoginAsRole,

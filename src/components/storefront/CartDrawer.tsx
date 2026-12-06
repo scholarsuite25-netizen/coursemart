@@ -918,13 +918,38 @@ export function CartDrawer() {
                   </button>
 
                   {!currentUser && (
-                    <button
-                      type="button"
-                      onClick={handleDemoStudentCheckout}
-                      className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 bg-white rounded-md hover:bg-slate-50 cursor-pointer"
-                    >
-                      Instant Demo Student Checkout (Alex Rivera)
-                    </button>
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const current =
+                            typeof window !== 'undefined'
+                              ? `${window.location.pathname}${window.location.search}`
+                              : '/';
+                          try {
+                            window.sessionStorage.setItem('dwc_reopen_cart', '1');
+                          } catch {
+                            // ignore storage errors
+                          }
+                          setIsCartOpen(false);
+                          navigate(
+                            current && !current.startsWith('/login')
+                              ? `/login?returnTo=${encodeURIComponent(current)}`
+                              : '/login'
+                          );
+                        }}
+                        className="w-full py-2.5 px-4 text-xs font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md cursor-pointer"
+                      >
+                        Sign In &amp; Return to Checkout
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDemoStudentCheckout}
+                        className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 border border-slate-300 bg-white rounded-md hover:bg-slate-50 cursor-pointer"
+                      >
+                        Instant Demo Student Checkout (Alex Rivera)
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

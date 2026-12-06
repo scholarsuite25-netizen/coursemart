@@ -13,13 +13,16 @@ export function LoginPage({ mode }: LoginPageProps) {
     appearance,
     loginWithCredentials,
     loginAdminWithServer,
+    requestPasswordReset,
+    confirmPasswordReset,
     registerUser,
     navigate,
     quickLoginAsRole,
+    setIsCartOpen,
   } = useStore();
   const accent = getAccentTheme(appearance.accentTheme);
 
-  const [tab, setTab] = useState<'login' | 'register'>('login');
+  const [tab, setTab] = useState<'login' | 'register' | 'reset'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,13 +31,59 @@ export function LoginPage({ mode }: LoginPageProps) {
   const [registerRole, setRegisterRole] = useState<'customer' | 'instructor'>('customer');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [returnToPath, setReturnToPath] = useState<string | null>(null);
+
+  // Password Reset States
+  const [resetStep, setResetStep] = useState<'request' | 'confirm' | 'done'>('request');
+  const [resetToken, setResetToken] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetPreviewHint, setResetPreviewHint] = useState<string | null>(null);
 
   // OTP Verification States for Registration
   const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [otpPreviewHint, setOtpPreviewHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const paramTab = params.get('tab');
+    const paramReturnTo = params.get('returnTo');
+    const paramResetToken = params.get('resetToken');
+    const paramEmail = params.get('email');
+
+    if (paramEmail) setEmail(paramEmail);
+    if (paramResetToken) {
+      setTab('reset');
+      setResetStep('confirm');
+      setResetToken(paramResetToken);
+    } else if (paramTab === 'register') {
+      setTab('register');
+    }
+
+    if (paramReturnTo && paramReturnTo.startsWith('/') && !paramReturnTo.startsWith('/login')) {
+      setReturnToPath(paramReturnTo);
+    }
+  }, []);
+
+  const redirectAfterAuth = (fallbackRoute: string) => {
+    if (returnToPath) {
+      navigate(returnToPath);
+      try {
+        if (window.sessionStorage.getItem('dwc_reopen_cart') === '1') {
+          window.sessionStorage.removeItem('dwc_reopen_cart');
+          setIsCartOpen(true);
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+    navigate(fallbackRoute);
+  };
 
   useEffect(() => {
     if (otpCooldown <= 0) return;
@@ -117,7 +166,40 @@ export function LoginPage({ mode }: LoginPageProps) {
         setFormError(res.error ?? 'Could not create account.');
         return;
       }
-      navigate(registerRole === 'instructor' ? '/instructor' : '/library');
+      redirectAfterAuth(registerRole === 'instructor' ? '/instructor' : '/library');
+      return;
+    }
+
+    if (tab === 'reset') {
+      setFormSuccess(null);
+      if (resetStep === 'request') {
+        setIsSubmitting(true);
+        const resetRes = await requestPasswordReset(email);
+        setIsSubmitting(false);
+        if (!resetRes.ok) {
+          setFormError(resetRes.error || resetRes.message);
+          return;
+        }
+        setFormSuccess(resetRes.message);
+        if (resetRes.previewCode) setResetPreviewHint(resetRes.previewCode);
+        setResetStep('confirm');
+        return;
+      }
+      if (resetStep === 'confirm') {
+        setIsSubmitting(true);
+        const confirmRes = await confirmPasswordReset(email, resetToken, resetNewPassword);
+        setIsSubmitting(false);
+        if (!confirmRes.ok) {
+          setFormError(confirmRes.error || 'Could not update password.');
+          return;
+        }
+        setFormSuccess(confirmRes.message || 'Your password has been updated.');
+        setResetStep('done');
+        return;
+      }
+      setTab('login');
+      setResetStep('request');
+      setFormSuccess(null);
       return;
     }
 
@@ -162,9 +244,31 @@ export function LoginPage({ mode }: LoginPageProps) {
       }
       navigate('/admin');
     } else if (res.user.role === 'instructor') {
-      navigate('/instructor');
+      redirectAfterAuth('/instructor');
     } else {
-      navigate('/library');
+      redirectAfterAuth('/library');
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setFormError(null);
+    setFormSuccess(null);
+    setIsSubmitting(true);
+    try {
+      const resp = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = (await resp.json()) as { error?: string };
+      setFormError(
+        data.error ||
+          'Google sign-in is not configured on this deployment. Please use email sign-up or Demo Student below.'
+      );
+    } catch {
+      setFormError('Could not reach Google sign-in endpoint right now.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -185,8 +289,8 @@ export function LoginPage({ mode }: LoginPageProps) {
   const handleInstantLogin = (role: 'customer' | 'instructor') => {
     const user = quickLoginAsRole(role);
     if (!user) return;
-    if (role === 'instructor') navigate('/instructor');
-    else navigate('/library');
+    if (role === 'instructor') redirectAfterAuth('/instructor');
+    else redirectAfterAuth('/library');
   };
 
   if (isAdminMode) {
@@ -310,7 +414,11 @@ export function LoginPage({ mode }: LoginPageProps) {
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-7 sm:p-8 space-y-6">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-slate-900">
-            {tab === 'login' ? `Sign in to ${appearance.brandName}` : 'Create your account'}
+            {tab === 'login'
+              ? `Sign in to ${appearance.brandName}`
+              : tab === 'reset'
+                ? 'Reset your password'
+                : 'Create your account'}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Access purchased courses, DRM-free eBooks, and software license keys.
@@ -325,6 +433,7 @@ export function LoginPage({ mode }: LoginPageProps) {
               setTab('login');
               setFieldErrors({});
               setFormError(null);
+              setFormSuccess(null);
             }}
             className={`py-2 text-xs font-bold rounded-md cursor-pointer ${
               tab === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
@@ -338,6 +447,7 @@ export function LoginPage({ mode }: LoginPageProps) {
               setTab('register');
               setFieldErrors({});
               setFormError(null);
+              setFormSuccess(null);
             }}
             className={`py-2 text-xs font-bold rounded-md cursor-pointer ${
               tab === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
@@ -347,8 +457,127 @@ export function LoginPage({ mode }: LoginPageProps) {
           </button>
         </div>
 
+        {/* Lower-friction Social Login Evaluation for Mobile */}
+        {tab !== 'reset' && (
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={handleGoogleSignIn}
+              className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <span className="font-extrabold text-[#4285F4]">G</span>
+              <span>Continue with Google</span>
+            </button>
+            <div className="relative flex items-center justify-center">
+              <span className="border-t border-slate-200 w-full" />
+              <span className="bg-white px-2 text-[11px] text-slate-400 uppercase tracking-wider">
+                or with email
+              </span>
+              <span className="border-t border-slate-200 w-full" />
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {tab === 'register' && otpStep ? (
+          {tab === 'reset' ? (
+            <div className="space-y-4">
+              {resetStep === 'request' && (
+                <>
+                  <p className="text-xs text-slate-600">
+                    Enter your registered email address and we will send a 6-digit reset code and link.
+                  </p>
+                  <div>
+                    <label htmlFor="reset-email" className="block text-xs font-bold text-slate-700 mb-1">
+                      Registered Email Address
+                    </label>
+                    <input
+                      id="reset-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="member@digitalwealthcreators.ng"
+                      className="w-full h-10 px-3 text-sm bg-white text-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                </>
+              )}
+
+              {resetStep === 'confirm' && (
+                <>
+                  {resetPreviewHint && (
+                    <p className="font-mono text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded">
+                      Reset Code: <strong>{resetPreviewHint}</strong>
+                    </p>
+                  )}
+                  <div>
+                    <label htmlFor="reset-token" className="block text-xs font-bold text-slate-700 mb-1">
+                      6-Digit Reset Code
+                    </label>
+                    <input
+                      id="reset-token"
+                      type="text"
+                      value={resetToken}
+                      onChange={(e) => setResetToken(e.target.value)}
+                      placeholder="123456"
+                      className="w-full h-10 px-3 text-sm font-mono bg-white text-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="reset-new-password" className="block text-xs font-bold text-slate-700 mb-1">
+                      New Strong Password
+                    </label>
+                    <input
+                      id="reset-new-password"
+                      type="password"
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      placeholder="At least 8 chars with letters & numbers"
+                      className="w-full h-10 px-3 text-sm bg-white text-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                </>
+              )}
+
+              {formSuccess && (
+                <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-md text-xs font-medium text-emerald-800">
+                  {formSuccess}
+                </div>
+              )}
+              {formError && (
+                <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-md text-xs font-medium text-rose-800">
+                  {formError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`w-full py-3 px-4 text-sm font-bold text-white ${accent.primaryBg} ${accent.primaryHoverBg} rounded-md transition-colors cursor-pointer`}
+              >
+                {isSubmitting
+                  ? 'Processing...'
+                  : resetStep === 'request'
+                    ? 'Send Password Reset Code'
+                    : resetStep === 'confirm'
+                      ? 'Confirm New Password'
+                      : 'Back to Sign In'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('login');
+                  setResetStep('request');
+                  setFormError(null);
+                  setFormSuccess(null);
+                }}
+                className="text-xs text-slate-600 hover:text-slate-900 underline cursor-pointer"
+              >
+                ← Back to Sign In
+              </button>
+            </div>
+          ) : tab === 'register' && otpStep ? (
             <div className="space-y-4">
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-slate-800 text-xs space-y-2">
                 <div className="flex items-center gap-2 font-bold text-amber-900">
@@ -505,15 +734,35 @@ export function LoginPage({ mode }: LoginPageProps) {
               </div>
 
               <div>
-                <label htmlFor="auth-password" className="block text-xs font-bold text-slate-700 mb-1">
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="auth-password" className="block text-xs font-bold text-slate-700">
+                    Password
+                  </label>
+                  {tab === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTab('reset');
+                        setResetStep('request');
+                        setFormError(null);
+                        setFormSuccess(null);
+                      }}
+                      className="text-xs font-semibold text-[#0a192f] hover:underline cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
                 <input
                   id="auth-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder={
+                    tab === 'register'
+                      ? 'At least 8 chars with letters & numbers'
+                      : 'Enter your password'
+                  }
                   aria-invalid={Boolean(fieldErrors.password)}
                   aria-describedby={fieldErrors.password ? 'auth-password-error' : undefined}
                   className="w-full h-10 px-3 text-sm bg-white text-slate-900 placeholder:text-slate-400 caret-slate-900 border border-slate-300 rounded-md focus:outline-none focus:border-slate-900"

@@ -20,7 +20,7 @@ import {
   type ReadCtx,
   type WriteCtx,
 } from '../utils/storeSync.ts';
-import { verifyPassword } from '../utils/passwordHash.ts';
+import { hashPassword, verifyPassword } from '../utils/passwordHash.ts';
 import {
   ADMIN_SESSION_COOKIE_NAME,
   DEFAULT_ADMIN_TTL_MS,
@@ -797,7 +797,11 @@ export function createApiApp() {
       );
       if (!match) {
         await recordFailedLoginAttempt(req.ip || 'unknown', normalized, read, write);
-        res.status(404).json({ ok: false, code: 'not_found', error: 'Invalid email or password.' });
+        res.status(404).json({
+          ok: false,
+          code: 'not_found',
+          error: 'No account found with that email address. Please check it or create an account.',
+        });
         return;
       }
       const valid = await verifyPassword(
@@ -807,10 +811,18 @@ export function createApiApp() {
       if (!valid) {
         const audit = await recordFailedLoginAttempt(req.ip || 'unknown', normalized, read, write);
         if (audit.blocked) {
-          res.status(429).json({ ok: false, code: 'locked_out', error: 'Too many failed login attempts. Try again later.' });
+          res.status(429).json({
+            ok: false,
+            code: 'locked_out',
+            error: 'Too many failed login attempts. Try again in a few minutes.',
+          });
           return;
         }
-        res.status(401).json(genericError);
+        res.status(401).json({
+          ok: false,
+          code: 'invalid_credentials',
+          error: 'Incorrect password for this account. Try again or reset your password.',
+        });
         return;
       }
       // 2FA gate: if 2FA is set up, do not issue a session until it's verified.
@@ -862,6 +874,211 @@ export function createApiApp() {
   app.post('/api/auth/user/logout', (req, res) => {
     setSessionCookie(res, USER_SESSION_COOKIE_NAME, '', 0, req);
     res.json({ ok: true });
+  });
+
+  // Password Reset: Request link/code & Confirm new password
+  app.post('/api/auth/password-reset/request', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'pwd-reset-req', 8, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many reset requests. Wait a minute.' });
+      return;
+    }
+    const { email } = req.body ?? {};
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
+      return;
+    }
+    const normalized = email.trim().toLowerCase();
+    const users = await readStoreKeyValue('users');
+    const list = Array.isArray(users) ? users : [];
+    const match = list.find(
+      (u): u is Record<string, unknown> =>
+        Boolean(u) &&
+        typeof u === 'object' &&
+        String((u as Record<string, unknown>).email ?? '').trim().toLowerCase() === normalized
+    );
+
+    const genericSuccess =
+      'If an account exists for that email, a password reset link and 6-digit code have been sent.';
+
+    if (!match) {
+      res.json({ ok: true, message: genericSuccess });
+      return;
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await writeStoreKeyValue(`password_reset:${normalized}`, {
+      code,
+      expiresAtMs: Date.now() + 15 * 60_000,
+      attempts: 0,
+    });
+
+    const siteUrl = (process.env.VITE_PUBLIC_SITE_URL || 'https://digitalwealthcreators.org.ng').replace(/\/+$/, '');
+    const resetLink = `${siteUrl}/login?resetToken=${encodeURIComponent(code)}&email=${encodeURIComponent(normalized)}`;
+    const emailResult = await sendViaEmailService({
+      recipients: [{ email: normalized, name: typeof match.name === 'string' ? match.name : undefined }],
+      subject: 'Reset your Digital Wealth Creators (DWC) password',
+      html: `<p>Use this 6-digit code to reset your password (expires in 15 minutes): <strong>${code}</strong></p><p>Or open your reset form directly: <a href="${resetLink}">${resetLink}</a></p>`,
+    });
+
+    const isProd = process.env.NODE_ENV === 'production';
+    res.json({
+      ok: true,
+      message: genericSuccess,
+      ...(!isProd || !emailResult.ok ? { previewCode: code } : {}),
+    });
+  });
+
+  app.post('/api/auth/password-reset/confirm', async (req, res) => {
+    if (!checkRateLimit(req.ip || 'unknown', 'pwd-reset-confirm', 10, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many reset attempts. Wait a minute.' });
+      return;
+    }
+    const { email, token, newPassword } = req.body ?? {};
+    if (
+      typeof email !== 'string' ||
+      typeof token !== 'string' ||
+      typeof newPassword !== 'string' ||
+      !email.trim() ||
+      !token.trim()
+    ) {
+      res.status(400).json({ ok: false, error: 'Email, reset code, and new password are required.' });
+      return;
+    }
+    if (
+      newPassword.length < 8 ||
+      !/[A-Za-z]/.test(newPassword) ||
+      !/\d/.test(newPassword)
+    ) {
+      res.status(400).json({
+        ok: false,
+        error: 'Weak password: use at least 8 characters with both letters and numbers.',
+      });
+      return;
+    }
+
+    const normalized = email.trim().toLowerCase();
+    const record = (await readStoreKeyValue(`password_reset:${normalized}`)) as
+      | { code?: string; expiresAtMs?: number; attempts?: number }
+      | null;
+
+    if (!record || !record.code || typeof record.expiresAtMs !== 'number') {
+      res.status(400).json({ ok: false, error: 'Invalid or expired password reset code.' });
+      return;
+    }
+    if (Date.now() > record.expiresAtMs) {
+      await writeStoreKeyValue(`password_reset:${normalized}`, null);
+      res.status(400).json({ ok: false, error: 'Password reset code has expired. Request a new one.' });
+      return;
+    }
+    if ((record.attempts ?? 0) >= 5) {
+      res.status(429).json({ ok: false, error: 'Too many invalid reset attempts. Request a new code.' });
+      return;
+    }
+    if (record.code !== token.trim()) {
+      await writeStoreKeyValue(`password_reset:${normalized}`, {
+        ...record,
+        attempts: (record.attempts ?? 0) + 1,
+      });
+      res.status(400).json({ ok: false, error: 'Incorrect reset code. Please check and try again.' });
+      return;
+    }
+
+    const users = await readStoreKeyValue('users');
+    const list = Array.isArray(users) ? users : [];
+    const idx = list.findIndex(
+      (u) =>
+        Boolean(u) &&
+        typeof u === 'object' &&
+        String((u as Record<string, unknown>).email ?? '').trim().toLowerCase() === normalized
+    );
+    if (idx === -1) {
+      res.status(404).json({ ok: false, error: 'No account found with that email address.' });
+      return;
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    const updatedUsers = list.map((u, i) =>
+      i === idx && u && typeof u === 'object' ? { ...(u as Record<string, unknown>), password: hashedPassword } : u
+    );
+    await writeStoreKeyValue('users', updatedUsers);
+    await writeStoreKeyValue(`password_reset:${normalized}`, null);
+    await resetLoginThrottle(
+      req.ip || 'unknown',
+      normalized,
+      (k) => readStoreKeyValue(k),
+      (k, v) => writeStoreKeyValue(k, v)
+    );
+
+    res.json({ ok: true, message: 'Your password has been updated. You can now sign in.' });
+  });
+
+  // Google Sign-In Verification (when GOOGLE_CLIENT_ID is configured)
+  app.post('/api/auth/google', async (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      res.status(503).json({
+        ok: false,
+        configured: false,
+        error:
+          'Google sign-in is not yet enabled on this deployment (GOOGLE_CLIENT_ID not configured). Use email sign-up or Demo Student below.',
+      });
+      return;
+    }
+    const { idToken } = req.body ?? {};
+    if (typeof idToken !== 'string' || !idToken.trim()) {
+      res.status(400).json({ ok: false, error: 'Google ID token is required.' });
+      return;
+    }
+    try {
+      const verifyResp = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken.trim())}`
+      );
+      const tokenInfo = (await verifyResp.json()) as {
+        aud?: string;
+        email?: string;
+        email_verified?: string;
+        name?: string;
+        picture?: string;
+      };
+      if (!verifyResp.ok || tokenInfo.aud !== clientId || !tokenInfo.email || tokenInfo.email_verified !== 'true') {
+        res.status(401).json({ ok: false, error: 'Invalid or unverified Google sign-in token.' });
+        return;
+      }
+      const normalized = tokenInfo.email.trim().toLowerCase();
+      const users = await readStoreKeyValue('users');
+      const list = Array.isArray(users) ? users : [];
+      let match = list.find(
+        (u): u is Record<string, unknown> =>
+          Boolean(u) &&
+          typeof u === 'object' &&
+          String((u as Record<string, unknown>).email ?? '').trim().toLowerCase() === normalized
+      );
+      if (!match) {
+        match = {
+          id: `usr-${Date.now()}`,
+          name: tokenInfo.name || normalized.split('@')[0],
+          email: normalized,
+          password: await hashPassword(Math.random().toString(36) + Date.now()),
+          role: 'customer',
+          avatar: tokenInfo.picture,
+          joinedAt: new Date().toISOString(),
+        };
+        await writeStoreKeyValue('users', [...list, match]);
+      }
+      const role = match.role === 'instructor' || match.role === 'admin' ? match.role : 'customer';
+      const token = createUserSessionToken(
+        String(match.id),
+        normalized,
+        role,
+        getAdminSessionSecret(),
+        Date.now(),
+        DEFAULT_USER_TTL_MS
+      );
+      setSessionCookie(res, USER_SESSION_COOKIE_NAME, token, Math.floor(DEFAULT_USER_TTL_MS / 1000), req);
+      res.json({ ok: true, user: match });
+    } catch {
+      res.status(502).json({ ok: false, error: 'Could not verify Google token right now.' });
+    }
   });
 
   // OTP Verification for Member Registration & Anti-Spam.

@@ -582,7 +582,17 @@ export function Header() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => goToRoute('/login')}
+                onClick={() => {
+                  const current =
+                    typeof window !== 'undefined'
+                      ? `${window.location.pathname}${window.location.search}`
+                      : '/';
+                  const target =
+                    current && !current.startsWith('/login')
+                      ? `/login?returnTo=${encodeURIComponent(current)}`
+                      : '/login';
+                  goToRoute(target);
+                }}
                 className="hidden sm:inline-flex px-2.5 py-1 text-xs font-bold text-[#f5c451] border border-[#d4af37]/60 rounded-md hover:bg-[#112240] transition-colors cursor-pointer"
               >
                 Log in
@@ -909,7 +919,17 @@ export function Header() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => goToRoute('/login')}
+                  onClick={() => {
+                    const current =
+                      typeof window !== 'undefined'
+                        ? `${window.location.pathname}${window.location.search}`
+                        : '/';
+                    const target =
+                      current && !current.startsWith('/login')
+                        ? `/login?returnTo=${encodeURIComponent(current)}`
+                        : '/login';
+                    goToRoute(target);
+                  }}
                   className="py-2 text-xs font-bold text-[#f5c451] border border-[#d4af37]/60 rounded-md hover:bg-[#112240] cursor-pointer text-center"
                 >
                   Log in
