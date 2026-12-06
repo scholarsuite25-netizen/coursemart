@@ -181,6 +181,26 @@ export function AdminDashboardPage() {
     counts: Record<string, number>;
     stages: Array<{ id: string; label: string; count: number }>;
   } | null>(null);
+  const [abReport, setAbReport] = useState<
+    Array<{
+      id: string;
+      name: string;
+      sampleSizeTargetPerVariant: number;
+      sampleSizeReached: boolean;
+      status: string;
+      variants: Record<
+        'A' | 'B',
+        {
+          variant: 'A' | 'B';
+          exposures: number;
+          signups: number;
+          checkoutsStarted: number;
+          signupRatePct: number;
+          checkoutRatePct: number;
+        }
+      >;
+    }>
+  >([]);
 
   useEffect(() => {
     if (!adminSessionVerified || activeTab !== 'dashboard') return;
@@ -212,6 +232,14 @@ export function AdminDashboardPage() {
           }
         }
       )
+      .catch(() => {});
+    fetch('/api/admin/ab-report')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; experiments?: typeof abReport } | null) => {
+        if (data?.ok && Array.isArray(data.experiments)) {
+          setAbReport(data.experiments);
+        }
+      })
       .catch(() => {});
   }, [adminSessionVerified, activeTab]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -1053,6 +1081,83 @@ export function AdminDashboardPage() {
                       <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
                     </div>
                   </div>
+                </div>
+              </section>
+
+              {/* A/B Experiment Results */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      A/B Experiment Results (Sample Size Guard: 200 / variant)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Tracks signup and checkout-started conversion per variant without switching on early numbers.
+                    </p>
+                  </div>
+                </div>
+                <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {(abReport.length > 0
+                    ? abReport
+                    : [
+                        {
+                          id: 'hero_headline',
+                          name: 'Homepage Hero Headline',
+                          sampleSizeTargetPerVariant: 200,
+                          sampleSizeReached: false,
+                          status: 'collecting_data',
+                          variants: {
+                            A: { variant: 'A' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                            B: { variant: 'B' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                          },
+                        },
+                        {
+                          id: 'membership_layout',
+                          name: 'Membership Pricing Layout',
+                          sampleSizeTargetPerVariant: 200,
+                          sampleSizeReached: false,
+                          status: 'collecting_data',
+                          variants: {
+                            A: { variant: 'A' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                            B: { variant: 'B' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                          },
+                        },
+                      ]
+                  ).map((exp) => (
+                    <div key={exp.id} className="border border-slate-200 rounded-sm p-4 space-y-3 bg-slate-50">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-display text-xs font-bold text-slate-900">{exp.name}</h3>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                            exp.sampleSizeReached
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {exp.sampleSizeReached ? 'Sample Reached' : 'Collecting Data'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        {(['A', 'B'] as const).map((v) => {
+                          const stat = exp.variants[v];
+                          return (
+                            <div key={v} className="bg-white border border-slate-200 rounded p-2.5 space-y-1 tabular-nums">
+                              <p className="font-bold text-slate-900">Variant {v}</p>
+                              <p className="text-[11px] text-slate-600">
+                                Exposures: <strong>{stat.exposures}</strong> / {exp.sampleSizeTargetPerVariant}
+                              </p>
+                              <p className="text-[11px] text-slate-600">
+                                Signups: <strong>{stat.signups}</strong> ({stat.signupRatePct}%)
+                              </p>
+                              <p className="text-[11px] text-slate-600">
+                                Checkout Started: <strong>{stat.checkoutsStarted}</strong> ({stat.checkoutRatePct}%)
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </section>
             </div>
@@ -2889,6 +2994,83 @@ export function AdminDashboardPage() {
                       <strong className="text-emerald-700 tabular-nums">{funnelReport?.counts.signup_completed ?? 0}</strong>
                     </div>
                   </div>
+                </div>
+              </section>
+
+              {/* A/B Experiment Results */}
+              <section className="bg-white border border-[#c3c4c7] rounded-sm">
+                <div className="px-4 py-3 border-b border-[#c3c4c7] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#1d2327]">
+                      A/B Experiment Results (Sample Size Guard: 200 / variant)
+                    </h2>
+                    <p className="text-[11px] text-slate-500">
+                      Tracks signup and checkout-started conversion per variant without switching on early numbers.
+                    </p>
+                  </div>
+                </div>
+                <div className="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {(abReport.length > 0
+                    ? abReport
+                    : [
+                        {
+                          id: 'hero_headline',
+                          name: 'Homepage Hero Headline',
+                          sampleSizeTargetPerVariant: 200,
+                          sampleSizeReached: false,
+                          status: 'collecting_data',
+                          variants: {
+                            A: { variant: 'A' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                            B: { variant: 'B' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                          },
+                        },
+                        {
+                          id: 'membership_layout',
+                          name: 'Membership Pricing Layout',
+                          sampleSizeTargetPerVariant: 200,
+                          sampleSizeReached: false,
+                          status: 'collecting_data',
+                          variants: {
+                            A: { variant: 'A' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                            B: { variant: 'B' as const, exposures: 0, signups: 0, checkoutsStarted: 0, signupRatePct: 0, checkoutRatePct: 0 },
+                          },
+                        },
+                      ]
+                  ).map((exp) => (
+                    <div key={exp.id} className="border border-slate-200 rounded-sm p-4 space-y-3 bg-slate-50">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-display text-xs font-bold text-slate-900">{exp.name}</h3>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                            exp.sampleSizeReached
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {exp.sampleSizeReached ? 'Sample Reached' : 'Collecting Data'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        {(['A', 'B'] as const).map((v) => {
+                          const stat = exp.variants[v];
+                          return (
+                            <div key={v} className="bg-white border border-slate-200 rounded p-2.5 space-y-1 tabular-nums">
+                              <p className="font-bold text-slate-900">Variant {v}</p>
+                              <p className="text-[11px] text-slate-600">
+                                Exposures: <strong>{stat.exposures}</strong> / {exp.sampleSizeTargetPerVariant}
+                              </p>
+                              <p className="text-[11px] text-slate-600">
+                                Signups: <strong>{stat.signups}</strong> ({stat.signupRatePct}%)
+                              </p>
+                              <p className="text-[11px] text-slate-600">
+                                Checkout Started: <strong>{stat.checkoutsStarted}</strong> ({stat.checkoutRatePct}%)
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </section>
             </div>

@@ -1,3 +1,5 @@
+import { getAllAbAssignments } from './abTesting';
+
 export type FunnelEventName =
   | 'homepage_view'
   | 'hero_cta_click'
@@ -54,7 +56,11 @@ export function trackFunnelEvent(
 ): void {
   if (typeof window === 'undefined') return;
 
-  const cleanProps: Record<string, string | number | boolean> = {};
+  const assignments = getAllAbAssignments();
+  const cleanProps: Record<string, string | number | boolean> = {
+    ab_hero: assignments.hero_headline,
+    ab_membership: assignments.membership_layout,
+  };
   if (props) {
     for (const [k, v] of Object.entries(props)) {
       if (v !== undefined && (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')) {

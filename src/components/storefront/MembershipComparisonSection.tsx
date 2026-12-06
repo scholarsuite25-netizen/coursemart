@@ -1,8 +1,11 @@
+import { useMemo } from 'react';
 import { ArrowRight, Check, Crown, Minus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { SEED_MEMBERSHIP_PLANS } from '../../data/seedData';
+import { getAbVariant } from '../../utils/abTesting';
 import { formatNaira } from '../../utils/currency';
 import { DwcBadge } from '../common/DwcBadge';
+import { DwcCard } from '../common/DwcCard';
 
 interface ComparisonRow {
   feature: string;
@@ -16,6 +19,7 @@ export function MembershipComparisonSection() {
   const annualPrice = paidPlan?.annualPrice ?? 20000;
   const discountPct = paidPlan?.storeDiscountPercent ?? 50;
   const isPaidMember = activeMembershipPlan?.id === 'paid';
+  const layoutVariant = useMemo(() => getAbVariant('membership_layout'), []);
 
   const rows: ComparisonRow[] = [
     {
@@ -81,13 +85,100 @@ export function MembershipComparisonSection() {
         </button>
       </div>
 
-      <div
-        style={{
-          backgroundColor: 'var(--color-surface)',
-          borderColor: 'var(--color-border)',
-        }}
-        className="border rounded-[var(--radius-md)] overflow-hidden shadow-sm"
-      >
+      {layoutVariant === 'B' ? (
+        <div
+          data-ab-variant="B"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
+          <DwcCard className="p-6 justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="dwc-h3">Free Member</h3>
+                <span className="font-display text-2xl font-extrabold tabular-nums">
+                  ₦0 <span className="text-xs font-medium text-slate-500">/ forever</span>
+                </span>
+              </div>
+              <p className="dwc-body">
+                Explore free introductory courses, public guides, and community discussions.
+              </p>
+              <ul className="space-y-2.5 text-sm">
+                {rows.map((row) => (
+                  <li key={row.feature} className="flex items-start gap-2">
+                    {row.freeValue ? (
+                      <Check
+                        className="w-4 h-4 mt-0.5 shrink-0"
+                        style={{ color: 'var(--color-success)' }}
+                      />
+                    ) : (
+                      <Minus
+                        className="w-4 h-4 mt-0.5 shrink-0"
+                        style={{ color: 'var(--color-text-muted)' }}
+                      />
+                    )}
+                    <span>
+                      <strong>{row.feature}:</strong> {row.freeValue ?? 'Not included'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/catalog')}
+              className="dwc-btn-secondary w-full"
+            >
+              Browse free catalog
+            </button>
+          </DwcCard>
+
+          <DwcCard className="p-6 justify-between gap-6 border-2 border-[#d4af37]">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2">
+                  <h3 className="dwc-h3">Paid Member</h3>
+                  <DwcBadge variant="featured">Best Value</DwcBadge>
+                </span>
+                <span className="font-display text-2xl font-extrabold tabular-nums">
+                  {formatNaira(annualPrice)}{' '}
+                  <span className="text-xs font-medium text-slate-500">/ year</span>
+                </span>
+              </div>
+              <p className="dwc-body">
+                Full standard catalog access, live mastermind calls, and {discountPct}% off every
+                premium release.
+              </p>
+              <ul className="space-y-2.5 text-sm">
+                {rows.map((row) => (
+                  <li key={row.feature} className="flex items-start gap-2">
+                    <Check
+                      className="w-4 h-4 mt-0.5 shrink-0"
+                      style={{ color: 'var(--color-success)' }}
+                    />
+                    <span>
+                      <strong>{row.feature}:</strong> {row.paidValue}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/membership')}
+              className="dwc-btn-primary w-full"
+            >
+              {isPaidMember ? 'View Member Benefits' : `Unlock for ${formatNaira(annualPrice)}/yr`}
+            </button>
+          </DwcCard>
+        </div>
+      ) : (
+        <div
+          data-ab-variant="A"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+          className="border rounded-[var(--radius-md)] overflow-hidden shadow-sm"
+        >
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -188,7 +279,8 @@ export function MembershipComparisonSection() {
             </button>
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

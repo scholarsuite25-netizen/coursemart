@@ -2214,6 +2214,75 @@ export function createApiApp() {
     });
   });
 
+  app.get('/api/admin/ab-report', async (req, res) => {
+    if (!requireAdminSession(req, res)) return;
+    const raw = await readStoreKeyValue('funnel_events');
+    const events: Array<{
+      event: string;
+      sessionId?: string;
+      props?: Record<string, unknown>;
+    }> = Array.isArray(raw) ? raw : [];
+
+    const SAMPLE_SIZE_TARGET = 200;
+
+    const buildExperimentReport = (
+      id: 'hero_headline' | 'membership_layout',
+      name: string,
+      propKey: 'ab_hero' | 'ab_membership'
+    ) => {
+      const variants: Record<'A' | 'B', { exposures: Set<string>; signups: Set<string>; checkouts: Set<string> }> = {
+        A: { exposures: new Set(), signups: new Set(), checkouts: new Set() },
+        B: { exposures: new Set(), signups: new Set(), checkouts: new Set() },
+      };
+
+      events.forEach((ev, idx) => {
+        if (!ev || !ev.props) return;
+        const v = ev.props[propKey];
+        if (v !== 'A' && v !== 'B') return;
+        const sid = ev.sessionId && ev.sessionId !== 'anon' ? ev.sessionId : `anon_${idx}`;
+        if (ev.event === 'homepage_view') variants[v].exposures.add(sid);
+        if (ev.event === 'signup_completed') variants[v].signups.add(sid);
+        if (ev.event === 'checkout_started') variants[v].checkouts.add(sid);
+      });
+
+      const summarize = (v: 'A' | 'B') => {
+        const exp = variants[v].exposures.size;
+        const sig = variants[v].signups.size;
+        const chk = variants[v].checkouts.size;
+        return {
+          variant: v,
+          exposures: exp,
+          signups: sig,
+          checkoutsStarted: chk,
+          signupRatePct: exp > 0 ? Math.round((sig / exp) * 1000) / 10 : 0,
+          checkoutRatePct: exp > 0 ? Math.round((chk / exp) * 1000) / 10 : 0,
+        };
+      };
+
+      const a = summarize('A');
+      const b = summarize('B');
+      const sampleSizeReached =
+        a.exposures >= SAMPLE_SIZE_TARGET && b.exposures >= SAMPLE_SIZE_TARGET;
+
+      return {
+        id,
+        name,
+        sampleSizeTargetPerVariant: SAMPLE_SIZE_TARGET,
+        sampleSizeReached,
+        status: sampleSizeReached ? 'ready_for_decision' : 'collecting_data',
+        variants: { A: a, B: b },
+      };
+    };
+
+    res.json({
+      ok: true,
+      experiments: [
+        buildExperimentReport('hero_headline', 'Homepage Hero Headline', 'ab_hero'),
+        buildExperimentReport('membership_layout', 'Membership Pricing Layout', 'ab_membership'),
+      ],
+    });
+  });
+
   // Safe single-recipient event registration confirmation dispatch
   app.post('/api/events/acknowledge', async (req, res) => {
     if (!checkRateLimit(req.ip || 'unknown', 'event-ack', 12, 60_000)) {

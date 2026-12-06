@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Globe, Star, Users } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
+import { AB_EXPERIMENTS, getAbVariant } from '../../utils/abTesting';
 import { getHeroProofStats, HERO_MEDIA_ASSETS } from '../../data/catalogAuthority';
 import { formatNaira } from '../../utils/currency';
 
@@ -19,11 +20,12 @@ export function HeroBanner() {
     [users, orders, reviews]
   );
 
+  const heroVariant = useMemo(() => getAbVariant('hero_headline'), []);
   const isLegacyHeroTitle =
     !appearance.heroTitle ||
     appearance.heroTitle.startsWith('Digital Wealth Creators — High-income skills');
   const displayHeroTitle = isLegacyHeroTitle
-    ? 'Build and deploy AI-powered skills that pay — in weeks, not years.'
+    ? AB_EXPERIMENTS.hero_headline.variants[heroVariant].description
     : appearance.heroTitle;
 
   const isLegacySubtitle =
