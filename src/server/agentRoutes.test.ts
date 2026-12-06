@@ -319,6 +319,9 @@ test('GET /api/cron/daily-maintenance is authorized and runs every automation ta
     'otpPrune',
     'downloadLogPrune',
     'socialDispatch',
+    'retention',
+    'abandonedCarts',
+    'uptime',
   ]) {
     assert.ok(task in data.tasks, `Expected cron task "${task}" in response`);
   }

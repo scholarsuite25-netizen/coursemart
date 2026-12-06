@@ -3387,11 +3387,8 @@ export function createApiApp() {
     });
   });
 
-  app.post('/api/uptime/check', async (req, res) => {
-    if (!isCronAuthorized(req) && !readAdminSession(req)) {
-      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
-      return;
-    }
+  // Shared uptime probe used by the manual admin button and the daily-maintenance cron.
+  async function runUptimeCheckOnce() {
     const baseUrl = process.env.SITE_URL || 'https://digitalwealthcreators.org.ng';
     const targets = [
       { name: 'Homepage', url: `${baseUrl}/` },
@@ -3450,6 +3447,15 @@ export function createApiApp() {
         }).catch(() => {});
       }
     }
+    return { record, down };
+  }
+
+  app.post('/api/uptime/check', async (req, res) => {
+    if (!isCronAuthorized(req) && !readAdminSession(req)) {
+      res.status(401).json({ ok: false, error: 'Admin or cron authorization required.' });
+      return;
+    }
+    const { record } = await runUptimeCheckOnce();
     res.json({ ok: true, record });
   });
 
@@ -4586,7 +4592,7 @@ Requirements:
   });
 
   // ---------- Backups ----------
-  app.post('/api/cron/daily-backup', async (req, res) => {
+  const dailyBackupHandler = async (req: Request, res: Response) => {
     if (!isCronAuthorized(req)) {
       res.status(401).json({ ok: false, error: 'Cron authorization required.' });
       return;
@@ -4629,7 +4635,10 @@ Requirements:
         error: err instanceof Error ? err.message : 'Unable to run backup.',
       });
     }
-  });
+  };
+  app.post('/api/cron/daily-backup', dailyBackupHandler);
+  // Vercel legacy Cron Jobs always invoke scheduled paths via GET; POST stays for the admin Backups panel.
+  app.get('/api/cron/daily-backup', dailyBackupHandler);
 
   app.get('/api/backup/status', async (req, res) => {
     if (!requireAdminSession(req, res)) return;
@@ -4956,7 +4965,43 @@ Requirements:
       }
     }
 
-    // 8. Persist an audit entry so the admin panel shows what ran.
+    // 8. Post-purchase retention drip sequences (welcome / 7d path / winback).
+    if (dryRun) {
+      tasks.retention = { skipped: true, reason: 'dry-run' };
+      tasks.abandonedCarts = { skipped: true, reason: 'dry-run' };
+      tasks.uptime = { skipped: true, reason: 'dry-run' };
+    } else {
+      try {
+        tasks.retention = await processRetentionSequences(now);
+      } catch (err: unknown) {
+        tasks.retention = {
+          error: err instanceof Error ? err.message : 'Retention sequence failed',
+        };
+      }
+
+      // 9. Abandoned-cart recovery emails (1h / 24h / 72h stages).
+      try {
+        tasks.abandonedCarts = await processAbandonedCartSequence(now);
+      } catch (err: unknown) {
+        tasks.abandonedCarts = {
+          error: err instanceof Error ? err.message : 'Abandoned-cart sequence failed',
+        };
+      }
+
+      // 10. Uptime health check with downtime alerting.
+      try {
+        const { record, down } = await runUptimeCheckOnce();
+        tasks.uptime = {
+          allHealthy: record.allHealthy,
+          downCount: down.length,
+          checkedAt: record.checkedAt,
+        };
+      } catch (err: unknown) {
+        tasks.uptime = { error: err instanceof Error ? err.message : 'Uptime check failed' };
+      }
+    }
+
+    // 11. Persist an audit entry so the admin panel shows what ran.
     if (!dryRun) {
       const hasError = Object.values(tasks).some(
         (value) => value && typeof value === 'object' && 'error' in (value as Record<string, unknown>)
