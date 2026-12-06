@@ -1,4 +1,4 @@
-import { BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
+import { Award, BookOpen, KeyRound, PlayCircle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { CatalogSection } from './CatalogSection';
 import { HeroBanner } from './HeroBanner';
@@ -8,7 +8,7 @@ import { LearningPathsSection } from './LearningPathsSection';
 import { ProductCard } from './ProductCard';
 
 export function StorefrontPage() {
-  const { appearance, products } = useStore();
+  const { appearance, products, navigate } = useStore();
 
   const featuredProducts = products
     .filter((p) => p.status === 'published' && p.featured)
@@ -42,69 +42,113 @@ export function StorefrontPage() {
       return <CatalogSection key="catalog" />;
     }
 
-    if (key === 'trust' && appearance.showTrustStrip) {
-      return (
-        <section
-          key="trust"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border-subtle)',
-          }}
-          className="border-t mt-8"
-        >
-          <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    if (key === 'trust') {
+      return null;
+    }
+
+    return null;
+  };
+
+  const renderHowItWorksAndGuarantee = () => {
+    if (!appearance.showTrustStrip) return null;
+    return (
+      <section
+        aria-labelledby="how-it-works-heading"
+        style={{
+          backgroundColor: 'var(--color-surface)',
+          borderColor: 'var(--color-border-subtle)',
+        }}
+        className="border-y mt-8"
+      >
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-10 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <PlayCircle
-                style={{ color: 'var(--color-accent)' }}
-                className="w-6 h-6 mb-3"
-              />
+              <h2 id="how-it-works-heading" className="dwc-h2">
+                How it works &amp; guarantee
+              </h2>
+              <p className="dwc-body mt-1">
+                From instant enrolment and lab downloads to verified DWC completion certificates.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/refund-policy')}
+                style={{
+                  backgroundColor: 'var(--color-success-bg)',
+                  color: 'var(--color-success)',
+                  borderColor: 'var(--color-success)',
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border text-xs font-bold cursor-pointer hover:opacity-90 transition-opacity"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>14-day money-back &amp; fulfilment guarantee →</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/verify-certificate')}
+                className="dwc-btn-secondary px-4 py-2 text-xs font-bold whitespace-nowrap"
+              >
+                <Award className="w-4 h-4 shrink-0" style={{ color: 'var(--color-accent)' }} />
+                <span>Verify Certificate</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <PlayCircle style={{ color: 'var(--color-accent)' }} className="w-6 h-6 shrink-0" />
+                <span className="dwc-caption font-bold uppercase tracking-wider">Step 01</span>
+              </div>
               <h3 className="dwc-h4">Structured Text &amp; Video LMS</h3>
               <p className="dwc-body mt-1">
                 Track module completion, save timestamped lecture notes, and earn verified certificates.
               </p>
             </div>
             <div>
-              <BookOpen
-                style={{ color: 'var(--color-accent)' }}
-                className="w-6 h-6 mb-3"
-              />
+              <div className="flex items-center gap-2 mb-3">
+                <BookOpen style={{ color: 'var(--color-accent)' }} className="w-6 h-6 shrink-0" />
+                <span className="dwc-caption font-bold uppercase tracking-wider">Step 02</span>
+              </div>
               <h3 className="dwc-h4">Digital Products Hub</h3>
               <p className="dwc-body mt-1">
                 Instant downloads across DRM-free eBooks, production Templates, and Toolkits.
               </p>
             </div>
             <div>
-              <KeyRound
-                style={{ color: 'var(--color-accent)' }}
-                className="w-6 h-6 mb-3"
-              />
+              <div className="flex items-center gap-2 mb-3">
+                <KeyRound style={{ color: 'var(--color-accent)' }} className="w-6 h-6 shrink-0" />
+                <span className="dwc-caption font-bold uppercase tracking-wider">Step 03</span>
+              </div>
               <h3 className="dwc-h4">Instant License Keys</h3>
               <p className="dwc-body mt-1">
                 Software purchases generate cryptographic license keys with self-serve domain seat activation.
               </p>
             </div>
             <div>
-              <ShieldCheck
-                style={{ color: 'var(--color-accent)' }}
-                className="w-6 h-6 mb-3"
-              />
-              <h3 className="dwc-h4">Editorial Blogs & Guides</h3>
+              <div className="flex items-center gap-2 mb-3">
+                <ShieldCheck style={{ color: 'var(--color-accent)' }} className="w-6 h-6 shrink-0" />
+                <span className="dwc-caption font-bold uppercase tracking-wider">Step 04</span>
+              </div>
+              <h3 className="dwc-h4">Editorial Blogs &amp; Guides</h3>
               <p className="dwc-body mt-1">
                 Explore deep insights on AI, Mentorship, Leadership, Vibe Coding, and Apps Deployment.
               </p>
             </div>
           </div>
-        </section>
-      );
-    }
-
-    return null;
+        </div>
+      </section>
+    );
   };
 
   return (
     <main>
       <HeroBanner />
       <LearningPathsSection />
+      {renderHowItWorksAndGuarantee()}
       <LearnerResultsSection />
       <InstructorsSection />
       {appearance.sectionOrder.map((sectionKey) => renderSection(sectionKey))}
