@@ -2895,7 +2895,7 @@ export function AdminDashboardPage() {
                       const orderCount = orders.filter((o) => o.userId === u.id).length;
                       const isRowSuperadmin =
                         (u as unknown as { adminTier?: string }).adminTier === 'superadmin' ||
-                        u.email.toLowerCase().startsWith('dwc-ops-');
+                        u.email.toLowerCase() === 'superadmin@digitalwealthcreators.org.ng';
                       const lockSuperadmin = isRowSuperadmin && adminSessionTier !== 'superadmin';
                       return (
                         <tr key={u.id}>
