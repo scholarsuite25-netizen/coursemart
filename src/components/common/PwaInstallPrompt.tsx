@@ -104,7 +104,10 @@ export function PwaInstallPrompt() {
     <div
       role="region"
       aria-label="Install Digital Wealth Creators (DWC) Web Application"
-      className="fixed bottom-6 right-6 z-40 max-w-sm w-[calc(100vw-3rem)] bg-white dark:bg-[#112240] text-slate-900 dark:text-slate-100 p-4 rounded-2xl shadow-2xl border border-slate-200 dark:border-[#233554] animate-in fade-in slide-in-from-bottom-3 duration-200 print:hidden select-none"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') handleDismiss();
+      }}
+      className="fixed bottom-3 left-3 right-3 sm:left-auto sm:bottom-6 sm:right-6 z-30 sm:max-w-sm bg-white dark:bg-[#112240] text-slate-900 dark:text-slate-100 p-3.5 sm:p-4 rounded-2xl shadow-2xl border border-slate-200 dark:border-[#233554] animate-in fade-in slide-in-from-bottom-3 duration-200 print:hidden select-none"
       data-testid="pwa-install-prompt"
     >
       <div className="flex items-start justify-between gap-3">

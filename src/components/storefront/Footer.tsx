@@ -203,6 +203,17 @@ export function Footer() {
 
             <ShareButton title={appearance.brandName} variant="footer" label="Share Site" />
           </div>
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => navigate('/verify-certificate')}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#f5c451] rounded-md shadow-sm transition-colors cursor-pointer"
+            >
+              <Award className="w-4 h-4 shrink-0" />
+              <span>Verify Certificate</span>
+            </button>
+          </div>
         </div>
 
         {/* Column 2: Digital Products & Storefront Pages (2 cols) */}
@@ -283,18 +294,6 @@ export function Footer() {
             Portals & Features
           </p>
           <ul className="space-y-2 text-xs text-slate-300">
-            <li>
-              <button
-                type="button"
-                onClick={() => navigate('/verify-certificate')}
-                className="hover:text-[#f5c451] transition-colors cursor-pointer text-left flex items-center justify-between w-full group"
-              >
-                <span className="font-semibold text-emerald-400 group-hover:text-emerald-300">Verify Certificate</span>
-                <span className="text-[9px] bg-emerald-950 border border-emerald-500/40 text-emerald-300 px-1.5 py-0.5 rounded font-bold uppercase">
-                  Verify
-                </span>
-              </button>
-            </li>
             <li>
               <button
                 type="button"
@@ -487,7 +486,7 @@ export function Footer() {
 
       {/* Bottom Legal & Trust Bar */}
       <div className="border-t border-[#1e3557] bg-[#06101f]">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs text-slate-300">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 pt-5 pb-28 sm:pb-6 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs text-slate-300">
           <div className="space-y-0.5">
             <p>© 2026 Digital Wealth Creators (DWC). All rights reserved.</p>
             <p className="text-[11px] text-slate-400">
