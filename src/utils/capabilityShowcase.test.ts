@@ -1040,8 +1040,8 @@ export function validateVercelJsonConfig(configPath: string): {
 
     if (json.functions && json.functions['api/index.ts']) {
       maxDuration = json.functions['api/index.ts'].maxDuration ?? 0;
-      if (maxDuration > 15) {
-        errors.push(`maxDuration ${maxDuration} exceeds Vercel Hobby ceiling of 15 seconds`);
+      if (maxDuration > 300) {
+        errors.push(`maxDuration ${maxDuration} exceeds Vercel Hobby ceiling of 300 seconds`);
       }
     } else {
       errors.push('Missing functions configuration for api/index.ts');
@@ -1639,9 +1639,9 @@ describe('CourseMart Platform Capability Showcase (F1-F11) E2E Test Suite', () =
         assert.ok(audit.securityHeaders.includes('Referrer-Policy'));
       });
 
-      it('T1-F11-03: vercel.json configures serverless maxDuration within Hobby limit (<= 15s)', () => {
+      it('T1-F11-03: vercel.json configures serverless maxDuration within Hobby limit (<= 300s)', () => {
         const audit = validateVercelJsonConfig(vercelJsonPath);
-        assert.ok(audit.maxDuration > 0 && audit.maxDuration <= 15);
+        assert.ok(audit.maxDuration > 0 && audit.maxDuration <= 300);
       });
 
       it('T1-F11-04: vercel.json configures daily cron at 0 0 * * *', () => {
@@ -2138,9 +2138,9 @@ describe('CourseMart Platform Capability Showcase (F1-F11) E2E Test Suite', () =
         });
       });
 
-      it('T2-F11-02: function maxDuration is bounded strictly between 1s and 15s', () => {
+      it('T2-F11-02: function maxDuration is bounded strictly between 1s and 300s', () => {
         const audit = validateVercelJsonConfig(vercelJsonPath);
-        assert.ok(audit.maxDuration >= 1 && audit.maxDuration <= 15);
+        assert.ok(audit.maxDuration >= 1 && audit.maxDuration <= 300);
       });
 
       it('T2-F11-03: cron schedule syntax adheres strictly to 5-segment pattern', () => {

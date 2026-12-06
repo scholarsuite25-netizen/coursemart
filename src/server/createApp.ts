@@ -4609,7 +4609,12 @@ Requirements:
         .order('key', { ascending: true })
         .limit(500);
       if (error || !Array.isArray(data)) {
-        res.status(502).json({ ok: false, error: 'Unable to read KV store for backup.' });
+        res.status(502).json({
+          ok: false,
+          error: error
+            ? `Unable to read KV store for backup: ${error.message}`
+            : 'Unable to read KV store for backup.',
+        });
         return;
       }
       const entries = data

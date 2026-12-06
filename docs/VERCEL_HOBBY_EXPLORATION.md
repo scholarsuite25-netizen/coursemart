@@ -27,7 +27,7 @@ This strategic architectural assessment investigates all seven (7) free features
 | **2** | **Speed Insights** | Full Core Web Vitals RUM (LCP, FID/INP, CLS) | Ready to Activate | Video player & catalog latency monitoring | **$0.00** |
 | **3** | **Edge Config** | 1 store up to 8 KB, <15ms global edge reads | Planned | Instant maintenance toggle & promoter availability flag | **$0.00** |
 | **4** | **Blob Storage** | 250 MB storage, 500 MB egress/mo | Ready to Activate | Instructor avatars, course badges & certificate assets | **$0.00** |
-| **5** | **Serverless Fluid Compute** | 100 GB-hours/mo, 1024 MB RAM, 10–15s timeout | **Active** | Express API, Paystack webhook, certificate verification | **$0.00** |
+| **5** | **Serverless Fluid Compute** | 100 GB-hours/mo, 1024 MB RAM, up to 300s timeout | **Active** | Express API, Paystack webhook, certificate verification | **$0.00** |
 | **6** | **Automatic DDoS & WAF** | Unlimited L3/L4/L7 mitigation, Auto-SSL, Custom Headers | **Active** | API brute-force shield & clickjacking prevention | **$0.00** |
 | **7** | **Cron Jobs** | 1 cron job/project, 1 run per day (`0 0 * * *`) | **Active** | Daily maintenance, expired token pruning & audit log sync | **$0.00** |
 
@@ -245,11 +245,11 @@ Vercel Serverless Functions execute on a Fluid Compute foundation that decouples
 - **Hobby Tier Resource Quota**:
   - **Compute Execution**: **100 GB-hours** per month (e.g., 360,000 invocations at 1 second execution with 1 GB RAM).
   - **Memory Allocation**: **1024 MB (1 GB)** per function instance.
-  - **Execution Duration Timeout**: Configurable up to **15 seconds** on Hobby tier (`maxDuration: 15`).
+  - **Execution Duration Timeout**: Configurable up to **300 seconds** on Hobby tier (we configure maxDuration: 120) (`maxDuration: 120`).
   - **Global Concurrency**: Automatic horizontal scaling handling bursts of hundreds of concurrent visitors without server crashes.
 
 #### Current Activation Status
-- **Status**: `Active` (Configured in `vercel.json` routing all `/api/(.*)` traffic into `api/index.ts` with 1024 MB memory and 15s execution timeout).
+- **Status**: `Active` (Configured in `vercel.json` routing all `/api/(.*)` traffic into `api/index.ts` with 1024 MB memory and 120s execution timeout).
 
 #### Implementation Blueprint
 1. **Configuration in `vercel.json`**:
@@ -350,7 +350,7 @@ Vercel Cron Jobs allow developers to automate periodic background tasks without 
 - **Hobby Tier Resource Quota**:
   - **1 cron job** per project on the Hobby tier.
   - **Frequency Limit**: Minimum interval of **once per day** (`0 0 * * *`).
-  - **Execution Time**: Governed by the serverless function `maxDuration` (up to 15 seconds).
+  - **Execution Time**: Governed by the serverless function `maxDuration` (up to 120 seconds as configured; Hobby ceiling is 300 seconds).
   - **Security Verification**: Automated requests carry the header `x-vercel-cron: 1` or an `Authorization: Bearer <CRON_SECRET>` signature.
 
 #### Current Activation Status
@@ -412,7 +412,7 @@ The following failure modes, architectural boundaries, and mitigation protocols 
 
 | Service / Quota | Hard Limit (Hobby) | Real-World Failure Mode | HTTP Status / Platform Behavior | Mitigation Architecture |
 |---|---|---|---|---|
-| **Serverless Fluid Compute** | 1024 MB RAM, 15s maxDuration | Cold start delay (250ms–1500ms) on idle wake; 504 on operations > 15s | `HTTP 504 Gateway Timeout` / Latency spikes | Keep-alive warming cron; lean Express modular bundles; client optimistic UI |
+| **Serverless Fluid Compute** | 1024 MB RAM, 120s maxDuration | Cold start delay (250ms–1500ms) on idle wake; 504 on operations > 120s | `HTTP 504 Gateway Timeout` / Latency spikes | Keep-alive warming cron; lean Express modular bundles; client optimistic UI |
 | **Edge Config Store** | 8 KB total payload size (8,192 bytes) | Write rejection when uploading rich JSON schemas or base64 assets | `HTTP 413 Payload Too Large` / Deployment & sync stalls | Strict JSON payload clamping (< 2 KB); store flags/IDs only; offload rich data |
 | **Blob Storage Egress** | 500 MB egress/mo, 250 MB storage | Request hard-blocking when monthly bandwidth limit is reached | `HTTP 402 Payment Required` or `HTTP 403 Forbidden` | Strictly forbid hosting raw video on Blob; serve only avatars/badges/PDFs; immutable cache headers |
 | **Vercel Cron Jobs** | 1 job/project, 1 run/day (`0 0 * * *`) | Build rejection if interval < 24h; non-execution on preview branches | Deployment validation error; silent omission on preview PRs | Enforce daily midnight schedule; test cron locally via authenticated curl; bound jobs < 5s |
@@ -450,7 +450,7 @@ The following failure modes, architectural boundaries, and mitigation protocols 
 - **The Failure Mode**: Vercel Hobby enforces strict boundaries on its cron scheduler:
   - **Frequency Floor**: Maximum of **1 cron schedule per project**, and the frequency cannot exceed **once every 24 hours** (e.g., `0 0 * * *`). Defining an hourly (`0 * * * *`) or five-minute (`*/5 * * * *`) cron expression results in **immediate deployment rejection** during `vercel build` or git deployment with the error: *`Error: Cron schedule frequency exceeds the limit of your plan`*.
   - **Production Branch Exclusivity**: Crons execute **strictly on the Production deployment branch** (`main`). Pull request preview deployments, staging environments, and branch previews will never trigger cron executions. Developers expecting automated database cleanup in staging will find that crons never execute.
-  - **15-Second Execution Ceiling**: Cron endpoints execute as standard serverless functions governed by `maxDuration: 15`. If daily database maintenance routines (e.g. scanning unindexed tables or synchronizing large audit logs) take longer than 15 seconds, the Vercel gateway forcibly terminates the request with `HTTP 504 Gateway Timeout`.
+  - **120-Second Execution Ceiling**: Cron endpoints execute as standard serverless functions governed by `maxDuration: 120`. If daily database maintenance routines (e.g. scanning unindexed tables or synchronizing large audit logs) take longer than 120 seconds, the Vercel gateway forcibly terminates the request with `HTTP 504 Gateway Timeout`.
 - **CourseMart Mitigation Strategy**:
   1. **Verified 24-Hour Schedule**: The cron expression in `vercel.json` is fixed at `"0 0 * * *"` (midnight UTC daily), fully compliant with Hobby tier validation rules.
   2. **Sub-3-Second Chunked Maintenance**: The `/api/cron/daily-maintenance` endpoint is engineered for micro-batch execution—pruning expired OTP records in indexed slices of 100 items and using asynchronous non-blocking log rotation, guaranteeing completion in under 3 seconds.
@@ -474,7 +474,7 @@ The following failure modes, architectural boundaries, and mitigation protocols 
 +-------------------------------------------------------------------------------+
 | PHASE 1: Zero-Code Hardening & Configuration (IMMEDIATE - $0)                 |
 | - Apply strict security headers in vercel.json (nosniff, DENY, strict-origin) |
-| - Define serverless execution limits (1024 MB RAM, 15s maxDuration)           |
+| - Define serverless execution limits (1024 MB RAM, 120s maxDuration)           |
 | - Register daily midnight maintenance cron job (0 0 * * *)                    |
 | - Enable Web Analytics & Speed Insights toggles in Vercel Project Dashboard   |
 +-------------------------------------------------------------------------------+
@@ -509,7 +509,7 @@ The following failure modes, architectural boundaries, and mitigation protocols 
 
 #### Phase 1: Core Configuration (Complete in this Milestone)
 - [x] Configure security headers in `vercel.json` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `X-XSS-Protection`).
-- [x] Specify serverless function configuration for `api/index.ts` with 1024 MB RAM and 15s maxDuration.
+- [x] Specify serverless function configuration for `api/index.ts` with 1024 MB RAM and 120s maxDuration.
 - [x] Configure daily maintenance cron job in `vercel.json` with `0 0 * * *` schedule.
 - [x] Verify valid JSON parsing and validate existing SPA/API rewrites.
 
@@ -535,7 +535,7 @@ The following failure modes, architectural boundaries, and mitigation protocols 
 
 By systematically adopting all seven free features of the Vercel Hobby tier, CourseMart establishes a world-class, enterprise-grade digital learning and facilitator platform at **$0 monthly cloud infrastructure cost**. 
 
-The configuration implemented in `vercel.json` hardens the application perimeter against clickjacking and MIME exploits, guarantees predictable serverless compute execution bounds (1024 MB RAM, 15s timeout), enables daily automated cron maintenance, and preserves seamless SPA client routing alongside the Express API server.
+The configuration implemented in `vercel.json` hardens the application perimeter against clickjacking and MIME exploits, guarantees predictable serverless compute execution bounds (1024 MB RAM, 120s timeout), enables daily automated cron maintenance, and preserves seamless SPA client routing alongside the Express API server.
 
 **Certified by CourseMart Lead Architecture & Engineering Core**  
 *Milestone 4 Delivery — Verified Compatible with Vercel Hobby Infrastructure*
