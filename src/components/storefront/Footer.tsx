@@ -4,11 +4,10 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Copy,
+  CreditCard,
   ExternalLink,
   FileText,
   GraduationCap,
-  Landmark,
   Mail,
   MessageCircle,
   Phone,
@@ -34,7 +33,6 @@ export function Footer() {
     showToast,
     blogPosts,
   } = useStore();
-  const [copiedAcct, setCopiedAcct] = useState(false);
 
   const latestBlogPosts = useMemo(() => {
     return [...(blogPosts || [])]
@@ -57,20 +55,11 @@ export function Footer() {
     }, 60);
   };
 
-  const handleCopyAccount = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(TINTOL_PAYMENT_DETAILS.accountNumber).catch(() => { });
-    }
-    setCopiedAcct(true);
-    showToast(`Copied GTB Account ${TINTOL_PAYMENT_DETAILS.accountNumber}`);
-    window.setTimeout(() => setCopiedAcct(false), 2000);
-  };
-
   const generalWhatsAppLink = buildWhatsAppUrl(
     `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I would like assistance with a course, digital product, or software license on ${appearance.brandName}.`
   );
-  const paymentProofLink = buildWhatsAppUrl(
-    `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I made a GTB bank transfer to ${TINTOL_PAYMENT_DETAILS.accountNumber} and would like to submit my payment receipt.`
+  const paymentConciergeLink = buildWhatsAppUrl(
+    `Hello ${TINTOL_PAYMENT_DETAILS.accountName}, I would like to pay via WhatsApp or confirm my order invoice on ${appearance.brandName}.`
   );
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -450,67 +439,47 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Column 5: Official GTB Bank Transfer & WhatsApp Verification Card (3 cols) */}
+        {/* Column 5: Paystack & WhatsApp Payment Concierge Card (3 cols) */}
         <div className="lg:col-span-3">
           <div className="bg-[#112240] border border-[#d4af37]/50 rounded-xl p-5 space-y-3.5 shadow-lg">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[#f5c451]">
-                <Landmark className="w-4 h-4 shrink-0" />
+                <CreditCard className="w-4 h-4 shrink-0" />
                 <p className="font-display text-xs font-bold uppercase tracking-wider">
-                  Direct Bank & WhatsApp Payment
+                  Paystack &amp; WhatsApp Payment
                 </p>
               </div>
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             </div>
 
-            <div className="bg-[#0a192f] border border-[#233554] rounded-lg p-3.5 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Bank</span>
-                <span className="font-bold text-white">
-                  {TINTOL_PAYMENT_DETAILS.bankFullName}
+            <div className="bg-[#0a192f] border border-[#233554] rounded-lg p-3.5 space-y-2 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-slate-400">Online Checkout</span>
+                <span className="font-bold text-white text-right">
+                  Paystack (Cards, Bank Transfer, USSD)
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Account Number</span>
-                <div className="flex items-center gap-2">
-                  <code className="font-mono font-extrabold text-sm text-[#f5c451] tabular-nums select-all">
-                    {TINTOL_PAYMENT_DETAILS.accountNumber}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyAccount}
-                    aria-label="Copy GTB account number"
-                    className="p-1 text-slate-300 hover:text-[#f5c451] bg-[#112240] rounded cursor-pointer"
-                  >
-                    {copiedAcct ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">Account Name</span>
-                <span className="font-bold text-white">
-                  {TINTOL_PAYMENT_DETAILS.accountName}
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-slate-400">Concierge</span>
+                <span className="font-bold text-white text-right">
+                  WhatsApp Invoice &amp; Receipt Desk
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Transfer directly to the GTB account above and tap below to send your receipt via
-              WhatsApp for fast activation.
+              Paystack orders activate automatically. Direct bank transfer instructions are provided
+              on your post-checkout invoice screen once an order is created.
             </p>
 
             <a
-              href={paymentProofLink}
+              href={paymentConciergeLink}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-2.5 px-4 text-xs font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md inline-flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Send Payment Proof on WhatsApp</span>
+              <span>Pay or Confirm on WhatsApp</span>
             </a>
           </div>
         </div>
@@ -522,7 +491,7 @@ export function Footer() {
           <div className="space-y-0.5">
             <p>© 2026 Digital Wealth Creators (DWC). All rights reserved.</p>
             <p className="text-[11px] text-slate-400">
-              All prices billed in Nigerian Naira (NGN / ₦) · Supported payments: Paystack (Cards, Bank Transfer, USSD) &amp; Direct GTB Transfer.
+              All prices billed in Nigerian Naira (NGN / ₦) · Supported payments: Paystack (Cards, Bank Transfer, USSD) &amp; WhatsApp Payment Concierge.
             </p>
           </div>
           <nav aria-label="Legal and trust links" className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium">

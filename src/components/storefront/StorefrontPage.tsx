@@ -6,6 +6,7 @@ import { HeroBanner } from './HeroBanner';
 import { InstructorsSection } from './InstructorsSection';
 import { LearnerResultsSection } from './LearnerResultsSection';
 import { LearningPathsSection } from './LearningPathsSection';
+import { MembershipComparisonSection } from './MembershipComparisonSection';
 import { ProductCard } from './ProductCard';
 
 export function StorefrontPage() {
@@ -155,6 +156,7 @@ export function StorefrontPage() {
       <LearnerResultsSection />
       <InstructorsSection />
       {appearance.sectionOrder.map((sectionKey) => renderSection(sectionKey))}
+      <MembershipComparisonSection />
     </main>
   );
 }

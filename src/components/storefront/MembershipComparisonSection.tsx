@@ -1,0 +1,194 @@
+import { ArrowRight, Check, Crown, Minus } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
+import { SEED_MEMBERSHIP_PLANS } from '../../data/seedData';
+import { formatNaira } from '../../utils/currency';
+import { DwcBadge } from '../common/DwcBadge';
+
+interface ComparisonRow {
+  feature: string;
+  freeValue: string | null;
+  paidValue: string;
+}
+
+export function MembershipComparisonSection() {
+  const { navigate, activeMembershipPlan } = useStore();
+  const paidPlan = SEED_MEMBERSHIP_PLANS.find((p) => p.id === 'paid');
+  const annualPrice = paidPlan?.annualPrice ?? 20000;
+  const discountPct = paidPlan?.storeDiscountPercent ?? 50;
+  const isPaidMember = activeMembershipPlan?.id === 'paid';
+
+  const rows: ComparisonRow[] = [
+    {
+      feature: 'Catalog access',
+      freeValue: 'Free courses & public digital guides',
+      paidValue: 'All standard courses, eBooks, templates & toolkits',
+    },
+    {
+      feature: 'Discount %',
+      freeValue: '0% (standard pricing)',
+      paidValue: `${discountPct}% automatic discount on all premium items`,
+    },
+    {
+      feature: 'Certificate verification',
+      freeValue: 'Public verification portal',
+      paidValue: 'Verified DWC completion certificates included',
+    },
+    {
+      feature: 'Community access',
+      freeValue: 'Public discussion boards',
+      paidValue: 'Full member forums, prompt vault & study groups',
+    },
+    {
+      feature: 'Mastermind calls',
+      freeValue: null,
+      paidValue: 'Live monthly mastermind & Q&A sessions',
+    },
+    {
+      feature: 'Price',
+      freeValue: '₦0 / forever',
+      paidValue: `${formatNaira(annualPrice)} / year`,
+    },
+  ];
+
+  return (
+    <section
+      id="membership-comparison"
+      aria-labelledby="membership-comparison-heading"
+      className="max-w-[1440px] mx-auto px-4 lg:px-8 py-12"
+    >
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <p className="dwc-caption uppercase tracking-wider font-bold mb-1">
+            Simple Membership Tiers
+          </p>
+          <h2 id="membership-comparison-heading" className="dwc-h2">
+            Free vs Paid Member
+          </h2>
+          <p className="dwc-body mt-1 max-w-2xl">
+            Start free or unlock full standard catalog access, live mastermind sessions, and{' '}
+            {discountPct}% off every premium release with one annual pass.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/membership')}
+          className="dwc-btn-primary inline-flex items-center gap-2 shrink-0 self-start md:self-auto"
+        >
+          <Crown className="w-4 h-4 shrink-0" />
+          <span>{isPaidMember ? 'Manage Membership' : 'Become a Paid Member'}</span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </button>
+      </div>
+
+      <div
+        style={{
+          backgroundColor: 'var(--color-surface)',
+          borderColor: 'var(--color-border)',
+        }}
+        className="border rounded-[var(--radius-md)] overflow-hidden shadow-sm"
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr
+                style={{
+                  backgroundColor: '#0a192f',
+                  borderColor: 'var(--color-border)',
+                }}
+                className="border-b text-white"
+              >
+                <th scope="col" className="py-4 px-5 text-xs font-bold uppercase tracking-wider">
+                  Benefit
+                </th>
+                <th scope="col" className="py-4 px-5 text-sm font-bold">
+                  Free Member
+                </th>
+                <th scope="col" className="py-4 px-5 text-sm font-bold">
+                  <span className="inline-flex items-center gap-2">
+                    <span className="text-[#f5c451]">Paid Member</span>
+                    <DwcBadge variant="featured">Best Value</DwcBadge>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr
+                  key={row.feature}
+                  style={{ borderColor: 'var(--color-border-subtle)' }}
+                  className="border-b last:border-b-0"
+                >
+                  <th
+                    scope="row"
+                    style={{ color: 'var(--color-text-primary)' }}
+                    className="py-4 px-5 text-sm font-semibold whitespace-nowrap"
+                  >
+                    {row.feature}
+                  </th>
+                  <td
+                    style={{ color: 'var(--color-text-secondary)' }}
+                    className="py-4 px-5 text-sm"
+                  >
+                    {row.freeValue === null ? (
+                      <span
+                        className="inline-flex items-center gap-1.5"
+                        style={{ color: 'var(--color-text-muted)' }}
+                      >
+                        <Minus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Not included</span>
+                      </span>
+                    ) : (
+                      row.freeValue
+                    )}
+                  </td>
+                  <td
+                    style={{ color: 'var(--color-text-primary)' }}
+                    className="py-4 px-5 text-sm font-semibold"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Check
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: 'var(--color-success)' }}
+                        aria-hidden="true"
+                      />
+                      <span>{row.paidValue}</span>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: 'var(--color-surface-elevated)',
+            borderColor: 'var(--color-border-subtle)',
+          }}
+          className="px-5 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <p className="dwc-caption">
+            Paid Membership pays for itself in 1–2 premium purchases and covers a full 12 months.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/catalog')}
+              className="dwc-btn-secondary text-xs"
+            >
+              Browse free catalog
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/membership')}
+              className="dwc-btn-primary text-xs"
+            >
+              {isPaidMember ? 'View Member Benefits' : `Unlock for ${formatNaira(annualPrice)}/yr`}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
