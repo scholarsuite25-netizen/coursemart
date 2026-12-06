@@ -788,7 +788,23 @@ describe('F3 (Server), F5 (Protected ZIP), Tier 3 Pairwise & Tier 4 Real-World S
 
       const gatedHtml = await renderPageHtml(
         React.createElement(CoursePlayerPage, { productId: COURSE_ID }),
-        { pathname: `/learn/${COURSE_ID}` }
+        {
+          pathname: `/learn/${COURSE_ID}`,
+          initialStorage: {
+            cm_session_user_id_v1: 'user-t3-5-unenrolled',
+            cm_db_users_v2: JSON.stringify([
+              {
+                id: 'user-t3-5-unenrolled',
+                name: 'Unenrolled Viewer',
+                email: 'unenrolled@example.test',
+                password: 'pass',
+                role: 'customer',
+                joinedAt: '2026-11-01T00:00:00Z',
+              },
+            ]),
+            cm_db_orders_ngn_v1: JSON.stringify([]),
+          },
+        }
       );
       assert.ok(gatedHtml.includes('Enrollment Required'));
       assert.equal(gatedHtml.includes('ai-literacy-vibe-coding-resources.zip'), false);
@@ -815,7 +831,20 @@ describe('F3 (Server), F5 (Protected ZIP), Tier 3 Pairwise & Tier 4 Real-World S
         React.createElement(CoursePlayerPage, { productId: COURSE_ID }),
         {
           pathname: `/learn/${COURSE_ID}`,
-          initialStorage: { cm_session_user_id_v1: learnerId },
+          initialStorage: {
+            cm_session_user_id_v1: learnerId,
+            cm_db_users_v2: JSON.stringify([
+              {
+                id: learnerId,
+                name: 'New Learner',
+                email: 'newlearner@example.test',
+                password: 'pass',
+                role: 'customer',
+                joinedAt: '2026-11-01T00:00:00Z',
+              },
+            ]),
+            cm_db_orders_ngn_v1: JSON.stringify([]),
+          },
         }
       );
       assert.ok(gatedUi.includes('Enrollment Required'));
