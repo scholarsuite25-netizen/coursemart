@@ -243,8 +243,8 @@ export function PromoterProfilePage() {
               <p className="text-[11px] text-slate-400 font-medium">Executive & Registry Leadership</p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-1 text-center sm:text-left">
-              <span className="text-xl sm:text-2xl font-black text-emerald-400 font-display">10,000+</span>
-              <p className="text-[11px] text-slate-400 font-medium">Educators, Librarians & Youths Trained</p>
+              <span className="text-xl sm:text-2xl font-black text-emerald-400 font-display">2,000+</span>
+              <p className="text-[11px] text-slate-400 font-medium">Educators, Librarians &amp; Youths Trained</p>
             </div>
             <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-1 text-center sm:text-left">
               <span className="text-xl sm:text-2xl font-black text-blue-400 font-display">7 Domains</span>
