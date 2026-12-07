@@ -103,7 +103,13 @@ export function PromoterProfilePage() {
                     MILR
                   </span>
                   <span className="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 font-mono text-xs font-black tracking-wider border border-amber-500/40">
-                    MSc
+                    M.Sc. (Social Work)
+                  </span>
+                  <span className="px-2.5 py-1 rounded-md bg-teal-500/20 text-teal-300 font-mono text-xs font-black tracking-wider border border-teal-500/40">
+                    PGD (Mass Comm)
+                  </span>
+                  <span className="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 font-mono text-xs font-black tracking-wider border border-sky-500/40">
+                    B.A.
                   </span>
                   <span className="px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300 font-mono text-xs font-black tracking-wider border border-purple-500/40">
                     MNIM
@@ -201,7 +207,13 @@ export function PromoterProfilePage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">MSc:</strong> Master of Science (LAUTECH)
+                    <strong className="text-white">M.Sc. (Social Work):</strong> Master of Science in Social Work (LAUTECH)
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">B.A. &amp; PGD (Mass Communication):</strong> Bachelor of Arts &amp; Postgraduate Diploma in Mass Communication
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
