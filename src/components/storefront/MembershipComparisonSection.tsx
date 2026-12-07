@@ -61,9 +61,9 @@ export function MembershipComparisonSection() {
     <section
       id="membership-comparison"
       aria-labelledby="membership-comparison-heading"
-      className="max-w-[1440px] mx-auto px-4 lg:px-8 py-12"
+      className="max-w-[1440px] mx-auto px-4 lg:px-8 py-6"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-4">
         <div>
           <p className="dwc-caption uppercase tracking-wider font-bold mb-1">
             Simple Membership Tiers
@@ -104,7 +104,7 @@ export function MembershipComparisonSection() {
               <p className="dwc-body">
                 Explore free introductory courses, public guides, and community discussions.
               </p>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="space-y-1.5 text-sm leading-snug">
                 {rows.map((row) => (
                   <li key={row.feature} className="flex items-start gap-2">
                     {row.freeValue ? (
@@ -158,7 +158,7 @@ export function MembershipComparisonSection() {
                 Full standard catalog access, live mastermind calls, and {discountPct}% off every
                 premium release.
               </p>
-              <ul className="space-y-2.5 text-sm">
+              <ul className="space-y-1.5 text-sm leading-snug">
                 {rows.map((row) => (
                   <li key={row.feature} className="flex items-start gap-2">
                     <Check
@@ -200,13 +200,13 @@ export function MembershipComparisonSection() {
                 }}
                 className="border-b text-white"
               >
-                <th scope="col" className="py-4 px-5 text-xs font-bold uppercase tracking-wider">
+                <th scope="col" className="py-2.5 px-4 text-xs font-bold uppercase tracking-wider">
                   Benefit
                 </th>
-                <th scope="col" className="py-4 px-5 text-sm font-bold">
+                <th scope="col" className="py-2.5 px-4 text-sm font-bold">
                   Free Member
                 </th>
-                <th scope="col" className="py-4 px-5 text-sm font-bold">
+                <th scope="col" className="py-2.5 px-4 text-sm font-bold">
                   <span className="inline-flex items-center gap-2">
                     <span className="text-[#f5c451]">Paid Member (1-Year Membership)</span>
                     {isPaidRecommended && (
@@ -226,13 +226,13 @@ export function MembershipComparisonSection() {
                   <th
                     scope="row"
                     style={{ color: 'var(--color-text-primary)' }}
-                    className="py-4 px-5 text-sm font-semibold whitespace-nowrap"
+                    className="py-2 px-4 text-sm font-semibold leading-tight whitespace-nowrap"
                   >
                     {row.feature}
                   </th>
                   <td
                     style={{ color: 'var(--color-text-secondary)' }}
-                    className="py-4 px-5 text-sm"
+                    className="py-2 px-4 text-sm leading-tight"
                   >
                     {row.freeValue === null ? (
                       <span
@@ -248,7 +248,7 @@ export function MembershipComparisonSection() {
                   </td>
                   <td
                     style={{ color: 'var(--color-text-primary)' }}
-                    className="py-4 px-5 text-sm font-semibold"
+                    className="py-2 px-4 text-sm font-semibold leading-tight"
                   >
                     <span className="inline-flex items-center gap-2">
                       <Check
@@ -270,7 +270,7 @@ export function MembershipComparisonSection() {
             backgroundColor: 'var(--color-surface-elevated)',
             borderColor: 'var(--color-border-subtle)',
           }}
-          className="px-5 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3"
+          className="px-4 py-2.5 border-t flex flex-col sm:flex-row items-center justify-between gap-2"
         >
           <p className="dwc-caption">
             Paid Membership pays for itself in 1–2 premium purchases and covers a full 12 months.
@@ -294,7 +294,7 @@ export function MembershipComparisonSection() {
         </div>
         </div>
       )}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
         <span>Transparent terms before you subscribe or buy:</span>
         <button
           type="button"
