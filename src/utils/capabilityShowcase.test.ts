@@ -640,7 +640,7 @@ export const PROMOTER_EXECUTIVE_PROFILE = {
   name: 'S. B. OMOTOSO',
   credentials: 'FCIA, MILR, MSc, MNIM',
   location: 'Abeokuta, Nigeria',
-  email: 'info@tintol.com.ng',
+  email: 'support@digitalwealthcreators.org.ng',
   phoneWhatsApp: PROMOTER_PHONE_E164,
   phoneDigits: PROMOTER_PHONE_DIGITS,
   referenceStatement: 'Institutional references available on request',
@@ -1490,7 +1490,7 @@ describe('CourseMart Platform Capability Showcase (F1-F11) E2E Test Suite', () =
       });
 
       it('T1-F8-04: strictly zero private referee email addresses displayed', () => {
-        const text = 'Official email: info@tintol.com.ng. Institutional references available on request';
+        const text = 'Official email: support@digitalwealthcreators.org.ng. Institutional references available on request';
         const audit = auditPromoterConstraints(text, '<div></div>', []);
         assert.equal(audit.privateRefereeEmailCount, 0);
         assert.equal(audit.passed, true);

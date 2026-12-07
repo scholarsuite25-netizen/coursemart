@@ -802,10 +802,10 @@ export function PromoterProfilePage() {
                 <h4 className="font-bold text-white text-sm">Official Email</h4>
               </div>
               <a
-                href="mailto:info@tintol.com.ng"
+                href="mailto:support@digitalwealthcreators.org.ng"
                 className="text-xs text-emerald-400 hover:underline block font-mono font-bold"
               >
-                info@tintol.com.ng
+                support@digitalwealthcreators.org.ng
               </a>
             </div>
           </div>
