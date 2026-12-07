@@ -207,7 +207,7 @@ export function PromoterProfilePage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">M.Sc. (Social Work):</strong> Master of Science in Social Work (LAUTECH)
+                    <strong className="text-white">M.Sc. (Social Work):</strong> Master of Science in Social Work
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
