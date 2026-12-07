@@ -49,7 +49,7 @@ export function MentorshipBookingModal({ isOpen, onClose, onBooked }: Mentorship
     const body = [
       `Mentorship enquiry: ${topic.trim()}`,
       '',
-      `Service: ${service.title} (₦${service.priceNgn.toLocaleString('en-US')})`,
+      `Service: ${service.title}`,
       sessionDate ? `Preferred session date: ${sessionDate}` : 'Preferred session date: TBD',
       `Booked by: ${name.trim()} <${email.trim()}>`,
       phone.trim() ? `Phone: ${phone.trim()}` : null,
@@ -121,7 +121,7 @@ export function MentorshipBookingModal({ isOpen, onClose, onBooked }: Mentorship
                 Service
               </label>
               <div className="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200">
-                {service.title} — <span className="text-[#f5c451] font-bold">₦{service.priceNgn.toLocaleString('en-US')}</span>
+                {service.title}
               </div>
             </div>
 
@@ -133,7 +133,7 @@ export function MentorshipBookingModal({ isOpen, onClose, onBooked }: Mentorship
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Rivera"
+                placeholder="Your full name"
                 required
                 className="w-full px-3 py-2 text-sm text-white bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-[#f5c451]"
               />

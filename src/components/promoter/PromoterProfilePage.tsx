@@ -665,11 +665,11 @@ export function PromoterProfilePage() {
               1:1 Mentorship
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-white">
-              Mentorship Services — Paid 1:1 Sessions
+              Mentorship Services — 1:1 Advisory Sessions
             </h2>
             <p className="text-slate-400 text-xs sm:text-sm">
-              The same mentors who drive platforms, courses, and masterclasses across DWC now offer
-              non-free mentorship sessions. Book an enquiry — it goes directly to the mentor, who
+              The same mentors who drive platforms, courses, and masterclasses across DWC offer
+              focused 1:1 mentorship sessions. Book an enquiry — it goes directly to the mentor, who
               typically replies within 24–48 hours.
             </p>
           </div>
@@ -682,9 +682,6 @@ export function PromoterProfilePage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-sm font-bold text-white">{svc.title}</h3>
-                  <span className="px-2 py-1 rounded-full bg-[#f5c451]/20 text-[#f5c451] font-bold text-xs tabular-nums shrink-0">
-                    ₦{svc.priceNgn.toLocaleString('en-US')}
-                  </span>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
                   {MENTORSHIP_SERVICE_DESCRIPTIONS[svc.title]}
