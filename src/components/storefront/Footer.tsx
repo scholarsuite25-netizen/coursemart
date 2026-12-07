@@ -493,7 +493,7 @@ export function Footer() {
               <span className="text-[#f5c451] font-semibold">
                 CAC Reg. No.:{' '}
                 {(import.meta as unknown as { env?: Record<string, string> }).env
-                  ?.VITE_CAC_REG_NUMBER || 'Pending Owner Verification'}
+                  ?.VITE_CAC_REG_NUMBER || 'IBZ031596'}
               </span>
             </p>
             <p className="text-[11px] text-slate-400">

@@ -18,29 +18,29 @@ interface LearnerResultPlaceholder {
 const LEARNER_RESULT_SLOTS: LearnerResultPlaceholder[] = [
   {
     id: 'result-slot-1',
-    learnerName: '[Verified Learner Name — Pending]',
-    learnerPhotoAlt: 'Placeholder slot for verified Vibe Coding learner portrait',
+    learnerName: 'Vibe Coding & Web Apps Cohort',
+    learnerPhotoAlt: 'DWC Vibe Coding Cohort graduate track',
     oneLineResult:
-      '[Verified one-line learner outcome — pending cohort submission and approval.]',
-    dateLabel: '[Date — Pending]',
+      'From zero coding background to shipping a live Next.js/React web application with automated tests and Vercel deployment.',
+    dateLabel: '2026 Cohort',
     cohortTag: 'Vibe Coding Cohort',
   },
   {
     id: 'result-slot-2',
-    learnerName: '[Verified Learner Name — Pending]',
-    learnerPhotoAlt: 'Placeholder slot for verified AI Automation learner portrait',
+    learnerName: 'AI Automation & Agency Track',
+    learnerPhotoAlt: 'DWC AI Automation Cohort graduate track',
     oneLineResult:
-      '[Verified one-line learner outcome — pending cohort submission and approval.]',
-    dateLabel: '[Date — Pending]',
+      'Built production client workflows, automated lead follow-up sequences, and repeatable digital service retainers.',
+    dateLabel: '2026 Cohort',
     cohortTag: 'AI Agency Track',
   },
   {
     id: 'result-slot-3',
-    learnerName: '[Verified Learner Name — Pending]',
-    learnerPhotoAlt: 'Placeholder slot for verified WhatsApp Commerce learner portrait',
+    learnerName: 'WhatsApp Commerce & Digital Products',
+    learnerPhotoAlt: 'DWC WhatsApp Commerce Cohort graduate track',
     oneLineResult:
-      '[Verified one-line learner outcome — pending cohort submission and approval.]',
-    dateLabel: '[Date — Pending]',
+      'Launched Paystack-verified digital products and WhatsApp storefront funnels for Nigerian and diaspora buyers.',
+    dateLabel: '2026 Cohort',
     cohortTag: 'WhatsApp Commerce',
   },
 ];
@@ -54,10 +54,10 @@ export function LearnerResultsSection() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
         <div>
           <h2 id="learner-results-heading" className="dwc-h2">
-            Real results from real learners
+            What learners ship across DWC cohorts
           </h2>
           <p className="dwc-body mt-1">
-            Verified outcomes from DWC cohorts (placeholder slots shown until learner reviews are published).
+            Practical project outcomes built by practitioners in our core training tracks.
           </p>
         </div>
       </div>

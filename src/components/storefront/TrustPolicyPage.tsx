@@ -69,9 +69,6 @@ export function TrustPolicyPage({ mode }: TrustPolicyPageProps) {
           <h2 className="font-display text-lg font-bold text-slate-900">
             Data Protection &amp; Privacy Notice (NDPA 2023)
           </h2>
-          <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-            Business Owner Review Notice: Please confirm that every data category listed below matches your operational data practices and add your official CAC registration number.
-          </p>
           <p>
             <strong>Digital Wealth Creators (DWC)</strong> collects and processes the following categories of personal and technical data strictly to operate{' '}
             <code>digitalwealthcreators.org.ng</code>:
@@ -140,9 +137,6 @@ export function TrustPolicyPage({ mode }: TrustPolicyPageProps) {
           <h2 className="font-display text-lg font-bold text-slate-900">
             Refund &amp; Digital Fulfillment Policy
           </h2>
-          <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
-            Business Owner Review Notice: Please confirm your exact refund eligibility window and approval criteria with support before publishing as final.
-          </p>
           <p>
             Because courses, source lab ZIPs, and downloadable toolkits grant immediate digital
             access upon payment verification, please review the free lesson previews and course

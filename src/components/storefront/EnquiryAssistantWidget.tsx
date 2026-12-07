@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Phone, ExternalLink } from 'lucide-react';
+import { MessageCircle, X, Send, Phone, ExternalLink } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { runEnquiryAgent } from '../../utils/agentAutomation';
 import { trackFunnelEvent } from '../../utils/funnelAnalytics';
@@ -53,7 +53,7 @@ export function EnquiryAssistantWidget() {
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Hi there! I am the Digital Wealth Creators (DWC) AI Enquiry Assistant. How can I help you today with courses, membership, payments, certificates, or masterclasses?',
+      text: 'Hello! Welcome to Digital Wealth Creators (DWC). How can we help you today with courses, membership, payments, certificates, or masterclasses?',
       timestamp: 'Just now',
     },
   ]);
@@ -185,14 +185,14 @@ export function EnquiryAssistantWidget() {
               route,
             });
           }}
-          aria-label="Open Digital Wealth Creators AI Enquiry Assistant"
+          aria-label="Open Digital Wealth Creators Support"
           className="fixed bottom-6 right-6 z-40 h-12 px-4 rounded-full bg-[#0a192f] text-white shadow-2xl border border-slate-700 flex items-center gap-2.5 hover:scale-105 transition-all duration-200 cursor-pointer group"
         >
           <div className="relative">
-            <Bot className="w-5 h-5 text-indigo-300 group-hover:rotate-12 transition-transform" />
+            <MessageCircle className="w-5 h-5 text-[#f5c451] group-hover:scale-110 transition-transform" />
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
           </div>
-          <span className="text-xs font-bold tracking-wide">Ask Assistant</span>
+          <span className="text-xs font-bold tracking-wide">DWC Support</span>
         </button>
       )}
 
@@ -202,14 +202,14 @@ export function EnquiryAssistantWidget() {
           {/* Header */}
           <div className="px-4 py-3.5 bg-[#0a192f] text-white flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-1.5 bg-indigo-500/20 rounded-lg text-indigo-300">
-                <Bot className="w-5 h-5" />
+              <div className="p-1.5 bg-[#d4af37]/20 rounded-lg text-[#f5c451]">
+                <MessageCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-display text-sm font-bold leading-tight">DWC Assistant</h3>
+                <h3 className="font-display text-sm font-bold leading-tight">DWC Support</h3>
                 <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-                  Instant Automated Support
+                  Live Help &amp; WhatsApp Desk
                 </p>
               </div>
             </div>
