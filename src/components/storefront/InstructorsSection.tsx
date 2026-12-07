@@ -23,7 +23,7 @@ const DWC_INSTRUCTORS: InstructorCardProfile[] = [
   {
     id: INSTRUCTOR_OMOTOSO.id,
     name: INSTRUCTOR_OMOTOSO.name,
-    credential: 'FCIA, MILR, M.Sc. (Social Work), PGD (Mass Comm), B.A., MNIM · Lead Promoter, Digital Wealth Creators (DWC)',
+    credential: 'FCIA, MILR, M.Sc. (Social Work), PGD (Mass Comm), B.A. (English), MNIM · Lead Promoter, Digital Wealth Creators (DWC)',
     bio: 'Leads governance, enterprise strategy, and executive curriculum standards across Digital Wealth Creators (DWC).',
     avatar: INSTRUCTOR_OMOTOSO.avatar,
     profileRoute: '/promoter',

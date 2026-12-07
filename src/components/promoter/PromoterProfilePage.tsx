@@ -109,7 +109,7 @@ export function PromoterProfilePage() {
                     PGD (Mass Comm)
                   </span>
                   <span className="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 font-mono text-xs font-black tracking-wider border border-sky-500/40">
-                    B.A.
+                    B.A. (English)
                   </span>
                   <span className="px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300 font-mono text-xs font-black tracking-wider border border-purple-500/40">
                     MNIM
@@ -207,13 +207,19 @@ export function PromoterProfilePage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">M.Sc. (Social Work):</strong> Master of Science in Social Work
+                    <strong className="text-white">M.Sc.:</strong> Master of Science in Social Work
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">B.A. &amp; PGD (Mass Communication):</strong> Bachelor of Arts &amp; Postgraduate Diploma in Mass Communication
+                    <strong className="text-white">PGD:</strong> Postgraduate Diploma in Mass Communication
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">B.A.:</strong> Bachelor of Arts in English
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
