@@ -42,7 +42,7 @@ describe('M1: AI Literacy, Vibe Coding & Web Application Development Course', ()
     assert.equal(seeded.isPremium, true);
     assert.equal(seeded.includedInMembershipTier, 'paid');
     assert.equal(seeded.downloadLimit, 3);
-    assert.equal(seeded.instructorAvatar, '/images/avatars/babatunde-adeyemi.jpg');
+    assert.equal(seeded.instructorAvatar, '/images/dwc-logo.png');
     assert.ok(seeded.thumbnail.startsWith('data:image/svg+xml;utf8,'));
     assert.equal(seeded.courseData?.courseFormat, 'text');
     assert.equal(seeded.courseData?.modules.length, 33);
@@ -364,7 +364,7 @@ describe('M1: AI Literacy, Vibe Coding & Web Application Development Course', ()
       assert.equal(upgradedVibe.isPremium, true);
       assert.equal(upgradedVibe.includedInMembershipTier, 'paid');
       assert.equal(upgradedVibe.thumbnail, VIBE_CODING_COURSE_PRODUCT.thumbnail);
-      assert.equal(upgradedVibe.instructorAvatar, '/images/avatars/babatunde-adeyemi.jpg');
+      assert.equal(upgradedVibe.instructorAvatar, '/images/dwc-logo.png');
       assert.equal(upgradedVibe.courseData?.courseFormat, 'text');
       assert.equal(upgradedVibe.courseData?.modules.length, 33);
       assert.equal(upgradedVibe.courseData?.modules[0].id, 'dwc-vibe-intro');

@@ -53,7 +53,7 @@ const DWC_INSTRUCTORS: InstructorCardProfile[] = [
     name: 'Digital Wealth Creators (DWC)',
     credential: 'Official DWC Curriculum & Engineering Faculty',
     bio: 'Maintains unified flat-rate training, verified certificates, and hands-on lab packs across the entire catalog.',
-    avatar: '/images/avatars/african-instructor-default.jpg',
+    avatar: '/images/dwc-logo.png',
     profileRoute: '/contact',
     profileLabel: 'Contact faculty',
   },

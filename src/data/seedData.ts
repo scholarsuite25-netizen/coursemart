@@ -47,7 +47,7 @@ export const HERO_BANNER_IMAGE =
   '/images/hero-workspace.jpg';
 
 export const INSTRUCTOR_AVATAR =
-  '/images/avatars/african-instructor-default.jpg';
+  '/images/dwc-logo.png';
 
 export const PROMPT_PACK_COVER =
   '/src/assets/images/digital_prompt_pack_cover_1794925520575.jpg';
@@ -2908,7 +2908,7 @@ export const SEED_EVENTS: CoursemartEvent[] = [
     timezone: 'WAT (UTC+1)',
     speakerName: 'Babatunde Adeyemi',
     speakerRole: 'Principal Systems Architect',
-    speakerAvatar: '/images/avatars/babatunde-adeyemi.jpg',
+    speakerAvatar: '/images/dwc-logo.png',
     coverImage: BLOG_AI_VIBE_IMAGE,
     price: 0,
     capacity: 120,

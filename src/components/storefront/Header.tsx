@@ -143,10 +143,12 @@ export function Header() {
             className="flex items-center gap-2 text-left group cursor-pointer select-none"
             aria-label="DIGITAL WEALTH CREATORS (DWC) Home"
           >
-            {/* DWC Monogram Badge */}
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#f5c451] via-[#d4af37] to-[#b89728] text-[#0a192f] font-black text-xs sm:text-sm tracking-wider flex items-center justify-center shadow-md shrink-0 border border-[#f5c451]/60 group-hover:scale-105 transition-transform">
-              DWC
-            </span>
+            {/* DWC Transparent Logo */}
+            <img
+              src="/images/dwc-logo.png"
+              alt="DWC Logo"
+              className="h-8 sm:h-9 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
+            />
             {/* Two-Line Brand Name */}
             <div className="flex flex-col leading-none">
               <span className="font-display text-[11px] sm:text-[13px] font-extrabold text-white tracking-wider uppercase group-hover:text-[#f5c451] transition-colors whitespace-nowrap">

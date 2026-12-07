@@ -322,9 +322,11 @@ export function LoginPage({ mode }: LoginPageProps) {
       <main className="min-h-screen bg-[#f0f0f1] flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-[380px]">
           <div className="text-center mb-6">
-            <div className="w-14 h-14 rounded-full bg-[#1d2327] text-white mx-auto flex items-center justify-center mb-3 shadow-sm">
-              <ShieldCheck className="w-7 h-7 text-[#72aee6]" />
-            </div>
+            <img
+              src="/images/dwc-logo.png"
+              alt="Digital Wealth Creators Logo"
+              className="h-12 w-auto mx-auto mb-3 object-contain"
+            />
             <h1 className="font-display text-xl font-bold text-[#1d2327]">
               {appearance.brandName} Admin
             </h1>
@@ -437,6 +439,11 @@ export function LoginPage({ mode }: LoginPageProps) {
     <main className="min-h-[calc(100vh-120px)] bg-slate-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-7 sm:p-8 space-y-6">
         <div>
+          <img
+            src="/images/dwc-logo.png"
+            alt="Digital Wealth Creators Logo"
+            className="h-10 w-auto mb-3 object-contain"
+          />
           <h1 className="font-display text-2xl font-extrabold text-slate-900">
             {tab === 'login'
               ? `Sign in to ${appearance.brandName}`

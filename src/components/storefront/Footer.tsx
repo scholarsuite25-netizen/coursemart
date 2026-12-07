@@ -153,9 +153,11 @@ export function Footer() {
         {/* Column 1: Brand + Direct Call/WhatsApp + Share (3 cols) */}
         <div className="lg:col-span-3 space-y-4">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#f5c451] via-[#d4af37] to-[#b89728] text-[#0a192f] font-black text-sm tracking-wider flex items-center justify-center shrink-0 shadow-md border border-[#f5c451]/60">
-              DWC
-            </span>
+            <img
+              src="/images/dwc-logo.png"
+              alt="DWC Logo"
+              className="h-10 w-auto object-contain shrink-0"
+            />
             <div className="flex flex-col leading-tight select-none">
               <span className="font-display text-base font-extrabold text-white tracking-wider uppercase">
                 DIGITAL WEALTH

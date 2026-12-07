@@ -165,14 +165,16 @@ export function PromoterProfilePage() {
             <div className="w-full lg:w-96 shrink-0 bg-gradient-to-b from-slate-900/90 to-[#0c1626]/90 backdrop-blur-xl rounded-3xl p-6 border border-slate-700/80 shadow-2xl space-y-5 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
-              {/* Monogram Seal */}
+              {/* Portrait & Key Credentials */}
               <div className="flex items-center gap-4 pb-4 border-b border-slate-700/80">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-emerald-500 flex items-center justify-center text-white font-black text-xl shadow-xl shadow-blue-950/60 border border-white/20">
-                  SO
-                </div>
+                <img
+                  src="/images/sb-omotoso-profile.jpg"
+                  alt="S. B. Omotoso, FCIA, MILR, MSc, MNIM"
+                  className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-[#d4af37] shadow-xl shrink-0"
+                />
                 <div>
-                  <h3 className="font-bold text-white text-sm sm:text-base">Key Credentials</h3>
-                  <p className="text-xs text-slate-400">Institutional & Industry Standing</p>
+                  <h3 className="font-bold text-white text-sm sm:text-base">S. B. Omotoso</h3>
+                  <p className="text-xs text-slate-400">Institutional &amp; Industry Standing</p>
                 </div>
               </div>
 

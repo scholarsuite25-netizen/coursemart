@@ -7,30 +7,30 @@ import type { DocumentTutorial } from '../types/tutorial';
 
 export const INSTRUCTOR_BABATUNDE = {
   id: 'user-instructor-2',
-  name: 'Babatunde Adeyemi',
-  role: 'Senior AI Automation Engineer & Lead Growth Architect',
-  avatar: '/images/avatars/babatunde-adeyemi.jpg',
+  name: 'Digital Wealth Creators (DWC)',
+  role: 'Senior AI Automation & Growth Faculty',
+  avatar: '/images/dwc-logo.png',
 };
 
 export const INSTRUCTOR_CHIOMA = {
   id: 'user-instructor-3',
-  name: 'Chioma Okonkwo',
-  role: 'WhatsApp Commerce & High-Ticket Copywriting Specialist',
-  avatar: '/images/avatars/chioma-okonkwo.jpg',
+  name: 'Digital Wealth Creators (DWC)',
+  role: 'WhatsApp Commerce & Copywriting Faculty',
+  avatar: '/images/dwc-logo.png',
 };
 
 export const INSTRUCTOR_ELENA = {
   id: 'user-instructor-1',
-  name: 'Dr. Elena Vance',
-  role: 'Principal Systems Architect & Author',
-  avatar: '/images/avatars/african-instructor-default.jpg',
+  name: 'Digital Wealth Creators (DWC)',
+  role: 'Principal Systems Architecture Faculty',
+  avatar: '/images/dwc-logo.png',
 };
 
 export const INSTRUCTOR_OMOTOSO = {
   id: 'inst-omotoso',
   name: 'S. B. OMOTOSO, FCIA',
   role: 'Managing Consultant, Tintol Business Services (Scholar Suite)',
-  avatar: '/images/avatars/sb-omotoso.jpg',
+  avatar: '/images/sb-omotoso-profile.jpg',
 };
 
 export const REAL_WEALTH_PRODUCTS: Product[] = [
