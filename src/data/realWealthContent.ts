@@ -29,7 +29,7 @@ export const INSTRUCTOR_ELENA = {
 export const INSTRUCTOR_OMOTOSO = {
   id: 'inst-omotoso',
   name: 'S. B. OMOTOSO, FCIA',
-  role: 'Managing Consultant, Tintol Business Services (Scholar Suite)',
+  role: 'Lead Promoter & Executive Educator, Digital Wealth Creators (DWC)',
   avatar: '/images/sb-omotoso-profile.jpg',
 };
 

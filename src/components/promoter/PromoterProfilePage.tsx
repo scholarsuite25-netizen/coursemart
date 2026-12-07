@@ -819,7 +819,7 @@ export function PromoterProfilePage() {
               </span>
             </div>
             <div className="text-slate-500 text-[11px]">
-              DIGITAL WEALTH CREATORS & Tintol Business Services · Executive Secretariat
+              DIGITAL WEALTH CREATORS (DWC) · Executive Secretariat
             </div>
           </div>
         </section>
