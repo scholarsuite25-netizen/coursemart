@@ -1,6 +1,6 @@
 import type { BlogPost } from '../types/marketplace.ts';
 
-const SAMUEL_AVATAR = '/images/sb-omotoso.jpg';
+const SAMUEL_AVATAR = '/images/sb-omotoso-profile.jpg';
 
 export const SEO_BLOG_POSTS: BlogPost[] = [
   {
