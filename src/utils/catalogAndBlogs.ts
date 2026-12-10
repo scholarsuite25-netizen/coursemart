@@ -475,7 +475,7 @@ export function parseAppRoute(route: string): ParsedAppRoute {
   }
   if (cleanPath === '/corporate-training') return { page: 'corporate-training' };
   if (cleanPath === '/domains') return { page: 'domains' };
-  if (cleanPath === '/blogs') return { page: 'blogs-hub' };
+  if (cleanPath === '/blogs' || cleanPath === '/blog') return { page: 'blogs-hub' };
   if (cleanPath.startsWith('/blogs/category/')) {
     const catSlug = cleanPath.replace('/blogs/category/', '');
     const meta = getBlogCategoryBySlug(catSlug);

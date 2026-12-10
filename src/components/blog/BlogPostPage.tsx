@@ -388,6 +388,27 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
             })}
           </div>
 
+          <section className="rounded-2xl bg-[#0a192f] text-white p-6 sm:p-8 border-2 border-[#d4af37] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#f5c451]">
+                Free Live &amp; On-Demand Class
+              </span>
+              <h2 className="font-display text-xl font-extrabold">
+                Ready to Put AI Into Practice? Join Our Free Masterclass
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300">
+                Learn step-by-step with Samuel B. Omotoso and get our starter checklist plus 20% off full courses.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/masterclass')}
+              className="shrink-0 px-5 py-3 text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-lg cursor-pointer"
+            >
+              Join Free Masterclass →
+            </button>
+          </section>
+
           {/* Inline Mobile/Tablet Related Products Callout */}
           {matchedProducts.length > 0 && (
             <section className="lg:hidden border border-slate-200 rounded-xl p-5 bg-slate-50 space-y-4">

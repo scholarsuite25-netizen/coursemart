@@ -744,7 +744,7 @@ const CORPORATE_PRICING_TIERS = [
     staffCount: '10 staff',
     priceNgn: 250000,
     perStaff: '₦25,000 per staff',
-    format: '1-Day Intensive (On-site Ibadan / Live Virtual) + 30-Day Replay & Templates',
+    format: '1-Day Intensive (On-site Anywhere in Nigeria / Live Virtual) + 30-Day Replay & Templates',
   },
   {
     name: 'Growth Team (20 Staff)',
@@ -763,10 +763,10 @@ const CORPORATE_PRICING_TIERS = [
 ] as const;
 
 const IBADAN_PARTNER_LOGOS = [
-  { name: 'Ibadan Tech Collective', tag: 'Placeholder Logo 1' },
-  { name: 'Oyo SME Alliance', tag: 'Placeholder Logo 2' },
+  { name: 'National Tech Collective', tag: 'Placeholder Logo 1' },
+  { name: 'Nigerian SME Alliance', tag: 'Placeholder Logo 2' },
   { name: 'Premier Educators Network', tag: 'Placeholder Logo 3' },
-  { name: 'Bodija Business Group', tag: 'Placeholder Logo 4' },
+  { name: 'Executive Business Group', tag: 'Placeholder Logo 4' },
 ] as const;
 
 export function CorporateTrainingPage() {
@@ -810,8 +810,8 @@ export function CorporateTrainingPage() {
 
   <h2>2. Who We Have Trained (Editable Placeholders)</h2>
   <ul>
-    <li>[Placeholder Client 1 — e.g., Secondary &amp; Tertiary Educators Cohort, Ibadan]</li>
-    <li>[Placeholder Client 2 — e.g., SME Operations &amp; Admin Teams, Oyo State]</li>
+    <li>[Placeholder Client 1 — e.g., Secondary &amp; Tertiary Educators Cohort, Nigeria]</li>
+    <li>[Placeholder Client 2 — e.g., SME Operations &amp; Admin Teams, Nationwide]</li>
     <li>[Placeholder Client 3 — e.g., Youth &amp; Professional Digital Skills Fellows (2,000+ trained)]</li>
   </ul>
 
@@ -1054,10 +1054,10 @@ export function CorporateTrainingPage() {
       </section>
 
       <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12 space-y-12">
-        {/* Trusted by teams in Ibadan */}
+        {/* Trusted by teams across Nigeria & worldwide */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-4">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Trusted by teams in Ibadan
+            Trusted by teams across Nigeria &amp; beyond
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {IBADAN_PARTNER_LOGOS.map((logo) => (
@@ -1120,11 +1120,11 @@ export function CorporateTrainingPage() {
               <ul className="space-y-2 text-sm text-slate-700">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
-                  <span>[Placeholder Organization 1 — Ibadan Educators &amp; School Leaders]</span>
+                  <span>[Placeholder Organization 1 — Educators &amp; School Leaders Nationwide]</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
-                  <span>[Placeholder Organization 2 — Oyo State SME &amp; Operations Teams]</span>
+                  <span>[Placeholder Organization 2 — Corporate &amp; SME Operations Teams]</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />

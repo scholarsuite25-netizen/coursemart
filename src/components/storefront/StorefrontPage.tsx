@@ -23,6 +23,34 @@ import { LearningPathsSection } from './LearningPathsSection';
 import { MembershipComparisonSection } from './MembershipComparisonSection';
 import { ProductCard } from './ProductCard';
 
+const HOMEPAGE_FAQS = [
+  {
+    question: 'What is AI training?',
+    answer:
+      'AI training teaches students, professionals, and business teams how to use Artificial Intelligence tools in plain English to write faster, automate repetitive tasks, build digital products, and improve workplace productivity without needing prior coding experience.',
+  },
+  {
+    question: 'How much is AI training in Nigeria?',
+    answer:
+      'At Digital Wealth Creators (DWC), you can start with our Free Masterclass, enroll in AI for Beginners for ₦10,000 (₦8,000 for masterclass attendees), AI for Executives for ₦25,000, or book corporate team cohorts starting at ₦250,000 for 10 staff.',
+  },
+  {
+    question: 'Where can I learn AI training in Nigeria and online?',
+    answer:
+      'Digital Wealth Creators (DWC) offers self-paced online courses, live masterclasses, and on-site corporate workshops across Nigeria and worldwide at digitalwealthcreators.org.ng.',
+  },
+  {
+    question: 'Do I need coding or technical experience before joining?',
+    answer:
+      'No. Our beginner and business tracks are built for non-technical learners—educators, SMEs, office staff, and entrepreneurs—using step-by-step Nigerian-context examples.',
+  },
+  {
+    question: 'Can DWC train my company or school staff?',
+    answer:
+      'Yes. We deliver tailored 10-staff, 20-staff, and 50-staff corporate AI and NDPA 2023 compliance training both on-site across Nigeria and live online. Visit /corporate-training to download our proposal PDF or request a quote.',
+  },
+] as const;
+
 export function StorefrontPage() {
   const { appearance, products, reviews, navigate } = useStore();
 
@@ -53,10 +81,24 @@ export function StorefrontPage() {
         : buildProductSchema(product, DEFAULT_SITE_URL, safeRating);
     });
 
+    const faqSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOMEPAGE_FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    };
+
     return [
       buildOrganizationSchema(DEFAULT_SITE_URL),
       buildPromoterPersonSchema(DEFAULT_SITE_URL),
       buildWebSiteSchema(DEFAULT_SITE_URL),
+      faqSchema,
       ...itemSchemas,
     ];
   }, [featuredProductIds, featuredProducts, publishedProducts, reviews]);
@@ -206,6 +248,36 @@ export function StorefrontPage() {
       <InstructorsSection />
       {appearance.sectionOrder.map((sectionKey) => renderSection(sectionKey))}
       <MembershipComparisonSection />
+      <section aria-labelledby="homepage-faq-heading" className="py-12 border-t border-slate-200 bg-white">
+        <div className="max-w-5xl mx-auto px-4 lg:px-8 space-y-6">
+          <div>
+            <span className="dwc-caption font-bold uppercase tracking-wider text-[#5624d0]">
+              Frequently Asked Questions
+            </span>
+            <h2 id="homepage-faq-heading" className="dwc-h2 mt-1">
+              Common Questions About AI Training in Nigeria
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {HOMEPAGE_FAQS.map((faq) => (
+              <details
+                key={faq.question}
+                className="group bg-slate-50 border border-slate-200 rounded-xl p-4 open:bg-white open:border-[#d4af37]"
+              >
+                <summary className="font-display text-sm sm:text-base font-bold text-[#0a192f] cursor-pointer list-none flex items-center justify-between gap-4">
+                  <span>{faq.question}</span>
+                  <span className="text-xs font-bold text-[#5624d0] group-open:rotate-45 transition-transform">
+                    +
+                  </span>
+                </summary>
+                <p className="text-sm text-slate-700 leading-relaxed mt-3 pt-3 border-t border-slate-200">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

@@ -38,6 +38,7 @@ import {
 import { generateProductCoverDataUri } from '../utils/coverGenerator.ts';
 import { ensureFullCourseCurriculum } from './fullCourseCurricula.ts';
 import { VIBE_CODING_COURSE_PRODUCT } from './vibeCodingCourse.ts';
+import { SEO_BLOG_POSTS } from './seoBlogPosts.ts';
 import {
   MEMBERSHIP_ANNUAL_PRICE,
   normalizeCatalogProduct,
@@ -1773,6 +1774,7 @@ export const SEED_PRODUCTS: Product[] = RAW_SEED_PRODUCTS.map((p) =>
 );
 
 export const SEED_BLOG_POSTS: BlogPost[] = [
+  ...SEO_BLOG_POSTS,
   ...REAL_WEALTH_BLOGS,
   {
     id: 'blog-1',
