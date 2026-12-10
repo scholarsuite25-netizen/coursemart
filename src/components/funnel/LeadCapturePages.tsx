@@ -4,6 +4,8 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
+  FileText,
   GraduationCap,
   MessageCircle,
   Quote,
@@ -736,17 +738,110 @@ export function CourseTrackCheckoutPage({
   );
 }
 
+const CORPORATE_PRICING_TIERS = [
+  {
+    name: 'Starter Team (10 Staff)',
+    staffCount: '10 staff',
+    priceNgn: 250000,
+    perStaff: '₦25,000 per staff',
+    format: '1-Day Intensive (On-site Ibadan / Live Virtual) + 30-Day Replay & Templates',
+  },
+  {
+    name: 'Growth Team (20 Staff)',
+    staffCount: '20 staff',
+    priceNgn: 450000,
+    perStaff: '₦22,500 per staff',
+    format: '2-Day Hands-On Bootcamp + Department Workflow Playbooks + Certificates',
+  },
+  {
+    name: 'Enterprise Cohort (50 Staff)',
+    staffCount: '50 staff',
+    priceNgn: 950000,
+    perStaff: '₦19,000 per staff',
+    format: 'Custom Multi-Department Program + Executive AI Governance & NDPA 2023 Audit',
+  },
+] as const;
+
+const IBADAN_PARTNER_LOGOS = [
+  { name: 'Ibadan Tech Collective', tag: 'Placeholder Logo 1' },
+  { name: 'Oyo SME Alliance', tag: 'Placeholder Logo 2' },
+  { name: 'Premier Educators Network', tag: 'Placeholder Logo 3' },
+  { name: 'Bodija Business Group', tag: 'Placeholder Logo 4' },
+] as const;
+
 export function CorporateTrainingPage() {
   const { showToast } = useStore();
   const [companyName, setCompanyName] = useState('');
   const [contactName, setContactName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
-  const [teamSize, setTeamSize] = useState('10-25 staff');
+  const [teamSize, setTeamSize] = useState('10 staff (₦250,000)');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleDownloadProposalPdf = () => {
+    const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>DWC Corporate AI Training Proposal</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0a192f; margin: 40px; line-height: 1.5; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin-top: 24px; border-bottom: 2px solid #d4af37; padding-bottom: 4px; }
+    .meta { color: #475569; font-size: 12px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; font-size: 13px; }
+    th { background: #0a192f; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Corporate AI &amp; Digital Productivity Training Proposal</h1>
+  <div class="meta">Digital Wealth Creators (DWC) · Lead Trainer: Samuel B. Omotoso · CAC Reg. No.: IBZ031596 · support@digitalwealthcreators.org.ng · +234 803 471 0699</div>
+
+  <h2>1. What We Teach</h2>
+  <ul>
+    <li><strong>AI Productivity for Staff:</strong> Document drafting, reporting, customer support, and daily workflow speed.</li>
+    <li><strong>No-Code &amp; Automation Workflows:</strong> Turning repetitive admin processes into automated systems.</li>
+    <li><strong>Executive AI Strategy &amp; NDPA 2023 Governance:</strong> Safe data handling, policy frameworks, and ROI roadmaps.</li>
+  </ul>
+
+  <h2>2. Who We Have Trained (Editable Placeholders)</h2>
+  <ul>
+    <li>[Placeholder Client 1 — e.g., Secondary &amp; Tertiary Educators Cohort, Ibadan]</li>
+    <li>[Placeholder Client 2 — e.g., SME Operations &amp; Admin Teams, Oyo State]</li>
+    <li>[Placeholder Client 3 — e.g., Youth &amp; Professional Digital Skills Fellows (2,000+ trained)]</li>
+  </ul>
+
+  <h2>3. Corporate Training Packages</h2>
+  <table>
+    <thead>
+      <tr><th>Package</th><th>Team Size</th><th>Investment</th><th>Deliverables</th></tr>
+    </thead>
+    <tbody>
+      ${CORPORATE_PRICING_TIERS.map(
+        (t) =>
+          `<tr><td>${t.name}</td><td>${t.staffCount}</td><td>₦${t.priceNgn.toLocaleString()} (${t.perStaff})</td><td>${t.format}</td></tr>`
+      ).join('')}
+    </tbody>
+  </table>
+
+  <p style="margin-top:24px;font-size:12px;color:#475569;">To confirm dates or customize this proposal, visit https://digitalwealthcreators.org.ng/corporate-training or message +234 803 471 0699.</p>
+</body>
+</html>`;
+    const popup = window.open('', '_blank', 'width=900,height=700');
+    if (popup) {
+      popup.document.open();
+      popup.document.write(html);
+      popup.document.close();
+      popup.focus();
+      setTimeout(() => popup.print(), 300);
+    } else {
+      window.print();
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -812,6 +907,16 @@ export function CorporateTrainingPage() {
                 <span>Tailored to your sector, workflows, and NDPA 2023 compliance</span>
               </div>
             </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleDownloadProposalPdf}
+                className="px-5 py-3 text-xs sm:text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-lg inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Corporate Proposal (PDF)</span>
+              </button>
+            </div>
           </div>
 
           <div className="lg:col-span-6 bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border-2 border-[#d4af37]">
@@ -838,9 +943,9 @@ export function CorporateTrainingPage() {
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div>
                   <h2 className="font-display text-lg font-extrabold text-[#0a192f]">
-                    Request Corporate Training Proposal
+                    Request Quote
                   </h2>
-                  <p className="text-xs text-slate-500">CAC Reg. No.: IBZ031596</p>
+                  <p className="text-xs text-slate-500">CAC Reg. No.: IBZ031596 · Instant Google Sheet Sync</p>
                 </div>
                 {error && (
                   <p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded p-2.5">
@@ -916,10 +1021,10 @@ export function CorporateTrainingPage() {
                     onChange={(e) => setTeamSize(e.target.value)}
                     className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md bg-white"
                   >
-                    <option value="10-25 staff">10–25 staff</option>
-                    <option value="26-50 staff">26–50 staff</option>
-                    <option value="51-150 staff">51–150 staff</option>
-                    <option value="150+ staff">150+ staff / Institution-wide</option>
+                    <option value="10 staff (₦250,000)">10 staff — ₦250,000</option>
+                    <option value="20 staff (₦450,000)">20 staff — ₦450,000</option>
+                    <option value="50 staff (₦950,000)">50 staff — ₦950,000</option>
+                    <option value="50+ staff (Custom Quote)">50+ staff — Custom Quote</option>
                   </select>
                 </div>
                 <div>
@@ -940,10 +1045,124 @@ export function CorporateTrainingPage() {
                   disabled={submitting}
                   className="w-full py-3 px-4 text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md cursor-pointer disabled:opacity-60"
                 >
-                  {submitting ? 'Submitting Request...' : 'Request Corporate Training'}
+                  {submitting ? 'Submitting Quote Request...' : 'Request Quote'}
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12 space-y-12">
+        {/* Trusted by teams in Ibadan */}
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Trusted by teams in Ibadan
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {IBADAN_PARTNER_LOGOS.map((logo) => (
+              <div
+                key={logo.name}
+                className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-col items-center justify-center gap-1"
+              >
+                <Building2 className="w-5 h-5 text-[#0a192f]" />
+                <span className="text-xs font-bold text-[#0a192f]">{logo.name}</span>
+                <span className="text-[10px] text-slate-400">{logo.tag}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Corporate Proposal Overview & Pricing */}
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+                Corporate Training Proposal
+              </span>
+              <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+                What We Teach, Past Cohorts &amp; Team Pricing
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadProposalPdf}
+              className="px-4 py-2.5 text-xs font-bold text-white bg-[#0a192f] hover:bg-[#13294b] rounded-lg inline-flex items-center gap-2 cursor-pointer"
+            >
+              <FileText className="w-4 h-4 text-[#f5c451]" />
+              <span>Download Proposal as PDF</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+              <h3 className="font-display text-base font-bold text-[#0a192f]">What We Teach</h3>
+              <ul className="space-y-2 text-sm text-slate-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>Practical AI Productivity for Operations, Admin, Sales &amp; Teaching Teams</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>No-Code &amp; Workflow Automation (Reports, Customer Replies, SOPs)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>Executive AI Strategy, Risk Control &amp; NDPA 2023 Data Compliance</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+              <h3 className="font-display text-base font-bold text-[#0a192f]">
+                Who We Have Trained (Editable Placeholders)
+              </h3>
+              <ul className="space-y-2 text-sm text-slate-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                  <span>[Placeholder Organization 1 — Ibadan Educators &amp; School Leaders]</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                  <span>[Placeholder Organization 2 — Oyo State SME &amp; Operations Teams]</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                  <span>2,000+ Educators, Librarians &amp; Youths Trained Across Nigeria</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {CORPORATE_PRICING_TIERS.map((tier) => (
+              <div
+                key={tier.name}
+                className="bg-white border-2 border-slate-200 hover:border-[#d4af37] rounded-xl p-6 flex flex-col justify-between space-y-4 transition-colors"
+              >
+                <div className="space-y-2">
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#5624d0]">
+                    {tier.staffCount}
+                  </span>
+                  <h3 className="font-display text-lg font-extrabold text-[#0a192f]">{tier.name}</h3>
+                  <p className="font-display text-2xl font-extrabold text-[#0a192f] tabular-nums">
+                    {formatNaira(tier.priceNgn)}
+                  </p>
+                  <p className="text-xs font-semibold text-emerald-700">{tier.perStaff}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed pt-1">{tier.format}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTeamSize(`${tier.staffCount} (${formatNaira(tier.priceNgn)})`);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="w-full py-2.5 px-4 text-xs font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-lg cursor-pointer"
+                >
+                  Request Quote for {tier.staffCount}
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </section>
