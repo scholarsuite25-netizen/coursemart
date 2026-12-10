@@ -315,6 +315,12 @@ export type ParsedAppRoute =
   | { page: 'course-track'; track: 'ai-for-beginners' | 'ai-for-executives' }
   | { page: 'corporate-training' }
   | { page: 'domains' }
+  | { page: 'domain-detail'; domainName: string }
+  | { page: 'domains-how-it-works' }
+  | { page: 'domains-sell' }
+  | { page: 'admin-settings' }
+  | { page: 'vip' }
+  | { page: 'downloads' }
   | { page: 'verify-certificate'; certificateId?: string }
   | { page: 'trust-policy'; mode: 'privacy' | 'terms' | 'refund-policy' | 'contact' }
   | { page: 'blogs-hub' }
@@ -474,7 +480,18 @@ export function parseAppRoute(route: string): ParsedAppRoute {
     return { page: 'course-track', track: 'ai-for-executives' };
   }
   if (cleanPath === '/corporate-training') return { page: 'corporate-training' };
-  if (cleanPath === '/domains') return { page: 'domains' };
+  if (cleanPath === '/domains' || cleanPath === '/domainsale') return { page: 'domains' };
+  if (cleanPath === '/domains/how-it-works') return { page: 'domains-how-it-works' };
+  if (cleanPath === '/domains/sell') return { page: 'domains-sell' };
+  if (cleanPath.startsWith('/domains/')) {
+    const domainName = cleanPath.replace('/domains/', '').split('/')[0];
+    if (domainName) return { page: 'domain-detail', domainName };
+  }
+  if (cleanPath === '/admin/settings') return { page: 'admin-settings' };
+  if (cleanPath === '/vip') return { page: 'vip' };
+  if (cleanPath === '/downloads') return { page: 'downloads' };
+  if (cleanPath === '/ai') return { page: 'course-track', track: 'ai-for-beginners' };
+  if (cleanPath === '/training') return { page: 'corporate-training' };
   if (cleanPath === '/blogs' || cleanPath === '/blog') return { page: 'blogs-hub' };
   if (cleanPath.startsWith('/blogs/category/')) {
     const catSlug = cleanPath.replace('/blogs/category/', '');

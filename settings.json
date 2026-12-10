@@ -1,0 +1,54 @@
+{
+  "siteName": "Digital Wealth Creators",
+  "whatsappNumber": "+2348034710699",
+  "email": "support@digitalwealthcreators.org.ng",
+  "paystackPublicKey": "",
+  "stripePublicKey": "",
+  "paypalEmail": "",
+  "usdToNgnRate": 1500,
+  "commissionPercent": 15,
+  "vipPassword": "DWC2026",
+  "googleAnalyticsId": "",
+  "marketplaces": {
+    "afternic": {
+      "username": "",
+      "storeLink": ""
+    },
+    "sedo": {
+      "username": "",
+      "storeLink": "",
+      "apiKey": ""
+    },
+    "dan": {
+      "username": "",
+      "storeLink": ""
+    },
+    "atom": {
+      "username": "",
+      "storeLink": ""
+    },
+    "namecheap": {
+      "username": "",
+      "storeLink": ""
+    },
+    "flippa": {
+      "username": "",
+      "storeLink": ""
+    },
+    "escrow": {
+      "email": "",
+      "link": "",
+      "note": "For international buyers, we use Escrow.com"
+    },
+    "namesilo": {
+      "username": "",
+      "storeLink": "",
+      "note": "Commission 7.5%"
+    },
+    "spaceship": {
+      "username": "",
+      "storeLink": "",
+      "note": "Commission ~5%"
+    }
+  }
+}

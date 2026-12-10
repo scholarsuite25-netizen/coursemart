@@ -1,0 +1,65 @@
+{
+  "_howToAddADomain": "HOW TO ADD A DOMAIN: Copy one block inside the domains list below, paste it after the previous block with a comma, and change name, priceNGN, priceUSD, status (Available or Sold), category, tld, and listedOn.",
+  "domains": [
+    {
+      "name": "naijaaistudio.com",
+      "priceNGN": 450000,
+      "priceUSD": 300,
+      "status": "Available",
+      "category": "AI & Tech",
+      "tld": ".com",
+      "whyValuable": "Short, memorable .com domain ideal for a Nigerian AI agency, automation studio, or SaaS platform.",
+      "listedOn": ["Afternic", "Sedo", "Dan", "Atom", "Spaceship"]
+    },
+    {
+      "name": "lagospayhub.com",
+      "priceNGN": 750000,
+      "priceUSD": 500,
+      "status": "Available",
+      "category": "Fintech",
+      "tld": ".com",
+      "whyValuable": "Strong brandable fintech .com combining Africa's largest commercial city with payments.",
+      "listedOn": ["Afternic", "Sedo", "Escrow.com", "Namecheap"]
+    },
+    {
+      "name": "abujarealty.ng",
+      "priceNGN": 300000,
+      "priceUSD": 200,
+      "status": "Available",
+      "category": "Real Estate",
+      "tld": ".ng",
+      "whyValuable": "Exact-match geo domain for Abuja property listings, agencies, and real estate developers.",
+      "listedOn": ["Afternic", "Flippa", "NameSilo"]
+    },
+    {
+      "name": "africacodeacademy.org",
+      "priceNGN": 525000,
+      "priceUSD": 350,
+      "status": "Available",
+      "category": "Education",
+      "tld": ".org",
+      "whyValuable": "Authoritative .org domain suited for tech bootcamps, fellowships, and non-profit coding initiatives.",
+      "listedOn": ["Sedo", "Dan", "Namecheap", "Escrow.com"]
+    },
+    {
+      "name": "digitalwealth.ai",
+      "priceNGN": 1200000,
+      "priceUSD": 800,
+      "status": "Available",
+      "category": "AI & Tech",
+      "tld": ".ai",
+      "whyValuable": "High-value .ai category killer for wealth tech, AI education, or financial automation.",
+      "listedOn": ["Afternic", "Atom", "Spaceship", "Escrow.com"]
+    },
+    {
+      "name": "nigeriatechweek.com",
+      "priceNGN": 225000,
+      "priceUSD": 150,
+      "status": "Sold",
+      "category": "Events",
+      "tld": ".com",
+      "whyValuable": "Event and conference brand domain with strong regional tech recognition.",
+      "listedOn": ["NameSilo", "Flippa"]
+    }
+  ]
+}

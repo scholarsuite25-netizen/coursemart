@@ -100,6 +100,41 @@ const DomainsOfferPage = lazy(() =>
     default: m.DomainsOfferPage,
   }))
 );
+const DomainsMarketplacePage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.DomainsMarketplacePage,
+  }))
+);
+const DomainDetailPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.DomainDetailPage,
+  }))
+);
+const DomainsHowItWorksPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.DomainsHowItWorksPage,
+  }))
+);
+const DomainsSellPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.DomainsSellPage,
+  }))
+);
+const AdminDomainSettingsPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.AdminDomainSettingsPage,
+  }))
+);
+const VipPasswordPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.VipPasswordPage,
+  }))
+);
+const DownloadsHubPage = lazy(() =>
+  import('./components/domains/DomainFlippingPages').then((m) => ({
+    default: m.DownloadsHubPage,
+  }))
+);
 const MemberPromptVaultPage = lazy(() =>
   import('./components/vault/MemberPromptVaultPage').then((m) => ({
     default: m.MemberPromptVaultPage,
@@ -293,7 +328,25 @@ function AppRouter() {
       content = <CorporateTrainingPage />;
       break;
     case 'domains':
-      content = <DomainsOfferPage />;
+      content = <DomainsMarketplacePage />;
+      break;
+    case 'domain-detail':
+      content = <DomainDetailPage domainName={parsed.domainName} />;
+      break;
+    case 'domains-how-it-works':
+      content = <DomainsHowItWorksPage />;
+      break;
+    case 'domains-sell':
+      content = <DomainsSellPage />;
+      break;
+    case 'admin-settings':
+      content = <AdminDomainSettingsPage />;
+      break;
+    case 'vip':
+      content = <VipPasswordPage />;
+      break;
+    case 'downloads':
+      content = <DownloadsHubPage />;
       break;
     case 'verify-certificate':
       content = <VerifyCertificatePage certificateId={parsed.certificateId} />;

@@ -1983,6 +1983,27 @@ export function createApiApp() {
             ? Math.round(baseTrackPrice * 0.8)
             : baseTrackPrice;
         authoritativeAmount = true;
+      } else if (typeof meta.domainName === 'string' && meta.domainName.trim()) {
+        const domainTarget = meta.domainName.trim().toLowerCase();
+        try {
+          const domainsFile = path.join(process.cwd(), 'domains.json');
+          const parsed = JSON.parse(fs.readFileSync(domainsFile, 'utf8')) as {
+            domains?: Array<{ name?: string; priceNGN?: number; status?: string }>;
+          };
+          const found = (parsed.domains || []).find(
+            (d) =>
+              d.name?.toLowerCase() === domainTarget &&
+              d.status !== 'Sold' &&
+              typeof d.priceNGN === 'number' &&
+              d.priceNGN > 0
+          );
+          if (found && found.priceNGN) {
+            rawAmount = found.priceNGN;
+            authoritativeAmount = true;
+          }
+        } catch {
+          // ignore if domains.json unreadable
+        }
       }
     }
 
@@ -3759,6 +3780,77 @@ export function createApiApp() {
 
   app.post('/api/domain-offer', async (req, res) => {
     await handleGoogleSheetForward('domain_offer', req, res);
+  });
+
+  app.post('/api/domains/sell', async (req, res) => {
+    await handleGoogleSheetForward('domain_offer', req, res);
+  });
+
+  function readDomainConfigFromDisk() {
+    let domains: unknown[] = [];
+    let settings: Record<string, unknown> = {};
+    try {
+      const dPath = path.join(process.cwd(), 'domains.json');
+      if (fs.existsSync(dPath)) {
+        const parsed = JSON.parse(fs.readFileSync(dPath, 'utf8')) as { domains?: unknown[] };
+        if (Array.isArray(parsed.domains)) domains = parsed.domains;
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      const sPath = path.join(process.cwd(), 'settings.json');
+      if (fs.existsSync(sPath)) {
+        settings = JSON.parse(fs.readFileSync(sPath, 'utf8')) as Record<string, unknown>;
+      }
+    } catch {
+      // ignore
+    }
+    return { domains, settings };
+  }
+
+  app.get('/api/domains/data', async (_req, res) => {
+    const disk = readDomainConfigFromDisk();
+    const storedSettings = await readStoreKeyValue('domain_settings');
+    const mergedSettings =
+      storedSettings && typeof storedSettings === 'object'
+        ? { ...disk.settings, ...(storedSettings as Record<string, unknown>) }
+        : disk.settings;
+    res.json({
+      ok: true,
+      domains: disk.domains,
+      settings: mergedSettings,
+    });
+  });
+
+  app.put('/api/domains/settings', async (req, res) => {
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+    await writeStoreKeyValue('domain_settings', body);
+    try {
+      const sPath = path.join(process.cwd(), 'settings.json');
+      fs.writeFileSync(sPath, JSON.stringify(body, null, 2), 'utf8');
+    } catch {
+      // Vercel read-only filesystem: KV store already persisted above
+    }
+    res.json({ ok: true, settings: body });
+  });
+
+  app.post('/api/domains/vip-unlock', async (req, res) => {
+    const { password } = (req.body || {}) as { password?: string };
+    const disk = readDomainConfigFromDisk();
+    const storedSettings = await readStoreKeyValue('domain_settings');
+    const merged =
+      storedSettings && typeof storedSettings === 'object'
+        ? { ...disk.settings, ...(storedSettings as Record<string, unknown>) }
+        : disk.settings;
+    const expected = typeof merged.vipPassword === 'string' && merged.vipPassword.trim()
+      ? merged.vipPassword.trim()
+      : 'DWC2026';
+    if (String(password || '').trim() === expected) {
+      res.json({ ok: true, unlocked: true });
+      return;
+    }
+    res.status(401).json({ ok: false, error: 'Incorrect VIP password.' });
   });
 
   app.get('/api/admin/referrals', async (req, res) => {

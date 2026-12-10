@@ -13,6 +13,21 @@
       ],
       "destination": "https://digitalwealthcreators.org.ng/$1",
       "permanent": true
+    },
+    {
+      "source": "/ai",
+      "destination": "/courses/ai-for-beginners",
+      "permanent": true
+    },
+    {
+      "source": "/training",
+      "destination": "/corporate-training",
+      "permanent": true
+    },
+    {
+      "source": "/domainsale",
+      "destination": "/domains",
+      "permanent": true
     }
   ],
   "headers": [
