@@ -75,6 +75,19 @@ const CommunityPage = lazy(() =>
 const SalesFunnelPage = lazy(() =>
   import('./components/funnel/SalesFunnelPage').then((m) => ({ default: m.SalesFunnelPage }))
 );
+const MasterclassPage = lazy(() =>
+  import('./components/funnel/LeadCapturePages').then((m) => ({ default: m.MasterclassPage }))
+);
+const CourseTrackCheckoutPage = lazy(() =>
+  import('./components/funnel/LeadCapturePages').then((m) => ({
+    default: m.CourseTrackCheckoutPage,
+  }))
+);
+const CorporateTrainingPage = lazy(() =>
+  import('./components/funnel/LeadCapturePages').then((m) => ({
+    default: m.CorporateTrainingPage,
+  }))
+);
 const MemberPromptVaultPage = lazy(() =>
   import('./components/vault/MemberPromptVaultPage').then((m) => ({
     default: m.MemberPromptVaultPage,
@@ -254,6 +267,15 @@ function AppRouter() {
       break;
     case 'promoter':
       content = <PromoterProfilePage />;
+      break;
+    case 'masterclass':
+      content = <MasterclassPage />;
+      break;
+    case 'course-track':
+      content = <CourseTrackCheckoutPage track={parsed.track} />;
+      break;
+    case 'corporate-training':
+      content = <CorporateTrainingPage />;
       break;
     case 'verify-certificate':
       content = <VerifyCertificatePage certificateId={parsed.certificateId} />;

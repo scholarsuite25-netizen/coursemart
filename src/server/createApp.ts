@@ -1971,6 +1971,12 @@ export function createApiApp() {
           rawAmount = event.price;
           authoritativeAmount = true;
         }
+      } else if (
+        meta.trackSlug === 'ai-for-beginners' ||
+        meta.trackSlug === 'ai-for-executives'
+      ) {
+        rawAmount = meta.trackSlug === 'ai-for-executives' ? 25000 : 10000;
+        authoritativeAmount = true;
       }
     }
 
@@ -3553,6 +3559,65 @@ export function createApiApp() {
       paystackUsdCheckoutEnabled: false,
       note: 'USD is scoped as price display only. Checkout settles in NGN via Paystack pending business owner international processor decision.',
     });
+  });
+
+  // Google Sheet Webhook Proxy Routes (/api/lead, /api/enroll, /api/corporate-lead)
+  async function handleGoogleSheetForward(
+    type: 'lead' | 'enroll' | 'corporate',
+    req: Request,
+    res: Response
+  ): Promise<void> {
+    if (!checkRateLimit(req.ip || 'unknown', `sheet-${type}`, 20, 60_000)) {
+      res.status(429).json({ success: false, error: 'Too many submissions. Please wait a minute.' });
+      return;
+    }
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const payload = {
+        type,
+        ...body,
+        submittedAt: new Date().toISOString(),
+      };
+      const raw = await readStoreKeyValue('sheet_submissions');
+      const existing = Array.isArray(raw) ? raw : [];
+      await writeStoreKeyValue('sheet_submissions', [payload, ...existing].slice(0, 500));
+
+      const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL?.trim();
+      if (!webhookUrl) {
+        res.json({
+          success: true,
+          storedLocally: true,
+          data: { message: 'Saved locally; set GOOGLE_SHEET_WEBHOOK_URL in Vercel env to sync to Google Sheets.' },
+        });
+        return;
+      }
+
+      const sheetResp = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await sheetResp.json().catch(() => ({ ok: sheetResp.ok }));
+      if (!sheetResp.ok) {
+        res.status(502).json({ success: false, error: 'Google Sheet webhook error.', data });
+        return;
+      }
+      res.json({ success: true, data });
+    } catch {
+      res.status(500).json({ success: false });
+    }
+  }
+
+  app.post('/api/lead', async (req, res) => {
+    await handleGoogleSheetForward('lead', req, res);
+  });
+
+  app.post('/api/enroll', async (req, res) => {
+    await handleGoogleSheetForward('enroll', req, res);
+  });
+
+  app.post('/api/corporate-lead', async (req, res) => {
+    await handleGoogleSheetForward('corporate', req, res);
   });
 
   app.get('/api/admin/referrals', async (req, res) => {
