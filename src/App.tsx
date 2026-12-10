@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
+import { MessageCircle } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AnnouncementBar } from './components/storefront/AnnouncementBar';
 import { CartDrawer } from './components/storefront/CartDrawer';
@@ -16,6 +17,7 @@ const EnquiryAssistantWidget = lazy(() =>
 
 import { parseAppRoute } from './utils/catalogAndBlogs';
 import { initSessionRecording } from './utils/sessionRecording';
+import { buildWhatsAppUrl } from './utils/whatsapp';
 
 // Route-level code splitting: only the shell and the default landing page load
 // up front; every other page arrives as its own chunk on first navigation.
@@ -77,6 +79,11 @@ const SalesFunnelPage = lazy(() =>
 );
 const MasterclassPage = lazy(() =>
   import('./components/funnel/LeadCapturePages').then((m) => ({ default: m.MasterclassPage }))
+);
+const MasterclassThankYouPage = lazy(() =>
+  import('./components/funnel/LeadCapturePages').then((m) => ({
+    default: m.MasterclassThankYouPage,
+  }))
 );
 const CourseTrackCheckoutPage = lazy(() =>
   import('./components/funnel/LeadCapturePages').then((m) => ({
@@ -276,6 +283,9 @@ function AppRouter() {
     case 'masterclass':
       content = <MasterclassPage />;
       break;
+    case 'masterclass-thank-you':
+      content = <MasterclassThankYouPage />;
+      break;
     case 'course-track':
       content = <CourseTrackCheckoutPage track={parsed.track} />;
       break;
@@ -323,6 +333,19 @@ function AppRouter() {
           <EnquiryAssistantWidget />
         </Suspense>
       )}
+
+      <a
+        href={buildWhatsAppUrl(
+          'Hello Digital Wealth Creators! I have a question about the Free Masterclass & AI courses.'
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Digital Wealth Creators on WhatsApp"
+        className="fixed bottom-6 left-6 z-40 h-12 px-4 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xl border border-emerald-400/40 flex items-center gap-2 hover:scale-105 transition-all duration-200"
+      >
+        <MessageCircle className="w-5 h-5 shrink-0" />
+        <span className="text-xs font-bold tracking-wide">WhatsApp Us</span>
+      </a>
 
       {!isLoginPage && <PwaInstallPrompt />}
 

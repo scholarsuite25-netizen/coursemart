@@ -311,6 +311,7 @@ export type ParsedAppRoute =
   | { page: 'events' }
   | { page: 'promoter' }
   | { page: 'masterclass' }
+  | { page: 'masterclass-thank-you' }
   | { page: 'course-track'; track: 'ai-for-beginners' | 'ai-for-executives' }
   | { page: 'corporate-training' }
   | { page: 'domains' }
@@ -465,6 +466,7 @@ export function parseAppRoute(route: string): ParsedAppRoute {
     return { page: 'digital-hub' };
   }
   if (cleanPath === '/masterclass') return { page: 'masterclass' };
+  if (cleanPath === '/masterclass/thank-you') return { page: 'masterclass-thank-you' };
   if (cleanPath === '/courses/ai-for-beginners') {
     return { page: 'course-track', track: 'ai-for-beginners' };
   }

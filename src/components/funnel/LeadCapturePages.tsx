@@ -52,6 +52,7 @@ export function MasterclassPage() {
       if (!resp.ok) throw new Error('Unable to register right now.');
       setSubmitted(true);
       showToast('Seat reserved for the Free DWC Masterclass!');
+      navigate('/masterclass/thank-you');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to submit registration.');
     } finally {
@@ -113,7 +114,7 @@ export function MasterclassPage() {
                   className="w-full py-2.5 px-4 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-600 rounded-md inline-flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Confirm on WhatsApp</span>
+                  <span>Join WhatsApp Group</span>
                 </a>
                 <button
                   type="button"
@@ -187,6 +188,57 @@ export function MasterclassPage() {
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export function MasterclassThankYouPage() {
+  const { navigate } = useStore();
+  const whatsappGroupHref = buildWhatsAppUrl(
+    'Hello Digital Wealth Creators! I just registered for the Free Masterclass and want to join the WhatsApp Group.'
+  );
+
+  return (
+    <main className="pb-20 bg-white">
+      <SeoHead
+        title="Seat Reserved — Join Masterclass WhatsApp Group | Digital Wealth Creators"
+        description="Thank you for registering for the Free Digital Wealth Creators (DWC) Masterclass. Join the WhatsApp Group for class link and updates."
+        canonical={`${DEFAULT_SITE_URL}/masterclass/thank-you`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+      />
+
+      <section className="max-w-2xl mx-auto px-4 py-16">
+        <div className="bg-white rounded-2xl border-2 border-[#d4af37] shadow-xl p-8 text-center space-y-5">
+          <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0a192f]">
+            Thank You — Your Seat Is Reserved!
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
+            Your registration for the Free AI &amp; Digital Wealth Masterclass has been saved. Click the button below to join the WhatsApp group and receive your live class link, reminders, and starter checklist.
+          </p>
+
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a
+              href={whatsappGroupHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-6 py-3.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg inline-flex items-center justify-center gap-2 shadow-md transition-colors"
+            >
+              <MessageCircle className="w-5 h-5" />
+              <span>Join WhatsApp Group</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => navigate('/courses/ai-for-beginners')}
+              className="w-full sm:w-auto px-6 py-3.5 text-sm font-bold text-[#0a192f] border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+            >
+              Explore AI for Beginners
+            </button>
           </div>
         </div>
       </section>
