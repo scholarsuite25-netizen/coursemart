@@ -10,6 +10,12 @@ import {
   type ActiveEmailProvider,
   type EmailProviderName,
 } from '../utils/emailProvider.ts';
+import {
+  DWC_REPLY_TO,
+  DWC_RESEND_FROM,
+  sendFormNotificationEmail,
+  sendResendEmail,
+} from '../../lib/resend.ts';
 import { sanitizePaystackChannels } from '../utils/paystack.ts';
 import { escapeHtml, isDisposableEmailDomain, sanitizeEmailHeader } from '../utils/sanitize.ts';
 import { OtpManager, type OtpRecord, type OtpStore } from '../utils/otpAndImporter.ts';
@@ -3609,8 +3615,14 @@ export function createApiApp() {
       const existing = Array.isArray(raw) ? raw : [];
       await writeStoreKeyValue('sheet_submissions', [payload, ...existing].slice(0, 500));
 
+      // Send notification email via central Resend helper (From samuel@, Reply-To sbomotoso@gmail.com)
+      const emailPromise = sendFormNotificationEmail({ formType: type, payload }).catch(() => ({
+        ok: false,
+      }));
+
       const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL?.trim();
       if (!webhookUrl) {
+        await emailPromise;
         res.json({
           success: true,
           storedLocally: true,
@@ -3619,11 +3631,14 @@ export function createApiApp() {
         return;
       }
 
-      const sheetResp = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const [sheetResp] = await Promise.all([
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+        emailPromise,
+      ]);
       const data = await sheetResp.json().catch(() => ({ ok: sheetResp.ok }));
       if (!sheetResp.ok) {
         res.status(502).json({ success: false, error: 'Google Sheet webhook error.', data });
@@ -3781,6 +3796,38 @@ export function createApiApp() {
   app.post('/api/domain-offer', async (req, res) => {
     await handleGoogleSheetForward('domain_offer', req, res);
   });
+
+  const handleTestEmail = async (_req: Request, res: Response) => {
+    const result = await sendResendEmail({
+      from: DWC_RESEND_FROM,
+      to: 'sbomotoso@gmail.com',
+      replyTo: DWC_REPLY_TO,
+      subject: 'Resend Test - DWC Works',
+      html: '<p>Your samuel@ email is working</p>',
+      text: 'Your samuel@ email is working',
+    });
+    if (!result.ok) {
+      res.status(500).json({
+        ok: false,
+        from: DWC_RESEND_FROM,
+        replyTo: DWC_REPLY_TO,
+        to: 'sbomotoso@gmail.com',
+        error: result.error,
+      });
+      return;
+    }
+    res.json({
+      ok: true,
+      id: result.id,
+      from: DWC_RESEND_FROM,
+      replyTo: DWC_REPLY_TO,
+      to: 'sbomotoso@gmail.com',
+      subject: 'Resend Test - DWC Works',
+      message: 'Your samuel@ email is working',
+    });
+  };
+  app.get('/api/test-email', handleTestEmail);
+  app.post('/api/test-email', handleTestEmail);
 
   app.post('/api/domains/sell', async (req, res) => {
     await handleGoogleSheetForward('domain_offer', req, res);

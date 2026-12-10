@@ -21,7 +21,7 @@ export interface ProviderHttpRequest {
 }
 
 const DEFAULT_EMAILBUMP_URL = 'https://emailbump.com/api/v1/emails';
-const DEFAULT_FROM_ADDRESS = 'Digital Wealth Creators <onboarding@resend.dev>';
+const DEFAULT_FROM_ADDRESS = 'Digital Wealth Creators <samuel@digitalwealthcreators.org.ng>';
 
 function cleanKey(value: string | undefined): string | null {
   const trimmed = (value || '').trim();
@@ -153,6 +153,7 @@ export function buildProviderEmailRequest(
       body: {
         from: resolution.fromAddress,
         to: [recipient.email],
+        reply_to: 'sbomotoso@gmail.com',
         subject,
         html,
       },
