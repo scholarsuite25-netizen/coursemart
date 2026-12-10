@@ -306,6 +306,6 @@ describe('SEO Schema: Schema.org JSON-LD Generators', () => {
     expect(resolveImageUrl('https://cdn.example.com/a.png', base)).toBe(
       'https://cdn.example.com/a.png'
     );
-    expect(resolveImageUrl(undefined, base)).toBe(`${base}/logo.png`);
+    expect(resolveImageUrl(undefined, base)).toBe(`${base}/images/dwc-logo.png`);
   });
 });

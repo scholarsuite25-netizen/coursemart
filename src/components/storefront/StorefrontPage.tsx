@@ -11,6 +11,7 @@ import {
   buildCourseSchema,
   buildOrganizationSchema,
   buildProductSchema,
+  buildPromoterPersonSchema,
   buildWebSiteSchema,
 } from '../../utils/seoSchema';
 import { SeoHead } from '../common/SeoHead';
@@ -54,6 +55,7 @@ export function StorefrontPage() {
 
     return [
       buildOrganizationSchema(DEFAULT_SITE_URL),
+      buildPromoterPersonSchema(DEFAULT_SITE_URL),
       buildWebSiteSchema(DEFAULT_SITE_URL),
       ...itemSchemas,
     ];

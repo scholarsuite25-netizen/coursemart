@@ -31,6 +31,9 @@ import {
   Star,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { SeoHead } from '../common/SeoHead';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
+import { buildPromoterPersonSchema } from '../../utils/seoSchema';
 import { InteractiveCalendar } from './InteractiveCalendar';
 import { FacilitatorBookingModal } from './FacilitatorBookingModal';
 import { MentorshipBookingModal, MENTORSHIP_SERVICES } from './MentorshipBookingModal';
@@ -67,6 +70,14 @@ export function PromoterProfilePage() {
 
   return (
     <div className="min-h-screen bg-[#070d18] text-slate-100 selection:bg-[#f5c451] selection:text-slate-950 pb-20 font-sans">
+      <SeoHead
+        title="Samuel B. Omotoso (S. B. Omotoso) — Lead Promoter, Digital Wealth Creators (DWC)"
+        description="Official executive profile of Samuel B. Omotoso (FCIA, MILR, M.Sc. Social Work, PGD Mass Communication, B.A. English, MNIM), Lead Promoter of Digital Wealth Creators (DWC)."
+        canonical={`${DEFAULT_SITE_URL}/promoter`}
+        ogType="profile"
+        ogImage={`${DEFAULT_SITE_URL}/images/sb-omotoso-profile.jpg`}
+        jsonLd={buildPromoterPersonSchema(DEFAULT_SITE_URL)}
+      />
       {/* 1. HERO SECTION: EXECUTIVE COMMAND CENTER */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#0a1526] via-[#091220] to-[#070d18] text-white pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80">
         {/* Subtle ambient lighting */}

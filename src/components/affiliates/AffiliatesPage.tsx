@@ -10,6 +10,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { SeoHead } from '../common/SeoHead';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
 import type { AffiliateProfile } from '../../types/marketplace';
 import {
   AFFILIATE_MIN_PAYOUT_NGN,
@@ -143,6 +145,12 @@ export function AffiliatesPage() {
 
   return (
     <main className="pb-20 bg-slate-50 min-h-screen">
+      <SeoHead
+        title="Partner & Affiliate Program — Digital Wealth Creators (DWC)"
+        description="Earn commissions promoting Digital Wealth Creators (DWC) courses, toolkits, and memberships with 30-day tracked attribution."
+        canonical={`${DEFAULT_SITE_URL}/affiliates`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+      />
       {/* Navy & Gold Header */}
       <section className="bg-[#0a192f] text-white border-b-4 border-[#d4af37]">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-8 py-12 space-y-4">

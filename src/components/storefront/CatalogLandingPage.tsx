@@ -12,6 +12,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { SeoHead } from '../common/SeoHead';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
 import { dedupeProductsById } from '../../data/catalogAuthority';
 import type {
   DifficultyLevel,
@@ -208,6 +210,12 @@ export function CatalogLandingPage({ scope }: CatalogLandingPageProps) {
 
   return (
     <main className="pb-16">
+      <SeoHead
+        title={`${pageMeta.title} — Digital Wealth Creators (DWC)`}
+        description={pageMeta.description}
+        canonical={`${DEFAULT_SITE_URL}${typeof window !== 'undefined' ? window.location.pathname : '/catalog'}`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+      />
       {/* Navy Blue & Gold Dedicated Page Header */}
       <section className="bg-[#0a192f] text-white border-b-2 border-[#d4af37]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-10 lg:py-12 space-y-6">

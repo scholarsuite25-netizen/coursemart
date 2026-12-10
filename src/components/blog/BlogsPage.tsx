@@ -18,6 +18,8 @@ import { formatNaira } from '../../utils/currency';
 import { formatProductTypeLabel } from '../../utils/theme';
 import { ProductThumbnail } from '../common/ProductThumbnail';
 import { ShareButton } from '../common/ShareButton';
+import { SeoHead } from '../common/SeoHead';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
 
 interface BlogsPageProps {
   activeCategory?: BlogCategory;
@@ -62,6 +64,12 @@ export function BlogsPage({ activeCategory }: BlogsPageProps) {
 
   return (
     <main className="pb-16 bg-white">
+      <SeoHead
+        title={`${activeCategory ? `${activeCategory} Articles` : 'Editorial Insights & Guides'} — Digital Wealth Creators (DWC)`}
+        description="Practical playbooks on AI literacy, vibe coding, digital products, leadership, and software deployment from Digital Wealth Creators (DWC)."
+        canonical={`${DEFAULT_SITE_URL}${activeCategory ? `/blogs/category/${encodeURIComponent(activeCategory.toLowerCase())}` : '/blogs'}`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+      />
       {/* Navy Blue & Gold Editorial Masthead */}
       <section className="bg-[#0a192f] text-white border-b-2 border-[#d4af37]">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-10 lg:py-12 space-y-6">

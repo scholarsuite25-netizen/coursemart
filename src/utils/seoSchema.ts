@@ -9,7 +9,7 @@ export function buildOrganizationSchema(baseUrl?: string): Record<string, any> {
     name: 'Digital Wealth Creators',
     alternateName: 'DWC',
     url: base,
-    logo: `${base}/logo.png`,
+    logo: `${base}/images/dwc-logo.png`,
     sameAs: [
       'https://t.me/digitalwealthcreators',
       'https://wa.me/2348034710699',
@@ -40,6 +40,28 @@ export function buildWebSiteSchema(baseUrl?: string): Record<string, any> {
       },
       'query-input': 'required name=search_term_string',
     },
+  };
+}
+
+export function buildPromoterPersonSchema(baseUrl?: string): Record<string, any> {
+  const base = cleanBaseUrl(baseUrl);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Samuel B. Omotoso',
+    alternateName: 'S. B. Omotoso',
+    jobTitle: 'Lead Promoter & Executive Educator',
+    description:
+      'S. B. Omotoso (FCIA, MILR, M.Sc. Social Work, PGD Mass Communication, B.A. English, MNIM) — Lead Promoter of Digital Wealth Creators (DWC), pioneer AI literacy educator, and corporate governance specialist.',
+    image: `${base}/images/sb-omotoso-profile.jpg`,
+    url: `${base}/promoter`,
+    email: 'support@digitalwealthcreators.org.ng',
+    worksFor: {
+      '@type': 'Organization',
+      name: 'Digital Wealth Creators',
+      url: base,
+    },
+    sameAs: ['https://wa.me/2348034710699'],
   };
 }
 
@@ -82,7 +104,7 @@ function toSafeIsoDate(dateVal?: string | number | Date | null): string | undefi
 }
 
 export function resolveImageUrl(imagePath?: unknown, base?: string): string {
-  const defaultImage = `${base}/logo.png`;
+  const defaultImage = `${base}/images/dwc-logo.png`;
   if (!imagePath || typeof imagePath !== 'string') return defaultImage;
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) return imagePath;
   return `${base}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`;

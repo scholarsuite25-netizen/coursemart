@@ -13,6 +13,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { SeoHead } from '../common/SeoHead';
+import { DEFAULT_SITE_URL } from '../../utils/seoHead';
 import {
   DEMO_CERTIFICATES,
   ISSUER_NAME,
@@ -214,6 +216,12 @@ export function VerifyCertificatePage({ certificateId }: VerifyCertificatePagePr
 
   return (
     <div className="min-h-[85vh] bg-slate-50 dark:bg-[#07101f] text-slate-900 dark:text-slate-100 py-10 px-4 sm:px-6 transition-colors">
+      <SeoHead
+        title="Verify Certificate — Digital Wealth Creators (DWC)"
+        description="Verify the authenticity of any Digital Wealth Creators (DWC) course completion certificate in our official registry."
+        canonical={`${DEFAULT_SITE_URL}/verify-certificate`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+      />
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Page Header */}
         <div className="text-center space-y-3">
