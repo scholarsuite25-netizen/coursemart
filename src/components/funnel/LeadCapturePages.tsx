@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
+  Clock,
   CreditCard,
   GraduationCap,
   MessageCircle,
+  Quote,
   ShieldCheck,
   Sparkles,
   Users,
@@ -191,6 +193,34 @@ export function MasterclassPage() {
           </div>
         </div>
       </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12">
+        <div className="mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+            Student Feedback
+          </span>
+          <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+            What Past Participants Say
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {COURSE_TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-5 h-5 text-[#d4af37]" />
+                <p className="text-sm text-slate-700 leading-relaxed">“{t.quote}”</p>
+              </div>
+              <footer className="pt-2 border-t border-slate-200">
+                <p className="text-xs font-bold text-[#0a192f]">{t.name}</p>
+                <p className="text-[11px] text-slate-500">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
@@ -234,12 +264,76 @@ export function MasterclassThankYouPage() {
             </a>
             <button
               type="button"
-              onClick={() => navigate('/courses/ai-for-beginners')}
+              onClick={() => navigate('/courses/ai-for-beginners?code=MASTERCLASS20')}
               className="w-full sm:w-auto px-6 py-3.5 text-sm font-bold text-[#0a192f] border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
             >
               Explore AI for Beginners
             </button>
           </div>
+
+          <div className="mt-8 pt-6 border-t border-slate-200 text-left bg-[#0a192f] text-white rounded-xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#d4af37]/20 text-[#f5c451] text-xs font-bold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Special Attendee Offer</span>
+              </span>
+              <span className="text-xs font-mono font-bold bg-white/10 px-2.5 py-1 rounded text-[#f5c451]">
+                Code: MASTERCLASS20
+              </span>
+            </div>
+            <h2 className="font-display text-xl font-extrabold">
+              Masterclass attendees get 20% off
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Lock in your 20% masterclass attendee discount right now using code <strong>MASTERCLASS20</strong> via Paystack checkout:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => navigate('/courses/ai-for-beginners?code=MASTERCLASS20')}
+                className="w-full py-3 px-4 text-xs sm:text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <CreditCard className="w-4 h-4 shrink-0" />
+                <span>AI for Beginners — ₦8,000 (Paystack)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/courses/ai-for-executives?code=MASTERCLASS20')}
+                className="w-full py-3 px-4 text-xs sm:text-sm font-bold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <CreditCard className="w-4 h-4 shrink-0" />
+                <span>AI for Executives — ₦20,000 (Paystack)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12">
+        <div className="mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+            Student Feedback
+          </span>
+          <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+            What Past Participants Say
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {COURSE_TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-5 h-5 text-[#d4af37]" />
+                <p className="text-sm text-slate-700 leading-relaxed">“{t.quote}”</p>
+              </div>
+              <footer className="pt-2 border-t border-slate-200">
+                <p className="text-xs font-bold text-[#0a192f]">{t.name}</p>
+                <p className="text-[11px] text-slate-500">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))}
         </div>
       </section>
     </main>
@@ -275,6 +369,39 @@ const COURSE_TRACKS = {
   },
 } as const;
 
+const COURSE_TESTIMONIALS = [
+  {
+    name: 'Adebayo O. (Placeholder — Replace Later)',
+    role: 'Educator & School Administrator, Ibadan',
+    quote:
+      'Before this training I thought AI was only for programmers. Within one weekend I built a working digital resource hub for my students.',
+  },
+  {
+    name: 'Chidinma E. (Placeholder — Replace Later)',
+    role: 'SME Founder, Lagos',
+    quote:
+      'The step-by-step Nigerian-context workflows saved my team at least 10 hours every week on customer replies, proposals, and marketing.',
+  },
+  {
+    name: 'Tunde K. (Placeholder — Replace Later)',
+    role: 'Operations Lead, Abuja',
+    quote:
+      'Clear, practical, and zero fluff. Paystack enrollment was instant and the NDPA 2023 governance checklist alone was worth the fee.',
+  },
+] as const;
+
+function formatCountdown(msRemaining: number) {
+  const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return {
+    hours: String(hours).padStart(2, '0'),
+    minutes: String(minutes).padStart(2, '0'),
+    seconds: String(seconds).padStart(2, '0'),
+  };
+}
+
 export function CourseTrackCheckoutPage({
   track,
 }: {
@@ -285,9 +412,40 @@ export function CourseTrackCheckoutPage({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [discountCode, setDiscountCode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('code') || '').trim().toUpperCase();
+    }
+    return '';
+  });
+  const [msRemaining, setMsRemaining] = useState(48 * 60 * 60 * 1000);
   const [loading, setLoading] = useState(false);
   const [payUrl, setPayUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const key = 'dwc_masterclass_offer_deadline';
+    let deadline = Date.now() + 48 * 60 * 60 * 1000;
+    try {
+      const saved = window.localStorage.getItem(key);
+      if (saved && Number(saved) > Date.now()) {
+        deadline = Number(saved);
+      } else {
+        window.localStorage.setItem(key, String(deadline));
+      }
+    } catch {
+      // ignore storage errors
+    }
+    const tick = () => setMsRemaining(Math.max(0, deadline - Date.now()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const hasMasterclassDiscount = discountCode.trim().toUpperCase() === 'MASTERCLASS20';
+  const finalPriceNgn = hasMasterclassDiscount ? Math.round(info.priceNgn * 0.8) : info.priceNgn;
+  const countdown = formatCountdown(msRemaining);
 
   const handleEnrollAndPay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -311,13 +469,14 @@ export function CourseTrackCheckoutPage({
           whatsapp: cleanWhatsapp,
           courseSlug: info.slug,
           courseTitle: info.title,
-          priceNgn: info.priceNgn,
+          priceNgn: finalPriceNgn,
+          discountCode: hasMasterclassDiscount ? 'MASTERCLASS20' : '',
         }),
       }).catch(() => {});
 
       trackFunnelEvent('checkout_started', {
         trackSlug: info.slug,
-        totalNgn: info.priceNgn,
+        totalNgn: finalPriceNgn,
       });
 
       const psResp = await fetch('/api/paystack/initialize', {
@@ -325,13 +484,14 @@ export function CourseTrackCheckoutPage({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: cleanEmail,
-          amountNgn: info.priceNgn,
+          amountNgn: finalPriceNgn,
           reference: `DWC-${info.slug.toUpperCase().slice(0, 10)}-${Date.now().toString(36)}`,
           callbackUrl: `${typeof window !== 'undefined' ? window.location.origin : DEFAULT_SITE_URL}/library?tab=orders`,
           metadata: {
             trackSlug: info.slug,
             customerName: cleanName,
             whatsapp: cleanWhatsapp,
+            discountCode: hasMasterclassDiscount ? 'MASTERCLASS20' : '',
           },
         }),
       });
@@ -406,14 +566,32 @@ export function CourseTrackCheckoutPage({
               {info.title}
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{info.subtitle}</p>
-            <div className="flex items-baseline gap-3 pt-1 tabular-nums">
+            <div className="flex flex-wrap items-baseline gap-3 pt-1 tabular-nums">
               <span className="font-display text-3xl font-extrabold text-[#f5c451]">
-                {formatDisplayCurrency(info.priceNgn, displayCurrency, ngnPerUsd)}
+                {formatDisplayCurrency(finalPriceNgn, displayCurrency, ngnPerUsd)}
               </span>
+              {hasMasterclassDiscount && (
+                <span className="text-sm line-through text-slate-400">
+                  {formatDisplayCurrency(info.priceNgn, displayCurrency, ngnPerUsd)}
+                </span>
+              )}
               {displayCurrency === 'USD' && (
-                <span className="text-xs text-slate-300">({formatNaira(info.priceNgn)})</span>
+                <span className="text-xs text-slate-300">({formatNaira(finalPriceNgn)})</span>
               )}
               <span className="text-xs text-slate-400">One-time payment</span>
+            </div>
+
+            <div className="inline-flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-white/10 border border-[#d4af37]/40 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#f5c451]">
+                <Clock className="w-4 h-4" />
+                <span>Masterclass 20% Off Offer Ends In:</span>
+              </span>
+              <span className="font-mono font-extrabold text-white tracking-wider tabular-nums">
+                {countdown.hours}h : {countdown.minutes}m : {countdown.seconds}s
+              </span>
+              <span className="text-slate-300">
+                Use code <strong className="text-[#f5c451]">MASTERCLASS20</strong>
+              </span>
             </div>
             <ul className="space-y-2.5 pt-2 text-xs sm:text-sm text-slate-200">
               {info.outcomes.map((o) => (
@@ -481,13 +659,31 @@ export function CourseTrackCheckoutPage({
                   className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md"
                 />
               </div>
+              <div>
+                <label htmlFor="enr-code" className="block text-xs font-bold text-slate-700 mb-1">
+                  Masterclass Discount Code (optional)
+                </label>
+                <input
+                  id="enr-code"
+                  type="text"
+                  value={discountCode}
+                  onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
+                  placeholder="MASTERCLASS20 for 20% off"
+                  className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md uppercase"
+                />
+                {hasMasterclassDiscount && (
+                  <p className="text-[11px] font-semibold text-emerald-700 mt-1">
+                    20% Masterclass discount applied ({formatNaira(finalPriceNgn)})
+                  </p>
+                )}
+              </div>
               <button
                 type="submit"
                 disabled={loading}
                 className="w-full py-3 px-4 text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <CreditCard className="w-4 h-4" />
-                <span>{loading ? 'Connecting to Paystack...' : `Pay ${formatNaira(info.priceNgn)} Now`}</span>
+                <span>{loading ? 'Connecting to Paystack...' : `Pay ${formatNaira(finalPriceNgn)} Now`}</span>
               </button>
               {payUrl && (
                 <a
@@ -506,6 +702,34 @@ export function CourseTrackCheckoutPage({
               </button>
             </form>
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12">
+        <div className="mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+            Student Feedback
+          </span>
+          <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+            What Past Participants Say
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {COURSE_TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-5 h-5 text-[#d4af37]" />
+                <p className="text-sm text-slate-700 leading-relaxed">“{t.quote}”</p>
+              </div>
+              <footer className="pt-2 border-t border-slate-200">
+                <p className="text-xs font-bold text-[#0a192f]">{t.name}</p>
+                <p className="text-[11px] text-slate-500">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))}
         </div>
       </section>
     </main>
@@ -723,6 +947,34 @@ export function CorporateTrainingPage() {
           </div>
         </div>
       </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12">
+        <div className="mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+            Student Feedback
+          </span>
+          <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+            What Past Participants Say
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {COURSE_TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-5 h-5 text-[#d4af37]" />
+                <p className="text-sm text-slate-700 leading-relaxed">“{t.quote}”</p>
+              </div>
+              <footer className="pt-2 border-t border-slate-200">
+                <p className="text-xs font-bold text-[#0a192f]">{t.name}</p>
+                <p className="text-[11px] text-slate-500">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
@@ -885,6 +1137,34 @@ export function DomainsOfferPage() {
               </form>
             )}
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 lg:px-8 pt-12">
+        <div className="mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#5624d0]">
+            Student Feedback
+          </span>
+          <h2 className="font-display text-2xl font-extrabold text-[#0a192f] mt-1">
+            What Past Participants Say
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {COURSE_TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <Quote className="w-5 h-5 text-[#d4af37]" />
+                <p className="text-sm text-slate-700 leading-relaxed">“{t.quote}”</p>
+              </div>
+              <footer className="pt-2 border-t border-slate-200">
+                <p className="text-xs font-bold text-[#0a192f]">{t.name}</p>
+                <p className="text-[11px] text-slate-500">{t.role}</p>
+              </footer>
+            </blockquote>
+          ))}
         </div>
       </section>
     </main>

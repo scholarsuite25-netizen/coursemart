@@ -1975,7 +1975,13 @@ export function createApiApp() {
         meta.trackSlug === 'ai-for-beginners' ||
         meta.trackSlug === 'ai-for-executives'
       ) {
-        rawAmount = meta.trackSlug === 'ai-for-executives' ? 25000 : 10000;
+        const baseTrackPrice = meta.trackSlug === 'ai-for-executives' ? 25000 : 10000;
+        const discountCode =
+          typeof meta.discountCode === 'string' ? meta.discountCode.trim().toUpperCase() : '';
+        rawAmount =
+          discountCode === 'MASTERCLASS20'
+            ? Math.round(baseTrackPrice * 0.8)
+            : baseTrackPrice;
         authoritativeAmount = true;
       }
     }
@@ -3608,8 +3614,139 @@ export function createApiApp() {
     }
   }
 
+  // Masterclass Email + WhatsApp Follow-Up Sequence (Day 0 -> Day 1 -> Day 2)
+  type MasterclassFollowupStage = 'day0' | 'day1' | 'day2';
+  interface MasterclassLeadRecord {
+    id: string;
+    name: string;
+    email: string;
+    whatsapp?: string;
+    registeredAt: string;
+    sentStages: MasterclassFollowupStage[];
+    converted: boolean;
+  }
+
+  function buildMasterclassStageContent(
+    stage: MasterclassFollowupStage,
+    leadName: string,
+    siteUrl: string
+  ) {
+    const firstName = leadName.trim().split(/\s+/)[0] || 'Friend';
+    const waGroupLink =
+      'https://wa.me/2348034710699?text=' +
+      encodeURIComponent(
+        `Hello Digital Wealth Creators! I registered for the Free Masterclass (${leadName}) and want to join the WhatsApp Group.`
+      );
+    const beginnersLink = `${siteUrl}/courses/ai-for-beginners?code=MASTERCLASS20`;
+    const executivesLink = `${siteUrl}/courses/ai-for-executives?code=MASTERCLASS20`;
+
+    if (stage === 'day0') {
+      return {
+        subject: 'Welcome! Your DWC Masterclass Seat + WhatsApp Group Link',
+        html: `<p>Hi ${firstName},</p><p>Thank you for registering for the <strong>Free AI &amp; Digital Wealth Masterclass</strong> with Digital Wealth Creators (DWC).</p><p><strong>Next step:</strong> Click below to join our WhatsApp class group so you get the live link and starter checklist:</p><p><a href="${waGroupLink}">Join Masterclass WhatsApp Group</a></p><p>As a registered attendee, you also unlock <strong>20% OFF</strong> our paid courses with code <code>MASTERCLASS20</code>.</p>`,
+        waText: `Hi ${firstName}! Thank you for registering for the Free DWC AI Masterclass. Join our WhatsApp class group here so you don't miss the live link & starter checklist: ${waGroupLink}`,
+      };
+    }
+    if (stage === 'day1') {
+      return {
+        subject: 'Reminder: What You Will Learn in the DWC AI Masterclass',
+        html: `<p>Hi ${firstName},</p><p>Quick reminder about your <strong>Free AI &amp; Digital Wealth Masterclass</strong>! Here is what we will cover:</p><ul><li>How to use practical AI workflows to save hours every week</li><li>Turning ideas into real websites and digital products with zero coding</li><li>How to monetize your skills in Nigeria and globally</li></ul><p>Make sure you are in the WhatsApp group for updates: <a href="${waGroupLink}">Join WhatsApp Group</a></p>`,
+        waText: `Hi ${firstName}! Reminder for your Free DWC AI Masterclass. You'll learn practical AI workflows, building digital products without coding, and monetizing your skills. Need the group link? ${waGroupLink}`,
+      };
+    }
+    return {
+      subject: 'Masterclass 20% Off Offer (Code: MASTERCLASS20) — Enroll Today',
+      html: `<p>Hi ${firstName},</p><p>Thanks for joining the DWC Masterclass! Ready to go deeper? Masterclass attendees get <strong>20% OFF</strong> with code <code>MASTERCLASS20</code>:</p><ul><li><a href="${beginnersLink}">AI for Beginners (₦8,000 instead of ₦10,000) — Paystack Checkout</a></li><li><a href="${executivesLink}">AI for Executives (₦20,000 instead of ₦25,000) — Paystack Checkout</a></li></ul>`,
+      waText: `Hi ${firstName}! Thanks for attending the DWC AI Masterclass. Ready for the full step-by-step training? Masterclass attendees get 20% OFF with code MASTERCLASS20. Pay securely via Paystack here: ${beginnersLink} (or Executives: ${executivesLink})`,
+    };
+  }
+
+  async function processMasterclassFollowupSequence(nowMs = Date.now()) {
+    const rawLeads = await readStoreKeyValue('masterclass_leads');
+    const leads: MasterclassLeadRecord[] = Array.isArray(rawLeads) ? rawLeads : [];
+    const rawLogs = await readStoreKeyValue('masterclass_followup_logs');
+    const logs: Array<Record<string, unknown>> = Array.isArray(rawLogs) ? rawLogs : [];
+    const siteUrl = (
+      process.env.VITE_PUBLIC_SITE_URL || 'https://digitalwealthcreators.org.ng'
+    ).replace(/\/+$/, '');
+    const logsAdded: Array<Record<string, unknown>> = [];
+    let modified = false;
+
+    const updated = await Promise.all(
+      leads.map(async (lead) => {
+        if (lead.converted) return lead;
+        const elapsedHours = (nowMs - Date.parse(lead.registeredAt)) / (1000 * 60 * 60);
+        let stageToSend: MasterclassFollowupStage | null = null;
+        if (!lead.sentStages.includes('day0')) {
+          stageToSend = 'day0';
+        } else if (elapsedHours >= 24 && !lead.sentStages.includes('day1')) {
+          stageToSend = 'day1';
+        } else if (elapsedHours >= 48 && !lead.sentStages.includes('day2')) {
+          stageToSend = 'day2';
+        }
+        if (!stageToSend) return lead;
+
+        modified = true;
+        const content = buildMasterclassStageContent(stageToSend, lead.name, siteUrl);
+        await sendViaEmailService({
+          recipients: [{ email: lead.email, name: lead.name }],
+          subject: content.subject,
+          html: content.html,
+        }).catch(() => {});
+
+        const cleanWa = lead.whatsapp ? lead.whatsapp.replace(/\D/g, '') : '';
+        const whatsappUrl = cleanWa
+          ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(content.waText)}`
+          : undefined;
+        const entry = {
+          id: `mcf-${lead.id}-${stageToSend}`,
+          leadId: lead.id,
+          email: lead.email,
+          whatsapp: lead.whatsapp,
+          stage: stageToSend,
+          sentAt: new Date(nowMs).toISOString(),
+          whatsappUrl,
+        };
+        logsAdded.push(entry);
+        return { ...lead, sentStages: [...lead.sentStages, stageToSend] };
+      })
+    );
+
+    if (modified) {
+      await writeStoreKeyValue('masterclass_leads', updated.slice(0, 500));
+      await writeStoreKeyValue('masterclass_followup_logs', [...logsAdded, ...logs].slice(0, 500));
+    }
+    return { checked: leads.length, dispatched: logsAdded.length, logsAdded };
+  }
+
   app.post('/api/lead', async (req, res) => {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    if (body.source === 'masterclass' && typeof body.email === 'string' && body.email.includes('@')) {
+      const cleanEmail = body.email.trim().toLowerCase();
+      const cleanName = typeof body.name === 'string' ? body.name.trim() : 'Friend';
+      const cleanWa = typeof body.whatsapp === 'string' ? body.whatsapp.trim() : undefined;
+      const rawLeads = await readStoreKeyValue('masterclass_leads');
+      const leads: MasterclassLeadRecord[] = Array.isArray(rawLeads) ? rawLeads : [];
+      if (!leads.some((l) => l.email === cleanEmail)) {
+        const record: MasterclassLeadRecord = {
+          id: `mcl-${Date.now().toString(36)}`,
+          name: cleanName,
+          email: cleanEmail,
+          whatsapp: cleanWa,
+          registeredAt: new Date().toISOString(),
+          sentStages: [],
+          converted: false,
+        };
+        await writeStoreKeyValue('masterclass_leads', [record, ...leads].slice(0, 500));
+        await processMasterclassFollowupSequence().catch(() => {});
+      }
+    }
     await handleGoogleSheetForward('lead', req, res);
+  });
+
+  app.post('/api/masterclass-followup/process', async (_req, res) => {
+    const result = await processMasterclassFollowupSequence();
+    res.json({ ok: true, ...result });
   });
 
   app.post('/api/enroll', async (req, res) => {
