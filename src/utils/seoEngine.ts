@@ -16,6 +16,7 @@ export const STATIC_SITEMAP_ROUTES: SitemapRouteEntry[] = [
   { path: '/courses/ai-for-beginners', priority: 0.9, changefreq: 'weekly' },
   { path: '/courses/ai-for-executives', priority: 0.9, changefreq: 'weekly' },
   { path: '/corporate-training', priority: 0.8, changefreq: 'weekly' },
+  { path: '/domains', priority: 0.7, changefreq: 'weekly' },
   { path: '/promoter', priority: 0.8, changefreq: 'monthly' },
   { path: '/software', priority: 0.8, changefreq: 'weekly' },
   { path: '/digital-products', priority: 0.8, changefreq: 'weekly' },

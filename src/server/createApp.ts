@@ -3563,7 +3563,7 @@ export function createApiApp() {
 
   // Google Sheet Webhook Proxy Routes (/api/lead, /api/enroll, /api/corporate-lead)
   async function handleGoogleSheetForward(
-    type: 'lead' | 'enroll' | 'corporate',
+    type: 'lead' | 'enroll' | 'corporate' | 'domain_offer',
     req: Request,
     res: Response
   ): Promise<void> {
@@ -3618,6 +3618,10 @@ export function createApiApp() {
 
   app.post('/api/corporate-lead', async (req, res) => {
     await handleGoogleSheetForward('corporate', req, res);
+  });
+
+  app.post('/api/domain-offer', async (req, res) => {
+    await handleGoogleSheetForward('domain_offer', req, res);
   });
 
   app.get('/api/admin/referrals', async (req, res) => {

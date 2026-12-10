@@ -313,6 +313,7 @@ export type ParsedAppRoute =
   | { page: 'masterclass' }
   | { page: 'course-track'; track: 'ai-for-beginners' | 'ai-for-executives' }
   | { page: 'corporate-training' }
+  | { page: 'domains' }
   | { page: 'verify-certificate'; certificateId?: string }
   | { page: 'trust-policy'; mode: 'privacy' | 'terms' | 'refund-policy' | 'contact' }
   | { page: 'blogs-hub' }
@@ -471,6 +472,7 @@ export function parseAppRoute(route: string): ParsedAppRoute {
     return { page: 'course-track', track: 'ai-for-executives' };
   }
   if (cleanPath === '/corporate-training') return { page: 'corporate-training' };
+  if (cleanPath === '/domains') return { page: 'domains' };
   if (cleanPath === '/blogs') return { page: 'blogs-hub' };
   if (cleanPath.startsWith('/blogs/category/')) {
     const catSlug = cleanPath.replace('/blogs/category/', '');

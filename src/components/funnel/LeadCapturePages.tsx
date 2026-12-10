@@ -674,3 +674,167 @@ export function CorporateTrainingPage() {
     </main>
   );
 }
+
+export function DomainsOfferPage() {
+  const { showToast } = useStore();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [domainName, setDomainName] = useState('');
+  const [offerNgn, setOfferNgn] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim() || !domainName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter your name, valid email, and the domain name.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const resp = await fetch('/api/domain-offer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: sanitizePlainText(name, 100),
+          email: email.trim().toLowerCase(),
+          whatsapp: sanitizePlainText(whatsapp, 30),
+          notes: `Domain: ${sanitizePlainText(domainName, 120)} | Offer: ${sanitizePlainText(offerNgn || 'Negotiable', 60)}`,
+        }),
+      });
+      if (!resp.ok) throw new Error('Unable to submit domain offer.');
+      setSubmitted(true);
+      showToast('Domain offer submitted!');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Submission failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="pb-20 bg-white">
+      <SeoHead
+        title="Premium Domain Acquisition & Offers — Digital Wealth Creators (DWC)"
+        description="Submit a domain acquisition offer or custom domain inquiry directly to Digital Wealth Creators (DWC)."
+        canonical={`${DEFAULT_SITE_URL}/domains`}
+        ogImage={`${DEFAULT_SITE_URL}/images/dwc-logo.png`}
+        jsonLd={buildOrganizationSchema(DEFAULT_SITE_URL)}
+      />
+
+      <section className="bg-[#0a192f] text-white border-b-4 border-[#d4af37]">
+        <div className="max-w-3xl mx-auto px-4 lg:px-8 py-12 lg:py-16 space-y-6">
+          <div className="space-y-2 text-center">
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold">
+              Domain Acquisition &amp; Offer Desk
+            </h1>
+            <p className="text-sm text-slate-300">
+              Submit an offer or domain transfer inquiry directly to our portfolio desk.
+            </p>
+          </div>
+          <div className="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border-2 border-[#d4af37]">
+            {submitted ? (
+              <div className="text-center py-6 space-y-3">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                <h2 className="font-display text-xl font-bold text-[#0a192f]">Offer Received</h2>
+                <p className="text-xs text-slate-600">
+                  We have logged your offer for <strong>{domainName}</strong> and will respond within 24 hours.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                {error && (
+                  <p role="alert" className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded p-2.5">
+                    {error}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="dom-name" className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      id="dom-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="dom-email" className="block text-xs font-bold text-slate-700 mb-1">
+                      Email Address
+                    </label>
+                    <input
+                      id="dom-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label htmlFor="dom-domain" className="block text-xs font-bold text-slate-700 mb-1">
+                      Domain Name
+                    </label>
+                    <input
+                      id="dom-domain"
+                      type="text"
+                      required
+                      value={domainName}
+                      onChange={(e) => setDomainName(e.target.value)}
+                      placeholder="e.g. brandname.org.ng"
+                      className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="dom-offer" className="block text-xs font-bold text-slate-700 mb-1">
+                      Offer Amount (NGN / USD)
+                    </label>
+                    <input
+                      id="dom-offer"
+                      type="text"
+                      value={offerNgn}
+                      onChange={(e) => setOfferNgn(e.target.value)}
+                      placeholder="e.g. ₦250,000"
+                      className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="dom-wa" className="block text-xs font-bold text-slate-700 mb-1">
+                      WhatsApp (optional)
+                    </label>
+                    <input
+                      id="dom-wa"
+                      type="tel"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder="+234 803 000 0000"
+                      className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3 px-4 text-sm font-bold text-[#0a192f] bg-[#d4af37] hover:bg-[#e5bf45] rounded-md cursor-pointer disabled:opacity-60"
+                >
+                  {submitting ? 'Submitting Offer...' : 'Submit Domain Offer'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

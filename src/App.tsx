@@ -88,6 +88,11 @@ const CorporateTrainingPage = lazy(() =>
     default: m.CorporateTrainingPage,
   }))
 );
+const DomainsOfferPage = lazy(() =>
+  import('./components/funnel/LeadCapturePages').then((m) => ({
+    default: m.DomainsOfferPage,
+  }))
+);
 const MemberPromptVaultPage = lazy(() =>
   import('./components/vault/MemberPromptVaultPage').then((m) => ({
     default: m.MemberPromptVaultPage,
@@ -276,6 +281,9 @@ function AppRouter() {
       break;
     case 'corporate-training':
       content = <CorporateTrainingPage />;
+      break;
+    case 'domains':
+      content = <DomainsOfferPage />;
       break;
     case 'verify-certificate':
       content = <VerifyCertificatePage certificateId={parsed.certificateId} />;
