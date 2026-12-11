@@ -2,12 +2,24 @@
   "_howToAddADomain": "HOW TO ADD A DOMAIN: Copy one block inside the domains list below, paste it after the previous block with a comma, and change name, priceNGN, priceUSD, status (Available or Sold), category, tld, and listedOn.",
   "domains": [
     {
+      "name": "aibusinessprohub.com",
+      "priceNGN": 225000,
+      "priceUSD": 150,
+      "status": "Available",
+      "category": "International / AI Business",
+      "tld": ".com",
+      "featured": true,
+      "whyValuable": "Brandable international .com domain built for AI business agencies, SaaS hubs, B2B consulting, and global automation platforms.",
+      "listedOn": ["Afternic", "Sedo", "Dan", "Atom", "Namecheap", "Flippa", "Escrow.com", "NameSilo", "Spaceship"]
+    },
+    {
       "name": "test-domain-for-sale.com",
       "priceNGN": 1000,
       "priceUSD": 1,
       "status": "Sold",
       "category": "Test",
       "tld": ".com",
+      "featured": false,
       "whyValuable": "Test listing placeholder. Replace with your real domain when purchased.",
       "listedOn": []
     }

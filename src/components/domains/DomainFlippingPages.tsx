@@ -30,6 +30,7 @@ export interface DomainItem {
   status: 'Available' | 'Sold';
   category: string;
   tld: string;
+  featured?: boolean;
   whyValuable?: string;
   listedOn: string[];
 }
@@ -84,12 +85,35 @@ const DEFAULT_SETTINGS: DomainMarketplaceSettings = {
 
 const FALLBACK_DOMAINS: DomainItem[] = [
   {
+    name: 'aibusinessprohub.com',
+    priceNGN: 225000,
+    priceUSD: 150,
+    status: 'Available',
+    category: 'International / AI Business',
+    tld: '.com',
+    featured: true,
+    whyValuable:
+      'Brandable international .com domain built for AI business agencies, SaaS hubs, B2B consulting, and global automation platforms.',
+    listedOn: [
+      'Afternic',
+      'Sedo',
+      'Dan',
+      'Atom',
+      'Namecheap',
+      'Flippa',
+      'Escrow.com',
+      'NameSilo',
+      'Spaceship',
+    ],
+  },
+  {
     name: 'test-domain-for-sale.com',
     priceNGN: 1000,
     priceUSD: 1,
     status: 'Sold',
     category: 'Test',
     tld: '.com',
+    featured: false,
     whyValuable: 'Test listing placeholder. Replace with your real domain when purchased.',
     listedOn: [],
   },
@@ -164,6 +188,9 @@ export function DomainsMarketplacePage() {
         return true;
       })
       .sort((a, b) => {
+        if (Boolean(a.featured) !== Boolean(b.featured)) {
+          return a.featured ? -1 : 1;
+        }
         if (sortBy === 'price-asc') return a.priceNGN - b.priceNGN;
         if (sortBy === 'price-desc') return b.priceNGN - a.priceNGN;
         return a.name.localeCompare(b.name);
@@ -289,10 +316,18 @@ export function DomainsMarketplacePage() {
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5624d0] bg-[#5624d0]/10 px-2.5 py-0.5 rounded-full">
-                    <Tag className="w-3 h-3" />
-                    {domain.category}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {domain.featured && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0a192f] bg-[#d4af37] px-2.5 py-0.5 rounded-full">
+                        <Sparkles className="w-3 h-3" />
+                        Featured
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5624d0] bg-[#5624d0]/10 px-2.5 py-0.5 rounded-full">
+                      <Tag className="w-3 h-3" />
+                      {domain.category}
+                    </span>
+                  </div>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                       domain.status === 'Available'
@@ -525,24 +560,15 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
                     <CreditCard className="w-4 h-4" />
                     <span>{paying ? 'Starting Paystack...' : 'Buy Now (Paystack)'}</span>
                   </button>
-                  {settings.stripePublicKey && (
+                  {settings.marketplaces.escrow.link && (
                     <a
-                      href={buildWhatsAppUrl(
-                        `Hello DWC! I want to pay for ${domain.name} ($${domain.priceUSD}) via Stripe.`
-                      )}
+                      href={settings.marketplaces.escrow.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg inline-flex items-center gap-1.5"
+                      className="px-4 py-2.5 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg inline-flex items-center gap-1.5"
                     >
-                      <span>Pay with Stripe</span>
-                    </a>
-                  )}
-                  {settings.paypalEmail && (
-                    <a
-                      href={`mailto:${settings.paypalEmail}?subject=${encodeURIComponent(`PayPal Purchase: ${domain.name}`)}`}
-                      className="px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-500 rounded-lg inline-flex items-center gap-1.5"
-                    >
-                      <span>Pay with PayPal</span>
+                      <span>International Buyer? Use Escrow.com</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
