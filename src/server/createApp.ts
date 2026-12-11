@@ -630,6 +630,7 @@ export function createApiApp() {
     }
     if (
       req.path === '/paystack/webhook' ||
+      req.path === '/resend/inbound' ||
       req.path.startsWith('/cron/') ||
       req.path === '/masterclass-followup/process'
     ) {
@@ -3967,6 +3968,73 @@ export function createApiApp() {
   };
   app.get('/api/test-email', handleTestEmail);
   app.post('/api/test-email', handleTestEmail);
+
+  app.post('/api/resend/inbound', async (req: Request, res: Response) => {
+    try {
+      const event = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+        type?: string;
+        data?: {
+          email_id?: string;
+          from?: string;
+          to?: string[];
+          subject?: string;
+          html?: string;
+          text?: string;
+        };
+      };
+
+      if (event.type !== 'email.received' || !event.data) {
+        res.json({ ok: true, ignored: true });
+        return;
+      }
+
+      const apiKey = (process.env.RESEND_API_KEY || '').trim();
+      const emailId = event.data.email_id;
+      let fromAddr = event.data.from || DWC_REPLY_TO;
+      let subject = event.data.subject || 'New message to samuel@digitalwealthcreators.org.ng';
+      let html = event.data.html || '';
+      let text = event.data.text || '';
+
+      if (apiKey && emailId) {
+        const detailResp = await fetch(
+          `https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`,
+          { headers: { Authorization: `Bearer ${apiKey}` } }
+        ).catch(() => null);
+        if (detailResp && detailResp.ok) {
+          const detail = (await detailResp.json().catch(() => ({}))) as {
+            from?: string;
+            subject?: string;
+            html?: string;
+            text?: string;
+          };
+          if (detail.from) fromAddr = detail.from;
+          if (detail.subject) subject = detail.subject;
+          if (detail.html) html = detail.html;
+          if (detail.text) text = detail.text;
+        }
+      }
+
+      const forwardHtml =
+        html ||
+        `<p><strong>From:</strong> ${escapeHtml(fromAddr)}</p><pre>${escapeHtml(text || '(No body)')}</pre>`;
+
+      const result = await sendResendEmail({
+        from: DWC_RESEND_FROM,
+        to: 'sbomotoso@gmail.com',
+        replyTo: fromAddr.includes('@') ? fromAddr : DWC_REPLY_TO,
+        subject: `[DWC Inbox] ${subject}`,
+        html: `<p style="font-size:12px;color:#475569;">Forwarded from <strong>samuel@digitalwealthcreators.org.ng</strong> · Original sender: ${escapeHtml(fromAddr)}</p><hr/>${forwardHtml}`,
+        text: text ? `From: ${fromAddr}\n\n${text}` : undefined,
+      });
+
+      res.json({ ok: result.ok, forwarded: result.ok, id: result.id });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Inbound forward failed.',
+      });
+    }
+  });
 
   app.post('/api/domains/sell', async (req, res) => {
     await handleGoogleSheetForward('domain_offer', req, res);
