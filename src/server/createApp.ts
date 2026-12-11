@@ -628,7 +628,11 @@ export function createApiApp() {
       next();
       return;
     }
-    if (req.path === '/paystack/webhook' || req.path.startsWith('/cron/')) {
+    if (
+      req.path === '/paystack/webhook' ||
+      req.path.startsWith('/cron/') ||
+      req.path === '/masterclass-followup/process'
+    ) {
       next();
       return;
     }
@@ -3667,11 +3671,12 @@ export function createApiApp() {
     leadName: string,
     siteUrl: string
   ) {
-    const firstName = leadName.trim().split(/\s+/)[0] || 'Friend';
+    const safeLeadName = typeof leadName === 'string' && leadName.trim() ? leadName.trim() : 'Friend';
+    const firstName = safeLeadName.split(/\s+/)[0] || 'Friend';
     const waGroupLink =
       'https://wa.me/2348034710699?text=' +
       encodeURIComponent(
-        `Hello Digital Wealth Creators! I registered for the Free Masterclass (${leadName}) and want to join the WhatsApp Group.`
+        `Hello Digital Wealth Creators! I registered for the Free Masterclass (${safeLeadName}) and want to join the WhatsApp Group.`
       );
     const beginnersLink = `${siteUrl}/courses/ai-for-beginners?code=MASTERCLASS20`;
     const executivesLink = `${siteUrl}/courses/ai-for-executives?code=MASTERCLASS20`;
@@ -3697,93 +3702,227 @@ export function createApiApp() {
     };
   }
 
-  async function processMasterclassFollowupSequence(nowMs = Date.now()) {
-    const rawLeads = await readStoreKeyValue('masterclass_leads');
-    const leads: MasterclassLeadRecord[] = Array.isArray(rawLeads) ? rawLeads : [];
-    const rawLogs = await readStoreKeyValue('masterclass_followup_logs');
-    const logs: Array<Record<string, unknown>> = Array.isArray(rawLogs) ? rawLogs : [];
-    const siteUrl = (
-      process.env.VITE_PUBLIC_SITE_URL || 'https://digitalwealthcreators.org.ng'
-    ).replace(/\/+$/, '');
-    const logsAdded: Array<Record<string, unknown>> = [];
-    let modified = false;
-
-    const updated = await Promise.all(
-      leads.map(async (lead) => {
-        if (lead.converted) return lead;
-        const elapsedHours = (nowMs - Date.parse(lead.registeredAt)) / (1000 * 60 * 60);
-        let stageToSend: MasterclassFollowupStage | null = null;
-        if (!lead.sentStages.includes('day0')) {
-          stageToSend = 'day0';
-        } else if (elapsedHours >= 24 && !lead.sentStages.includes('day1')) {
-          stageToSend = 'day1';
-        } else if (elapsedHours >= 48 && !lead.sentStages.includes('day2')) {
-          stageToSend = 'day2';
-        }
-        if (!stageToSend) return lead;
-
-        modified = true;
-        const content = buildMasterclassStageContent(stageToSend, lead.name, siteUrl);
-        await sendViaEmailService({
-          recipients: [{ email: lead.email, name: lead.name }],
-          subject: content.subject,
-          html: content.html,
-        }).catch(() => {});
-
-        const cleanWa = lead.whatsapp ? lead.whatsapp.replace(/\D/g, '') : '';
-        const whatsappUrl = cleanWa
-          ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(content.waText)}`
-          : undefined;
-        const entry = {
-          id: `mcf-${lead.id}-${stageToSend}`,
-          leadId: lead.id,
-          email: lead.email,
-          whatsapp: lead.whatsapp,
-          stage: stageToSend,
-          sentAt: new Date(nowMs).toISOString(),
-          whatsappUrl,
-        };
-        logsAdded.push(entry);
-        return { ...lead, sentStages: [...lead.sentStages, stageToSend] };
-      })
+  let masterclassFollowupMutex: Promise<void> = Promise.resolve();
+  function withMasterclassMutex<T>(fn: () => Promise<T>): Promise<T> {
+    const run = masterclassFollowupMutex.then(fn, fn);
+    masterclassFollowupMutex = run.then(
+      () => undefined,
+      () => undefined
     );
+    return run;
+  }
 
-    if (modified) {
-      await writeStoreKeyValue('masterclass_leads', updated.slice(0, 500));
-      await writeStoreKeyValue('masterclass_followup_logs', [...logsAdded, ...logs].slice(0, 500));
+  function getMasterclassLeadKey(lead: Record<string, unknown>, fallbackIndex?: number): string {
+    if (typeof lead.id === 'string' && lead.id.trim()) {
+      return `id:${lead.id.trim()}`;
     }
-    return { checked: leads.length, dispatched: logsAdded.length, logsAdded };
+    if (typeof lead.email === 'string' && lead.email.trim()) {
+      return `email:${lead.email.trim().toLowerCase()}`;
+    }
+    return fallbackIndex !== undefined ? `idx:${fallbackIndex}` : '';
+  }
+
+  async function processMasterclassFollowupSequence(nowMs = Date.now()) {
+    return withMasterclassMutex(async () => {
+      const rawLeads = await readStoreKeyValue('masterclass_leads');
+      const leads: unknown[] = Array.isArray(rawLeads) ? rawLeads : [];
+      const rawLogs = await readStoreKeyValue('masterclass_followup_logs');
+      const logs: Array<Record<string, unknown>> = Array.isArray(rawLogs) ? rawLogs : [];
+      const siteUrl = (
+        process.env.VITE_PUBLIC_SITE_URL || 'https://digitalwealthcreators.org.ng'
+      ).replace(/\/+$/, '');
+
+      const stagesAddedByKey = new Map<string, MasterclassFollowupStage>();
+      const logsAdded: Array<Record<string, unknown>> = [];
+      let dispatched = 0;
+
+      const results = await Promise.all(
+        leads.map(async (rawLead, index) => {
+          if (!rawLead || typeof rawLead !== 'object' || Array.isArray(rawLead)) {
+            return null;
+          }
+          const lead = rawLead as Partial<MasterclassLeadRecord> & Record<string, unknown>;
+          if (lead.converted) return null;
+
+          const sentStages: MasterclassFollowupStage[] = Array.isArray(lead.sentStages)
+            ? lead.sentStages.filter(
+                (s): s is MasterclassFollowupStage => s === 'day0' || s === 'day1' || s === 'day2'
+              )
+            : [];
+          const safeName =
+            typeof lead.name === 'string' && lead.name.trim() ? lead.name.trim() : 'Friend';
+          const registeredMs =
+            typeof lead.registeredAt === 'string' ? Date.parse(lead.registeredAt) : NaN;
+          const elapsedHours = Number.isFinite(registeredMs)
+            ? (nowMs - registeredMs) / (1000 * 60 * 60)
+            : NaN;
+
+          let stageToSend: MasterclassFollowupStage | null = null;
+          if (!sentStages.includes('day0')) {
+            stageToSend = 'day0';
+          } else if (elapsedHours >= 24 && !sentStages.includes('day1')) {
+            stageToSend = 'day1';
+          } else if (elapsedHours >= 48 && !sentStages.includes('day2')) {
+            stageToSend = 'day2';
+          }
+          if (!stageToSend) return null;
+
+          const hasValidEmail = typeof lead.email === 'string' && lead.email.trim().length > 0;
+          const cleanEmail = hasValidEmail ? (lead.email as string).trim() : '';
+          const safeId =
+            typeof lead.id === 'string' && lead.id.trim()
+              ? lead.id.trim()
+              : `mcl-unknown-${index}`;
+          const rawWhatsapp = typeof lead.whatsapp === 'string' ? lead.whatsapp : undefined;
+          const cleanWa = rawWhatsapp ? rawWhatsapp.replace(/\D/g, '') : '';
+          const content = buildMasterclassStageContent(stageToSend, safeName, siteUrl);
+          const whatsappUrl = cleanWa
+            ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(content.waText)}`
+            : undefined;
+
+          const emailResult: { ok: boolean; error?: string } = hasValidEmail
+            ? await sendViaEmailService({
+                recipients: [{ email: cleanEmail, name: safeName }],
+                subject: content.subject,
+                html: content.html,
+              }).catch((err: unknown) => ({
+                ok: false as const,
+                error: err instanceof Error ? err.message : 'Email send failed',
+              }))
+            : { ok: false, error: 'Missing or invalid email address' };
+
+          const emailSent = Boolean(emailResult?.ok);
+          const entry: Record<string, unknown> = {
+            id: `mcf-${safeId}-${stageToSend}`,
+            leadId: safeId,
+            email: cleanEmail,
+            whatsapp: rawWhatsapp,
+            stage: stageToSend,
+            sentAt: new Date(nowMs).toISOString(),
+            emailSent,
+            ...(emailSent ? {} : { emailError: emailResult?.error || 'Email send failed' }),
+            whatsappUrl,
+          };
+
+          const leadKey = getMasterclassLeadKey(lead, index);
+          return {
+            leadKey,
+            stageToSend,
+            emailSent,
+            entry,
+          };
+        })
+      );
+
+      for (const item of results) {
+        if (!item) continue;
+        logsAdded.push(item.entry);
+        if (item.emailSent) {
+          dispatched += 1;
+          if (item.leadKey) {
+            stagesAddedByKey.set(item.leadKey, item.stageToSend);
+          }
+        }
+      }
+
+      if (stagesAddedByKey.size > 0) {
+        const latestRawLeads = await readStoreKeyValue('masterclass_leads');
+        const latestLeads: unknown[] = Array.isArray(latestRawLeads) ? latestRawLeads : leads;
+        const mergedLeads = latestLeads.map((rawItem, idx) => {
+          if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
+            return rawItem;
+          }
+          const item = rawItem as Partial<MasterclassLeadRecord> & Record<string, unknown>;
+          const itemKey = getMasterclassLeadKey(item, idx);
+          const addedStage = itemKey ? stagesAddedByKey.get(itemKey) : undefined;
+          if (!addedStage) return rawItem;
+          const existingStages = Array.isArray(item.sentStages) ? item.sentStages : [];
+          if (existingStages.includes(addedStage)) return rawItem;
+          return { ...item, sentStages: [...existingStages, addedStage] };
+        });
+        await writeStoreKeyValue('masterclass_leads', mergedLeads.slice(0, 500));
+      }
+
+      if (logsAdded.length > 0) {
+        const latestRawLogs = await readStoreKeyValue('masterclass_followup_logs');
+        const latestLogs: Array<Record<string, unknown>> = Array.isArray(latestRawLogs)
+          ? latestRawLogs
+          : logs;
+        await writeStoreKeyValue(
+          'masterclass_followup_logs',
+          [...logsAdded, ...latestLogs].slice(0, 500)
+        );
+      }
+
+      return { checked: leads.length, dispatched, logsAdded };
+    });
   }
 
   app.post('/api/lead', async (req, res) => {
     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
     if (body.source === 'masterclass' && typeof body.email === 'string' && body.email.includes('@')) {
       const cleanEmail = body.email.trim().toLowerCase();
-      const cleanName = typeof body.name === 'string' ? body.name.trim() : 'Friend';
+      const cleanName = typeof body.name === 'string' && body.name.trim() ? body.name.trim() : 'Friend';
       const cleanWa = typeof body.whatsapp === 'string' ? body.whatsapp.trim() : undefined;
-      const rawLeads = await readStoreKeyValue('masterclass_leads');
-      const leads: MasterclassLeadRecord[] = Array.isArray(rawLeads) ? rawLeads : [];
-      if (!leads.some((l) => l.email === cleanEmail)) {
-        const record: MasterclassLeadRecord = {
-          id: `mcl-${Date.now().toString(36)}`,
-          name: cleanName,
-          email: cleanEmail,
-          whatsapp: cleanWa,
-          registeredAt: new Date().toISOString(),
-          sentStages: [],
-          converted: false,
-        };
-        await writeStoreKeyValue('masterclass_leads', [record, ...leads].slice(0, 500));
+      let shouldProcessFollowup = false;
+      await withMasterclassMutex(async () => {
+        const rawLeads = await readStoreKeyValue('masterclass_leads');
+        const leads: unknown[] = Array.isArray(rawLeads) ? rawLeads : [];
+        const exists = leads.some(
+          (l) =>
+            Boolean(l && typeof l === 'object' && !Array.isArray(l)) &&
+            typeof (l as Record<string, unknown>).email === 'string' &&
+            ((l as Record<string, unknown>).email as string).trim().toLowerCase() === cleanEmail
+        );
+        if (!exists) {
+          const record: MasterclassLeadRecord = {
+            id: `mcl-${Date.now().toString(36)}`,
+            name: cleanName,
+            email: cleanEmail,
+            whatsapp: cleanWa,
+            registeredAt: new Date().toISOString(),
+            sentStages: [],
+            converted: false,
+          };
+          await writeStoreKeyValue('masterclass_leads', [record, ...leads].slice(0, 500));
+          shouldProcessFollowup = true;
+        }
+      });
+      if (shouldProcessFollowup) {
         await processMasterclassFollowupSequence().catch(() => {});
       }
     }
     await handleGoogleSheetForward('lead', req, res);
   });
 
-  app.post('/api/masterclass-followup/process', async (_req, res) => {
-    const result = await processMasterclassFollowupSequence();
-    res.json({ ok: true, ...result });
-  });
+  const handleMasterclassFollowupProcess = async (req: Request, res: Response) => {
+    if (!isCronAuthorized(req)) {
+      res.status(401).json({ ok: false, error: 'Cron authorization required.' });
+      return;
+    }
+    const dryRunParam = String(req.query.dryRun || '').trim().toLowerCase();
+    const dryRun = dryRunParam === '1' || dryRunParam === 'true';
+
+    try {
+      if (dryRun) {
+        await masterclassFollowupMutex;
+        const rawLeads = await readStoreKeyValue('masterclass_leads');
+        const checked = Array.isArray(rawLeads) ? rawLeads.length : 0;
+        res.json({ ok: true, dryRun: true, checked, dispatched: 0, logsAdded: [] });
+        return;
+      }
+      const result = await processMasterclassFollowupSequence();
+      res.json({ ok: true, dryRun: false, ...result });
+    } catch (err: unknown) {
+      res.status(500).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'Masterclass follow-up processing failed',
+      });
+    }
+  };
+
+  app.post('/api/masterclass-followup/process', handleMasterclassFollowupProcess);
+  app.get('/api/masterclass-followup/process', handleMasterclassFollowupProcess);
 
   app.post('/api/enroll', async (req, res) => {
     await handleGoogleSheetForward('enroll', req, res);
@@ -5431,6 +5570,7 @@ Requirements:
       tasks.retention = { skipped: true, reason: 'dry-run' };
       tasks.abandonedCarts = { skipped: true, reason: 'dry-run' };
       tasks.uptime = { skipped: true, reason: 'dry-run' };
+      tasks.masterclassFollowup = { skipped: true, reason: 'dry-run' };
     } else {
       try {
         tasks.retention = await processRetentionSequences(now);
@@ -5459,6 +5599,15 @@ Requirements:
         };
       } catch (err: unknown) {
         tasks.uptime = { error: err instanceof Error ? err.message : 'Uptime check failed' };
+      }
+
+      // 10b. Masterclass Day 0/1/2 follow-up backup trigger.
+      try {
+        tasks.masterclassFollowup = await processMasterclassFollowupSequence(now);
+      } catch (err: unknown) {
+        tasks.masterclassFollowup = {
+          error: err instanceof Error ? err.message : 'Masterclass follow-up sequence failed',
+        };
       }
     }
 

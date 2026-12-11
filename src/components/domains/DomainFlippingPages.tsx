@@ -402,6 +402,7 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paystackError, setPaystackError] = useState<string | null>(null);
 
   const similarDomains = useMemo(
     () => domains.filter((d) => d.name !== domain.name).slice(0, 3),
@@ -427,10 +428,19 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
 
   const handleBuyPaystack = async () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Enter your email address in the form to proceed with Paystack Buy Now.');
+      const msg = 'Enter your email address in the form below to launch Paystack Buy Now.';
+      setSubmitted(false);
+      setError(msg);
+      setPaystackError(msg);
+      window.setTimeout(() => {
+        const emailEl = document.getElementById('dom-email') as HTMLInputElement | null;
+        emailEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        emailEl?.focus({ preventScroll: true });
+      }, 0);
       return;
     }
     setError(null);
+    setPaystackError(null);
     setPaying(true);
     try {
       const resp = await fetch('/api/paystack/initialize', {
@@ -450,15 +460,30 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
         showToast('Checkout initialized! Complete payment via Paystack.');
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Checkout error.');
+      const msg = err instanceof Error ? err.message : 'Checkout error.';
+      setError(msg);
+      setPaystackError(msg);
     } finally {
       setPaying(false);
     }
   };
 
+  const handleRequestEscrowLink = () => {
+    setSubmitted(false);
+    setError(null);
+    setPaystackError(null);
+    setOfferAmount(`$${domain.priceUSD} USD (Escrow.com)`);
+    document.getElementById('offer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      const nameEl = document.getElementById('dom-name') as HTMLInputElement | null;
+      nameEl?.focus({ preventScroll: true });
+    }, 50);
+  };
+
   const handleMakeOffer = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setPaystackError(null);
     if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !offerAmount.trim()) {
       setError('Please enter your name, valid email, and offer amount.');
       return;
@@ -560,7 +585,7 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
                     <CreditCard className="w-4 h-4" />
                     <span>{paying ? 'Starting Paystack...' : 'Buy Now (Paystack)'}</span>
                   </button>
-                  {settings.marketplaces.escrow.link && (
+                  {settings.marketplaces.escrow.link?.trim() ? (
                     <a
                       href={settings.marketplaces.escrow.link}
                       target="_blank"
@@ -570,8 +595,25 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
                       <span>International Buyer? Use Escrow.com</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleRequestEscrowLink}
+                      className="px-4 py-2.5 text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>{`International USD ($${domain.priceUSD})? Request Escrow.com Link`}</span>
+                    </button>
                   )}
                 </div>
+                {paystackError && (
+                  <p
+                    role="alert"
+                    className="text-xs font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/35 rounded-lg px-3 py-2"
+                  >
+                    {paystackError}
+                  </p>
+                )}
               </div>
             )}
 
@@ -654,7 +696,10 @@ export function DomainDetailPage({ domainName }: { domainName: string }) {
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (paystackError) setPaystackError(null);
+                      }}
                       className="w-full h-9 px-3 text-sm border border-slate-300 rounded-md"
                     />
                   </div>

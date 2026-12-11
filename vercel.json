@@ -82,6 +82,13 @@
       "schedule": "0 6 * * *"
     }
   ],
+  "schedules": {
+    "masterclass-followup": {
+      "schedule": "0 * * * *",
+      "path": "/api/masterclass-followup/process",
+      "requestMethod": "POST"
+    }
+  },
   "rewrites": [
     {
       "source": "/sitemap.xml",
